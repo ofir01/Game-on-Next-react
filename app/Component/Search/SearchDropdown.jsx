@@ -1,4 +1,4 @@
-import React from 'react';
+'use client';
 import SmartImage from '../SmartImage/SmartImage';
 import Link from 'next/link';
 /**
@@ -8,7 +8,7 @@ const getCategoryStyle = (categoryName) => {
     const styles = {
         'Action': {
             bg: 'from-red-600/20 to-red-900/40 border-red-500/30',
-            icon: 'M13 10V3L4 14h7v7l9-11h-7z', // Lightning
+            icon: 'M13 10V3L4 14h7v7l9-11h-7z', 
             accent: 'bg-red-500'
         },
         'RPG (Role-Playing)': {
@@ -139,7 +139,6 @@ export default function SearchDropdown({ data, isLoading, isVisible, onItemClick
                             </h3>
                             <div className="grid gap-2">
                                 {data.games.map((game) => (
-                                    // ... קוד המשחקים הקיים שלך ...
                                     <Link
                                         key={game.id}
                                         href={`/games/${game?.title}`}
@@ -177,7 +176,6 @@ export default function SearchDropdown({ data, isLoading, isVisible, onItemClick
                                 {data.categories.map((cat) => {
                                     const style = getCategoryStyle(cat.name);
                                     return (
-                                        // ... קוד הקטגוריות הקיים שלך ...
                                         <Link
                                             key={cat.id}
                                             href={`/Search?categories=${cat.name.toLowerCase()}`}

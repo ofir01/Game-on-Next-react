@@ -44,10 +44,10 @@
     "discountUntil": null
   },
   {
-    "title": "Game-War",
+    "title": "Stratego",
     "description": "Strategy and action combined. Deploy your units and defeat the enemy in this epic battle simulation.",
-    "imageUrl": "/Games/gameWar/gameWar.webp",
-    "gameUrl": "/Games/gameWar/GameMenu.html",
+    "imageUrl": "/Games/Stratego/Stratego.jpg",
+    "gameUrl": "/Games/Stratego/GameMenu.html",
     "price": 0.00,
     "status": "AVAILABLE",
     "releaseDate": "2025-12-20",

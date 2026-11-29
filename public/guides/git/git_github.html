@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול קוד מתקדם - Git & GitHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #0b132b;
+            color: #f8fafc;
+            overflow: hidden;
+        }
+        .slide {
+            display: none;
+            height: calc(100vh - 80px);
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        .glass-card {
+            background: rgba(28, 37, 65, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-block {
+            font-family: monospace;
+            direction: ltr;
+            text-align: left;
+            background: #080e1e;
+            border-left: 4px solid #38bdf8;
+        }
+        .accent-cyan { color: #38bdf8; }
+        .accent-orange { color: #f97316; }
+        .bg-accent-orange { background-color: #f97316; }
+        .bg-accent-cyan { background-color: #0284c7; }
+
+        .variable-param {
+            color: #38bdf8;
+            font-weight: bold;
+            text-decoration: underline;
+            text-decoration-color: rgba(56, 189, 248, 0.4);
+        }
+
+        @media print {
+            body {
+                overflow: visible !important;
+                background-color: #0b132b !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header, footer {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            .slide {
+                display: flex !important;
+                opacity: 1 !important;
+                height: 100vh !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                justify-content: center !important;
+                align-items: center !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between h-screen">
+
+    <!-- Top Bar -->
+    <header class="h-14 px-8 flex items-center justify-between border-b border-slate-800 bg-[#070b19]">
+        <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span class="text-sm font-semibold tracking-wider text-slate-300">ניהול קוד מתקדם | Git & GitHub</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="window.print()" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/30 px-3 py-1 rounded-full font-bold transition-all flex items-center gap-1 cursor-pointer">
+                🖨️ ייצוא ל-PDF
+            </button>
+            <div id="slide-counter" class="text-xs font-mono bg-slate-800/80 px-3 py-1 rounded-full text-cyan-400">
+                שקופית 1 / 18
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Presentation Container -->
+    <main class="flex-1 relative overflow-hidden flex items-center justify-center p-6">
+
+        <!-- SLIDE 1: Title -->
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-5xl">
+            <div class="glass-card p-12 rounded-3xl w-full shadow-2xl border border-cyan-500/20 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-orange-500/10 rounded-full blur-3xl"></div>
+                
+                <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 mb-6 inline-block">
+                    מדריך מקצועי ומקיף
+                </span>
+                <h1 class="text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
+                    ניהול קוד מתקדם<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                        שליטה מוחלטת ב-Git ו-GitHub
+                    </span>
+                </h1>
+                <p class="text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                    תזרים העבודה היומי, מסע בזמן, ענפים, מיזוגים, היתרונות של Rebase וחיבור למאגרים בענן.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Intro to Git -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-4 text-center">מבוא ל-Git: למה אנחנו צריכים את זה?</h2>
+            <p class="text-lg text-slate-300 mb-8 text-center max-w-4xl mx-auto">
+                מערכת Git היא מערכת לניהול גרסאות (Version Control), היא נועדה לעשות סדר בשינויים בקוד ולאפשר עבודת צוות מקבילה וחלקה.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                
+                <!-- The Problem Side -->
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-red-500 relative bg-[#1c2541]/50">
+                    <div class="flex items-center justify-end gap-3 mb-6">
+                        <h3 class="text-2xl font-bold text-red-400">העולם ללא Git (התקלות)</h3>
+                        <span class="text-3xl">⚠️</span>
+                    </div>
+                    
+                    <ul class="space-y-6 text-slate-300 text-right">
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-red-500 font-bold">❌</span>
+                            <span class="font-bold text-white mr-6">דריסת קוד:</span> 
+                            מפתחים שעבדו על אותו קובץ באותו זמן שרטו ודרסו בטעות את העבודה אחד של השני.
+                        </li>
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-red-500 font-bold">❌</span>
+                            <span class="font-bold text-white mr-6">בלאגן בגרסאות:</span> 
+                            אינספור קבצים עם שמות כמו
+                            <div class="text-left font-mono text-sm text-slate-400 mt-1 mb-1" dir="ltr">final_v2_new_really_final.txt.</div>
+                            היה בלתי אפשרי לדעת מה המעודכן ביותר.
+                        </li>
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-red-500 font-bold">❌</span>
+                            <span class="font-bold text-white mr-6">חוסר תיעוד:</span> 
+                            כשהתגלה באג, היה קשה עד בלתי אפשרי לגלות מי שינה את שורת הקוד שגרמה לו ומדוע.
+                        </li>
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-red-500 font-bold">❌</span>
+                            <span class="font-bold text-white mr-6">סכנת אובדן:</span> 
+                            קוד נשמר רק על המחשב המקומי, מחשב שקרס, משמעותו חודשים של עבודה שאבדו.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- The Solution Side -->
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-emerald-500 relative bg-[#1c2541]/50">
+                    <div class="flex items-center justify-start gap-3 mb-6 flex-row-reverse">
+                        <h3 class="text-2xl font-bold text-emerald-400">הפתרון: Git</h3>
+                        <span class="text-3xl text-emerald-400">🌿</span>
+                    </div>
+                    
+                    <ul class="space-y-6 text-slate-300 text-right">
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-emerald-500 font-bold">✓</span>
+                            <span class="font-bold text-white mr-6">היסטוריה מלאה (Commits):</span> 
+                            כל שינוי בקוד מקבל חותמת זמן ושם המפתח, מאפשר "מסע בזמן", לשחזור הקוד לפני התקלה בקליק אחד.
+                        </li>
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-emerald-500 font-bold">✓</span>
+                            <span class="font-bold text-white mr-6">ענפים (Branches):</span> 
+                            מאפשר למפתח לעבוד על פיצ'ר בסביבה מבודדת, מבלי לסכן או להשפיע על הקוד הראשי והיציב (Main).
+                        </li>
+                        <li class="relative pl-6">
+                            <span class="absolute right-0 top-1 text-emerald-500 font-bold">✓</span>
+                            <span class="font-bold text-white mr-6">עבודת צוות מושלמת:</span> 
+                            מערכת חכמה למיזוג (Merge) שינויים ממפתחים שונים, שמתריעה כשמזהה התנגשויות, ומאפשרת פתרון מסודר.
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Git vs GitHub -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">ההבדל בין Git ל-GitHub</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-cyan-400">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">⚙️</span>
+                        <h3 class="text-2xl font-bold accent-cyan">Git</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-4">המנוע המקומי - מערכת ניהול גרסאות (VCS)</p>
+                    <ul class="space-y-3 text-slate-300 text-right">
+                        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> מותקנת ועובדת ישירות על המחשב שלך.</li>
+                        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> אינה דורשת חיבור לאינטרנט.</li>
+                        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> מנהלת את ההיסטוריה והשינויים בקוד באופן מקומי.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-orange-500">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">☁️</span>
+                        <h3 class="text-2xl font-bold accent-orange">GitHub</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 mb-4">הפלטפורמה בענן - שירות אירוח ושיתוף</p>
+                    <ul class="space-y-3 text-slate-300 text-right">
+                        <li class="flex items-center gap-2"><span class="text-orange-400">✓</span> שירות ענן לאירוח מאגרי Git.</li>
+                        <li class="flex items-center gap-2"><span class="text-orange-400">✓</span> מרכז סנכרון ושיתוף פעולה לצוותי פיתוח.</li>
+                        <li class="flex items-center gap-2"><span class="text-orange-400">✓</span> ממשק ויזואלי לניהול פרויקטים, PRs ו-Issues.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Architecture -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">ארכיטקטורה: שני סוגי מאגרים (Repositories)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="text-cyan-400 text-4xl mb-4">💻</div>
+                    <h3 class="text-xl font-bold mb-3">מאגר מקומי (Local Repository)</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        נמצא פיזית על המחשב שלך. מאפשר עבודה רציפה, ביצוע שינויים ושמירת גרסאות מלאה גם ללא חיבור רשת.
+                    </p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="text-orange-400 text-4xl mb-4">🌐</div>
+                    <h3 class="text-xl font-bold mb-3">מאגר מרוחק (Remote Repository)</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        יושב בשרת ענן (כמו GitHub). משמש כגיבוי מרכזי וכנקודת מפגש לקבלת עדכונים משאר חברי הצוות.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: Daily Workflow (9 CARDS UPDATED) -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <div class="flex items-center justify-between w-full mb-3">
+                <h2 class="text-3xl font-bold text-center w-full">תזרים העבודה ופקודות Git מרכזיות (9 צעדים)</h2>
+            </div>
+            <p class="text-xs text-slate-400 text-center mb-4">
+                מקרא: המחרוזות המסומנות ב-<span class="text-cyan-400 font-bold border-b border-cyan-400/50 px-1">כחול מודגש</span> הן פרמטרים המשתנים בהתאם לפרויקט ולשם הענף שלך.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full max-h-[75vh] overflow-y-auto p-1">
+                
+                <!-- Step 1: Init -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-emerald-400">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-[10px] font-bold mb-1">
+                            ✨ בפעם הראשונה בלבד
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center">1</span>
+                            <h4 class="font-bold text-xs text-slate-200">אתחול הפרויקט</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[11px] mb-1">
+                            git init
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">הפיכת התיקייה המקומית למאגר Git פעיל.</p>
+                </div>
+
+                <!-- Step 2: Remote Add (Moved Forward) -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-emerald-400">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-[10px] font-bold mb-1">
+                            ✨ בפעם הראשונה בלבד
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center">2</span>
+                            <h4 class="font-bold text-xs text-slate-200">חיבור ל-Remote</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[9px] mb-1 break-all leading-tight">
+                            git remote add origin <span class="variable-param">https://github.com/user/repo.git</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">קישור המאגר המקומי לשרת GitHub המרוחק.</p>
+                </div>
+
+                <!-- Step 3: Git Status (Added) -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-slate-700">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-slate-800 text-slate-400 rounded text-[10px] font-bold mb-1">
+                            🔄 עבודה שוטפת
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center">3</span>
+                            <h4 class="font-bold text-xs text-slate-200">בדיקת מצב הקבצים</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[11px] mb-1">
+                            git status
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">הצגת סטטוס הקבצים (חדשים, משונים או מוכנים ל-commit).</p>
+                </div>
+
+                <!-- Step 4: Add -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-slate-700">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-slate-800 text-slate-400 rounded text-[10px] font-bold mb-1">
+                            🔄 עבודה שוטפת
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center">4</span>
+                            <h4 class="font-bold text-xs text-slate-200">הכנת שינויים</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[11px] mb-1">
+                            git add .
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">הוספת כל הקבצים ששונו לשלב ההכנה (Staging).</p>
+                </div>
+
+                <!-- Step 5: Branching (Orange Design + -b explanation) -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-orange-500 bg-orange-950/20">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-orange-500/20 text-orange-400 rounded text-[10px] font-bold mb-1">
+                            🌿 יצירת ענף ומעבר
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-orange-400 font-bold text-xs flex items-center justify-center">5</span>
+                            <h4 class="font-bold text-xs text-orange-300">ענף חדש ומעבר</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[10px] mb-1 border-orange-500">
+                            git checkout -b <span class="variable-param">gh-pages</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">הדגל <code class="text-orange-400 font-bold">-b</code> יוצר ענף חדש וגם מעביר אותך אליו באופן מיידי.</p>
+                </div>
+
+                <!-- Step 6: Commit -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-slate-700">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-slate-800 text-slate-400 rounded text-[10px] font-bold mb-1">
+                            🔄 עבודה שוטפת
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center">6</span>
+                            <h4 class="font-bold text-xs text-slate-200">שמירת גרסה</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[10px] mb-1 leading-tight">
+                            git commit -m "<span class="variable-param">Initial commit</span>"
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">יצירת נקודת ציון מקומית בהיסטוריה עם תיאור.</p>
+                </div>
+
+                <!-- Step 7: Delete Branch (New Separate Box) -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-red-500">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-[10px] font-bold mb-1">
+                            🗑️ ניקוי ענפים
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-red-400 font-bold text-xs flex items-center justify-center">7</span>
+                            <h4 class="font-bold text-xs text-slate-200">מחיקת ענף</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[10px] mb-1 border-red-500">
+                            git branch -d <span class="variable-param">gh-pages</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">מחיקת ענף מקומי לאחר שהסתיימה העבודה עליו או לאחר המיזוג.</p>
+                </div>
+
+                <!-- Step 8: Git Pull (Added) -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-blue-400">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded text-[10px] font-bold mb-1">
+                            📥 קבלת עדכונים
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-blue-400 font-bold text-xs flex items-center justify-center">8</span>
+                            <h4 class="font-bold text-xs text-slate-200">משוך ומזג שינויים</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[10px] mb-1 border-blue-400">
+                            git pull origin main
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">מוריד שינויים מהשרת המרוחק וממזג אותם באופן אוטומטי אל הענף המקומי שבו אתה עובד.</p>
+                </div>
+
+                <!-- Step 9: Push -->
+                <div class="glass-card p-3 rounded-xl flex flex-col justify-between border-t-2 border-purple-500">
+                    <div>
+                        <div class="inline-block px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded text-[10px] font-bold mb-1">
+                            🚀 סנכרון לענן
+                        </div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-5 h-5 rounded-full bg-slate-800 text-purple-400 font-bold text-xs flex items-center justify-center">9</span>
+                            <h4 class="font-bold text-xs text-slate-200">דחיפה ל-GitHub</h4>
+                        </div>
+                        <div class="code-block p-1.5 rounded text-[10px] mb-1 border-purple-500">
+                            git push -u origin <span class="variable-param">main</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300">העלאת הקומיטים מהמחשב המקומי לשרת המרוחק בענן.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 6: git add . -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-6 text-center">הוספת שינויים: <span class="code-block px-3 py-1 rounded text-cyan-400 text-2xl">git add .</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">למה זה כדאי?</h3>
+                    <p class="text-slate-300 leading-relaxed mb-4">
+                        מוסיף במכה אחת את כל הקבצים שנוצרו, שונו או נמחקו בתיקייה. חוסך זמן יקר בניקוי וארגון.
+                    </p>
+                    <div class="code-block p-4 rounded text-xs space-y-1">
+                        <div class="text-slate-500"># הדרך הארוכה והאיטית:</div>
+                        <div>$ git add index.html</div>
+                        <div>$ git add style.css</div>
+                        <div class="text-cyan-400 font-bold mt-2">$ git add .</div>
+                    </div>
+                </div>
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-orange-500">
+                    <h3 class="text-xl font-bold mb-4 text-orange-400">⚠️ נקודת אזהרה</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        חובה להגדיר קובץ <code class="text-orange-300 bg-slate-900 px-2 py-1 rounded">.gitignore</code> מראש!
+                        הדבר מונע העלאת סיסמאות, מפתחות API, תיקיות כבדות (<code class="text-xs">node_modules</code>) וקובצי זבל לענן.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: Commit Options -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">אפשרויות ה-Commit</h2>
+            <div class="space-y-4 w-full">
+                <div class="glass-card p-5 rounded-2xl flex items-center gap-6">
+                    <div class="code-block p-3 rounded w-64 text-xs shrink-0">git commit -m "<span class="variable-param">msg</span>"</div>
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-1">שמירה סטנדרטית</h4>
+                        <p class="text-sm text-slate-300">שמירת השינויים שהוכנו (staged) יחד עם הודעה קצרה וברורה.</p>
+                    </div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl flex items-center gap-6">
+                    <div class="code-block p-3 rounded w-64 text-xs shrink-0">git commit -am "<span class="variable-param">msg</span>"</div>
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-1">הוספה ושמירה משולבת</h4>
+                        <p class="text-sm text-slate-300">ביצוע stage ו-commit אוטומטי לקבצים שכבר במעקב (מדלג על קבצים חדשים).</p>
+                    </div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl flex items-center gap-6">
+                    <div class="code-block p-3 rounded w-64 text-xs shrink-0">git commit --amend</div>
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-1">עריכת ה-Commit האחרון</h4>
+                        <p class="text-sm text-slate-300">מעולה לתיקון שגיאות כתיב בהודעה או להוספת קבצים שנשכחו ברגע האחרון.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: Commit Messages -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">איך לכתוב הערת Commit מדויקת?</h2>
+            <div class="glass-card p-8 rounded-3xl w-full">
+                <div class="bg-cyan-500/10 border border-cyan-500/30 p-4 rounded-2xl mb-6 text-center">
+                    <span class="font-bold text-cyan-400 text-lg">כלל הזהב: נסחו כפקודה (Imperative Tone)</span>
+                    <p class="text-sm text-slate-300 mt-1">שאלו את עצמכם: "אם הקומיט הזה יופעל, מה הוא יעשה לקוד?"</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-green-500/10 border border-green-500/30 p-6 rounded-2xl">
+                        <span class="text-green-400 font-bold block mb-2">✔️ נכון - פקודה בזמן הווה</span>
+                        <code class="text-sm text-slate-200 block bg-black/40 p-2 rounded mb-2">Add login authentication feature</code>
+                        <p class="text-xs text-slate-400">ברור, קצר ומסביר מה השינוי מביא לפרויקט.</p>
+                    </div>
+                    <div class="bg-red-500/10 border border-red-500/30 p-6 rounded-2xl">
+                        <span class="text-red-400 font-bold block mb-2">❌ פחות נכון - תיאור עבר/ארוך</span>
+                        <code class="text-sm text-slate-200 block bg-black/40 p-2 rounded mb-2">I fixed the bug from yesterday and added stuff</code>
+                        <p class="text-xs text-slate-400">אסימפטוטי, אישי מדי ולא מתאר את השינוי בקוד.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: History & Hash -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">היסטוריה ומזהה ייחודי (HASH)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">הצגת יומן השינויים</h3>
+                    <div class="code-block p-3 rounded text-xs mb-4">git log --oneline</div>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        הפקודה מציגה את ההיסטוריה של המאגר בצורה מקוצרת. כל קומיט מקבל מזהה אלפא-נומרי ייחודי.
+                    </p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">מזהה HASH</h3>
+                    <div class="code-block p-3 rounded text-xs mb-4"><span class="variable-param">a1b2c3d4e5f6...</span></div>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        מחרוזת הצפנה ייחודית המייצגת את המצב המדויק של הפרויקט באותו רגע. משמשת אותנו למעבר בין גרסאות.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: Time Travel -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">מסע בזמן: חזרה לגרסאות קודמות</h2>
+            <div class="space-y-4 w-full">
+                <div class="glass-card p-6 rounded-2xl flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-cyan-400">קפיצה בזמן לציון דרך היסטורי</h4>
+                        <p class="text-xs text-slate-300 mt-1">מזיז את HEAD לקומיט ספציפי מבלי למחוק את העתיד</p>
+                    </div>
+                    <div class="code-block p-3 rounded text-xs">git checkout <span class="variable-param">&lt;commit-hash&gt;</span></div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-cyan-400">חזרה להווה</h4>
+                        <p class="text-xs text-slate-300 mt-1">מחזיר את מחוון ה-HEAD לקצה העדכני של הענף הראשי</p>
+                    </div>
+                    <div class="code-block p-3 rounded text-xs">git switch <span class="variable-param">main</span></div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex justify-between items-center border-r-4 border-red-500">
+                    <div>
+                        <h4 class="font-bold text-red-400">דריסה מאולצת (מסוכן!)</h4>
+                        <p class="text-xs text-slate-300 mt-1">מבטל ומאפס את כל השינויים המקומיים שלא נשמרו</p>
+                    </div>
+                    <div class="code-block p-3 rounded text-xs border-red-500">git reset --hard HEAD</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: checkout vs switch -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-400 mb-4 inline-block">נושא חדש</span>
+            <h2 class="text-3xl font-bold mb-6 text-center">מה ההבדל בין <span class="text-cyan-400">checkout</span> ל-<span class="text-cyan-400">switch</span>?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-slate-500">
+                    <h3 class="text-xl font-bold mb-2 text-slate-300">git checkout (הפקודה הוותיקה)</h3>
+                    <p class="text-xs text-slate-400 mb-4">פקודה "עמוסה" מדי שעשתה יותר מפעולה אחת:</p>
+                    <ul class="text-sm space-y-2 text-slate-300">
+                        <li class="flex items-start gap-2"><span>1.</span> מעבר בין ענפים / קומיטים.</li>
+                        <li class="flex items-start gap-2"><span>2.</span> שחזור וביטול שינויים בקבצים.</li>
+                    </ul>
+                    <div class="bg-red-500/10 border border-red-500/30 p-3 rounded-lg text-xs text-red-300 mt-4">
+                        ⚠️ הבעיה: שילוב התפקידים גרם לבלבול ולדריסת קבצים בטעות.
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-cyan-400">
+                    <h3 class="text-xl font-bold mb-2 text-cyan-400">git switch (הפקודה המודרנית)</h3>
+                    <p class="text-xs text-slate-400 mb-4">נוצרה ב-Git 2.23 במטרה להפריד אחריות:</p>
+                    <ul class="text-sm space-y-2 text-slate-300">
+                        <li class="flex items-start gap-2"><span class="text-cyan-400">✓</span> מיועדת <b>אך ורק</b> למעבר ויצירת ענפים.</li>
+                        <li class="flex items-start gap-2"><span class="text-cyan-400">✓</span> פקודה בטוחה, ברורה וממוקדת.</li>
+                    </ul>
+                    <div class="bg-cyan-500/10 border border-cyan-500/30 p-3 rounded-lg text-xs text-cyan-300 mt-4">
+                        💡 טיפ: לשחזור קבצים משתמשים כיום ב- <code class="text-white">git restore</code>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: Branching & Merging Workflow -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-400 mb-4 inline-block">תזרים עבודה</span>
+            <h2 class="text-3xl font-bold mb-6 text-center">איך עובדים עם ענפים ומיזוגים?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                <div class="glass-card p-5 rounded-2xl relative">
+                    <span class="text-2xl font-black text-cyan-400/40 block mb-2">01</span>
+                    <h4 class="font-bold text-cyan-300 mb-2">יצירת ענף מבודד</h4>
+                    <div class="code-block p-2 rounded text-[11px] mb-2">git switch -c <span class="variable-param">feature-x</span></div>
+                    <p class="text-xs text-slate-300">יוצרים ענף חדש עבור כל פיצ'ר או תיקון באג.</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl relative">
+                    <span class="text-2xl font-black text-cyan-400/40 block mb-2">02</span>
+                    <h4 class="font-bold text-cyan-300 mb-2">פיתוח וקומיטים</h4>
+                    <div class="code-block p-2 rounded text-[11px] mb-2">git commit -m "<span class="variable-param">...</span>"</div>
+                    <p class="text-xs text-slate-300">עובדים בחופשיות בענף מבלי להשפיע על הקוד הראשי.</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl relative">
+                    <span class="text-2xl font-black text-cyan-400/40 block mb-2">03</span>
+                    <h4 class="font-bold text-cyan-300 mb-2">מיזוג השינויים</h4>
+                    <div class="code-block p-2 rounded text-[11px] mb-2">git switch <span class="variable-param">main</span><br>git merge <span class="variable-param">feature-x</span></div>
+                    <p class="text-xs text-slate-300">חוזרים ל-main וממזגים אליו את הפיצ'ר המוכן.</p>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl relative">
+                    <span class="text-2xl font-black text-cyan-400/40 block mb-2">04</span>
+                    <h4 class="font-bold text-cyan-300 mb-2">ניקוי ענפים</h4>
+                    <div class="code-block p-2 rounded text-[11px] mb-2">git branch -d <span class="variable-param">feature-x</span></div>
+                    <p class="text-xs text-slate-300">מוחקים את הענף המקומי שסלל את דרכו לקוד הראשי.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 13: Merge vs Rebase - Mechanism -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-400 mb-3 inline-block">השוואה מעמיקה</span>
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 text-center">Merge מול Rebase: מנגנון הפעולה</h2>
+            <p class="text-sm text-slate-300 text-center mb-6 max-w-3xl">
+                שתי הפקודות פותרות את אותה הבעיה – שילוב שינויים מענף אחד למשנהו – אך עושות זאת בדרכים שונות לחלוטין המשפיעות על היסטוריית הפרויקט.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-blue-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-blue-400">Git Merge</h3>
+                        <span class="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded">תיעוד אותנטי</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        לוקח את ענף המקור וענף היעד ומאחד אותם באמצעות <b>"קומיט מיזוג" (Merge Commit)</b> ייחודי בעל שני אבות.
+                    </p>
+                    <div class="bg-slate-900/80 p-3 rounded-lg text-xs space-y-1 text-slate-300">
+                        <span class="text-blue-400 font-bold block">💡 יתרון מרכזי:</span>
+                        שומר על תיעוד היסטורי אותנטי ומדויק של סדר האירועים כפי שהתרחש בפועל.
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-purple-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-purple-400">Git Rebase</h3>
+                        <span class="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">היסטוריה קווית (Linear)</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        <b>"גוזר"</b> את הקומיטים של הענף שלך ו<b>"מדביק"</b> אותם מחדש ישירות מעל הקומיט האחרון בענף היעד (כגון main).
+                    </p>
+                    <div class="bg-slate-900/80 p-3 rounded-lg text-xs space-y-1 text-slate-300">
+                        <span class="text-purple-400 font-bold block">💡 יתרון מרכזי:</span>
+                        מייצר קו היסטוריה ישר, נקי מרעשים וללא "קומיטים של מיזוג".
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 14: Golden Rule of Rebase -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <div class="glass-card p-8 rounded-3xl border border-orange-500/40 bg-gradient-to-b from-orange-950/20 to-slate-900/80 relative overflow-hidden">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-4xl">👑</span>
+                    <h2 class="text-3xl font-black text-orange-400">כלל הזהב של Rebase</h2>
+                </div>
+                
+                <div class="bg-orange-500/10 border-r-4 border-orange-500 p-4 rounded-xl mb-6">
+                    <p class="text-xl font-bold text-white leading-relaxed">
+                        לעולם אל תבצע Rebase על ענף ציבורי או משותף שחברי צוות אחרים עובדים עליו!
+                    </p>
+                </div>
+
+                <div class="space-y-4 text-slate-300 text-sm leading-relaxed">
+                    <p>
+                        <b>למה זה קריטי?</b> מכיוון ש-Rebase משכתב את ההיסטוריה ויוצר מזהי קומיט (Hash) חדשים לחלוטין.
+                    </p>
+                    <p>
+                        שימוש ב-Rebase על ענף משותף יפגע בסנכרון של שאר המפתחים, יגרום לכפילויות וקושי בלתי פתיר בסכסוכי קוד (Conflicts), ועלול לחייב שימוש ב- <code class="text-orange-300 bg-black/50 px-2 py-0.5 rounded">Force Push</code> — פקודה בעלת פוטנציאל הרסני לעבודה של אחרים.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 15: Interactive Rebase -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-400 mb-3 inline-block">כלי מתקדם</span>
+            <h2 class="text-3xl font-bold mb-6 text-center">שימוש ב-Interactive Rebase לניקוי קומיטים</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-6 rounded-2xl">
+                    <h3 class="text-lg font-bold text-cyan-400 mb-3">מה זה Interactive Rebase?</h3>
+                    <div class="code-block p-3 rounded text-xs mb-4">git rebase -i <span class="variable-param">HEAD~3</span></div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        מאפשר לערוך, לאחד, לשנות הודעות או למחוק קומיטים מקומיים בטרם שיתופם עם שאר חברי הצוות.
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border-t-4 border-cyan-400">
+                    <h3 class="text-lg font-bold text-cyan-400 mb-3">איחוד קומיטים (Squashing)</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        איחוד קומיטים קטנים או תיקוני באגים זמניים ("fix typo", "temp commit") לקומיט אחד מרוכז ומובנה.
+                    </p>
+                    <div class="bg-cyan-950/40 border border-cyan-500/30 p-3 rounded-lg text-xs text-cyan-200">
+                        ✨ <b>התוצאה:</b> הגשת Pull Request נקי, קריא ומקצועי למעריכי הקוד.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 16: Remote & Origin -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">חיבור לענן: הגדרת Remote ו-Origin</h2>
+            <div class="glass-card p-8 rounded-3xl w-full">
+                <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                    כדי לדחוף קוד ל-GitHub, עלינו לקשר את המאגר המקומי במחשב לכתובת שרת מרוחקת בענן.
+                </p>
+                <div class="code-block p-4 rounded text-sm mb-6">
+                    git remote add origin <span class="variable-param">https://github.com/username/repository.git</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700">
+                        <span class="font-bold text-cyan-400 block mb-1">remote</span>
+                        ניהול הקישורים לשרתים חיצוניים
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700">
+                        <span class="font-bold text-cyan-400 block mb-1">origin</span>
+                        כינוי מוסכם וקצר לכתובת ה-URL של השרת הראשי
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 17: Push & Upstream -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-8 text-center">חיבור הענף המקומי לענן (Push & Upstream)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold mb-3 text-orange-400">Commit נשאר לוקאלי!</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        הפקודה <code class="text-orange-300">commit</code> שמורה רק על המחשב שלכם. כדי שהקוד יישמר בענן וישותף עם אחרים, חובה להפעיל דחיפה.
+                    </p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold mb-3 text-cyan-400">דגל ה-Upstream (<code class="text-xs">-u</code>)</h3>
+                    <div class="code-block p-2 rounded text-xs mb-3">git push -u origin <span class="variable-param">main</span></div>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        בפעם הראשונה, דגל ה- <code class="text-cyan-300">-u</code> יוצר חיבור קבוע בין הענף המקומי לענף בענן. מעתה ואילך יספיק לכתוב רק <code class="text-cyan-300">git push</code>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 18: Thank You -->
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-5xl">
+            <div class="glass-card p-12 rounded-3xl w-full border border-cyan-500/30">
+                <span class="text-5xl mb-4 block">🚀</span>
+                <h2 class="text-4xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                    בהצלחה בעבודה עם Git & GitHub!
+                </h2>
+                <p class="text-slate-300 text-lg mb-8">
+                    שאלות לגבי תזרים העבודה, היסטוריה, ענפים או Rebase?
+                </p>
+                <div class="inline-flex gap-4">
+                    <button onclick="goToSlide(0)" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all">
+                        חזרה לתחילת המצגת 🔄
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="h-16 px-8 border-t border-slate-800 bg-[#070b19] flex items-center justify-between">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/3 bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-l from-cyan-400 to-blue-500 h-full w-0 transition-all duration-300"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold transition-all">
+            הבא 👈
+        </button>
+    </footer>
+
+    <!-- Presentation Navigation Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            slideCounter.textContent = `שקופית ${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>

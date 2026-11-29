@@ -16,8 +16,8 @@ export const AuthService = {
         const { name, email, currentPassword, newPassword } = updateFields;
 
         const user = await db.User.findByPk(userId);
-        if (!user) return { error: 'NOT_FOUND' };
-        if (user.isBanned) return { error: 'USER_BANNED' };
+        if (!user) return { error: 'NOT_FOUND' };//לא קיים
+        if (user.isBanned) return { error: 'USER_BANNED' };//המשתמש נחסם בעבר
 
 
         const isEmailChanged = email && email !== user.email;
@@ -35,7 +35,14 @@ export const AuthService = {
 
         // טיפול בשינוי אימייל (מצב Pending)
         if (isEmailChanged) {
-            const emailExists = await db.User.findOne({ where: { email } });
+            const normalizedEmail = email.trim().toLowerCase();
+            //בדיקה שהאימייל החדש לא תפוס, משווים באותיות קטנות
+            const emailExists = await db.User.findOne({
+                where: db.sequelize.where(
+                    db.sequelize.fn('LOWER', db.sequelize.col('email')),
+                    normalizedEmail
+                )
+            });
             if (emailExists) return { error: 'EMAIL_EXISTS' };
 
             updateData.pendingEmail = email;
@@ -44,7 +51,7 @@ export const AuthService = {
 
             try {
                 // א. שליחת מייל אימות לכתובת החדשה (אישור השינוי)
-                // שים לב: אנחנו שולחים לאותו נתיב של אימות רגיל!
+                // שולחים לאותו נתיב של אימות רגיל
                 const verifyLink = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${updateData.emailToken}`;
                 const confirmData = await sendMessage("Confirm_Email", {
                     user: { ...user.toJSON(), name: name || user.name, email },
@@ -185,7 +192,7 @@ export const AuthService = {
 
 
         const isPasswordValid = await bcrypt.compare(password, user.password);
-        if (!isPasswordValid) return { error: 'INVALID_CREDENTIALS' };
+        if (!isPasswordValid) return { error: 'INVALID_PASSWORD' };
 
         const userData = await createSession(user);
         return { success: true, user: userData };

@@ -20,8 +20,9 @@ import PurchaseButton from '../../Component/SecurePayment/PurchaseButton.jsx';
 
 import Link from 'next/link';
 
+// פונקציה לאחסון מזהה המשחק בסשן סטורג' של הדפדפן
 const storeGameSessionIdentity = (gameId) => {
-    if (!gameId || typeof window === 'undefined') return;
+    if (!gameId) return;
 
     window.sessionStorage.setItem(
         'game-session:identity',
@@ -29,12 +30,16 @@ const storeGameSessionIdentity = (gameId) => {
     );
 };
 
+
+
 export default function GameDetailsPage() {
     const params = useParams();
     const { user } = useAuth();
     const { data: gamesData, isLoading: isGamesLoading, isError: isErrorHome } = useGameSlug(params.Slug);
     const { data: topWinners = [], isLoading: isTopWinnersLoading, isError: isTopWinnersError } = useGameTopWinners({ gameId: gamesData?.id });
 
+
+    
 
     // הגדרת הטאבים
     const myTabs = {

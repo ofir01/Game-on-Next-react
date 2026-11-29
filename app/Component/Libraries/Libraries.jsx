@@ -60,7 +60,7 @@ const PROJECT_LIBRARIES = [
     {
         name: "Recharts",
         packageName: "recharts",
-        image: "/imges/lib/recharts.svg",
+        image: "/imges/lib/Recharts.svg",
         detail: "Data visualization & charts",
     },
     {
@@ -96,7 +96,7 @@ const PROJECT_LIBRARIES = [
     {
         name: "Sonner",
         packageName: "sonner",
-        image: "/imges/lib/sonner.svg",
+        image: "/imges/lib/Sonner.svg",
         detail: "Toast notification system",
     },
     {

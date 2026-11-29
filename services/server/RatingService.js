@@ -4,10 +4,11 @@ import { getAvgRatingLiteral, getTotalReviewsLiteral } from './gameQueries';
 
 // פונקציית עזר פרטית לפרמוט התשובה (במקום reviewToNestedComments)
 const formatRatingResponse = (userRatingObj, gameData) => {
+    console.log('Formatting rating response:', { userRatingObj, gameData }); // Debug: בדיקה של הנתונים לפני העיבוד
     return {
         userRating: userRatingObj?.rating || 0,
         stats: {
-            average: parseFloat(gameData.avgRating || 0).toFixed(1),
+            average: parseFloat(gameData.avgrating || 0).toFixed(1),
             count: parseInt(gameData.totalReviews || 0)
         }
     };

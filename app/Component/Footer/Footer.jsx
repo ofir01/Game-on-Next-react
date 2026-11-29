@@ -1,13 +1,11 @@
 "use client";
 
 import Link from 'next/link';
-
 const footerCategories = [
   {
-    title: 'AI Apps',
+    title: 'Skill Sharing',
     items: [
-      { name: 'CookJoy (AI)', href: '/other/CookJoy', external: false },
-      { name: 'MovieNest (AI)', href: '/other/MovieNest', external: false },
+      { name: 'Guides', href: '/guides', external: false },
     ],
   },
   {

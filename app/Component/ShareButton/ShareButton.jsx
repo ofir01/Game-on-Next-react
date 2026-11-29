@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-    Share2,
-    Check,
-    Link2,
-    Send,
-    Twitter,
-    Facebook
-} from "lucide-react";
+import { Share2, Check, Link2, Send } from "lucide-react";
 
 // ============================================================================
 // אנימציות לכפתור הראשי
@@ -130,7 +123,7 @@ export default function ShareButton({
     };
 
     // ============================================================================
-    // שיתוף לרשתות
+    // שיתוף לרשתות (עם SVGs נקיים שמונעים בעיות עיצוב)
     // ============================================================================
     const shareLinks = [
         {
@@ -145,7 +138,11 @@ export default function ShareButton({
 
         {
             label: "Twitter",
-            icon: Twitter,
+            customIcon: (
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+            ),
             action: () =>
                 window.open(
                     `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
@@ -157,7 +154,11 @@ export default function ShareButton({
 
         {
             label: "Facebook",
-            icon: Facebook,
+            customIcon: (
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+            ),
             action: () =>
                 window.open(
                     `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
@@ -186,7 +187,7 @@ export default function ShareButton({
     ];
 
     return (
-        <div className="relative z-[99999]">
+        <div className="relative z-40">
 
             {/* ============================================================================
             כפתור ראשי
@@ -243,7 +244,8 @@ export default function ShareButton({
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="absolute top-[calc(100%+14px)] right-0 z-[99999] w-56 p-2 rounded-2xl border border-cyan-500/20 bg-slate-950/95 backdrop-blur-2xl shadow-[0_25px_80px_rgba(0,0,0,0.65)]"                    >
+                        className="absolute top-[calc(100%+14px)] right-0 z-50 w-56 p-2 rounded-2xl border border-cyan-500/20 bg-slate-950/95 backdrop-blur-2xl shadow-[0_25px_80px_rgba(0,0,0,0.65)]"
+                    >
 
                         {/* כותרת */}
                         <div
@@ -288,9 +290,6 @@ export default function ShareButton({
                             </motion.p>
                         </div>
 
-
-
-
                         {/* כפתורי שיתוף */}
                         <div className="flex flex-col gap-2 p-2">
 
@@ -313,9 +312,9 @@ export default function ShareButton({
                                                 rotate: -8,
                                                 scale: 1.12
                                             }}
-                                            className="relative z-10"
+                                            className="relative z-10 flex items-center justify-center"
                                         >
-                                            <Icon className="w-4 h-4" />
+                                            {item.customIcon ? item.customIcon : <Icon className="w-4 h-4" />}
                                         </motion.div>
 
                                         <span className="relative z-10 text-sm font-bold">

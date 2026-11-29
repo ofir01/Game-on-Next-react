@@ -44,7 +44,7 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: 0,
         },
 
-        // עמודה אמתית במסד הנתונים כדי לאפשר מיון מהיר ב-SQL
+        // סוכם את הזמן הכולל של הסשן
         durationSeconds: {
             type: DataTypes.INTEGER,
             allowNull: false,
@@ -56,9 +56,16 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: true,
         },
 
-        data: {
-            type: DataTypes.JSON,
+        difficulty: {
+            type: DataTypes.STRING,
             allowNull: true,
+            defaultValue: null,
+        },
+
+        attempts: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 1,
         },
     }, {
         timestamps: true,
@@ -76,10 +83,11 @@ module.exports = (sequelize, DataTypes) => {
             // אינדקס מורכב לשליפת 3 המובילים במהירות מרבית
             {
                 name: 'game_sessions_leaderboard_index',
-                fields: ['gameId', 'result', 'score', 'durationSeconds'],
+                fields: ['gameId', 'result', 'difficulty', 'score', 'durationSeconds'],
             },
         ],
     });
+
 
     GameSession.associate = (models) => {
         GameSession.belongsTo(models.User, {

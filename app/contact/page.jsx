@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { Mail, User, MessageSquare, Send, CheckCircle2, ShieldAlert, Terminal, Crosshair } from 'lucide-react';
 import { contactMessageService } from '../../services/client/ContactMessage';
-import { toast } from 'sonner';
+import ActionButton from '../Component/ActionButton/ActionButton';
+
 
 export default function ContactUsForm() {
     const [formData, setFormData] = useState({
@@ -38,8 +39,7 @@ export default function ContactUsForm() {
         };
 
         try {
-            // קריאה ישירה לשרת עם ה-Header המותאם אישית שלך
-
+            // קריאה ישירה לשרת ליצירת הודעת קשר
             const res = await contactMessageService.create(payload);
 
             if (res.error) {
@@ -57,6 +57,15 @@ export default function ContactUsForm() {
             setTimeout(() => setStatus('idle'), 3000);
         }
     };
+
+
+    // בדיקה אם הטופס תקין לפני שליחה
+    const isFormValid = formData.email.includes('@') && formData.message.length >= 10;
+    const idleText = !formData.email.includes('@')
+        ? 'הזן אימייל תקין'
+        : formData.message.length < 10
+            ? 'הודעה קצרה מדי'
+            : 'שדר נתונים';
 
     return (
         <div className="relative min-h-screen bg-slate-950 flex items-center justify-center p-4 overflow-hidden font-sans" dir="rtl">
@@ -201,67 +210,15 @@ export default function ContactUsForm() {
                         </div>
 
                         {/* כפתור שליחה */}
-                        <button
+                        <ActionButton
                             type="submit"
-                            // הכפתור יהיה חסום אם: טוען, הצליח, ההודעה קצרה מ-10 תווים, או שהמייל ריק
-                            disabled={
-                                status === 'loading' ||
-                                status === 'success' ||
-                                formData.message.length < 10 ||
-                                !formData.email.includes('@') // בדיקה שהמייל לא ריק ומכיל @
-                            }
-                            className={`
-        relative w-full h-14 rounded-xl font-black text-lg tracking-wider uppercase overflow-hidden transition-all duration-300
-        flex items-center justify-center gap-2
-        ${(formData.message.length < 10 || !formData.email.includes('@')) && status === 'idle'
-                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                                    : status === 'success'
-                                        ? 'bg-green-500 text-white shadow-[0_0_30px_rgba(34,197,94,0.4)]'
-                                        : status === 'error'
-                                            ? 'bg-red-500 text-white'
-                                            : 'bg-gradient-to-r from-purple-600 to-cyan-600 text-white hover:shadow-[0_0_40px_rgba(168,85,247,0.4)] hover:scale-[1.02] active:scale-[0.98]'
-                                }
-        disabled:opacity-80 disabled:cursor-not-allowed
-    `}
-                        >
-                            {/* אפקט הברק במעבר עכבר - מופיע רק כשהכפתור באמת פעיל */}
-                            {formData.message.length >= 10 && formData.email.includes('@') && status === 'idle' && (
-                                <div className="absolute inset-0 bg-white/20 translate-x-[-100%] hover:translate-x-[100%] transition-transform duration-1000 ease-in-out"></div>
-                            )}
-
-                            <div className="relative flex items-center justify-center gap-2">
-                                {status === 'idle' && (
-                                    <>
-                                        <span>
-                                            {!formData.email.includes('@')
-                                                ? 'הזן אימייל תקין'
-                                                : formData.message.length < 10
-                                                    ? 'הודעה קצרה מדי'
-                                                    : 'שדר נתונים'}
-                                        </span>
-                                        <Send className={`w-5 h-5 ${(formData.message.length < 10 || !formData.email.includes('@')) ? 'opacity-20' : ''}`} />
-                                    </>
-                                )}
-
-                                {status === 'loading' && (
-                                    <>
-                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                        <span>יוצר קשר עם השרת...</span>
-                                    </>
-                                )}
-
-                                {status === 'success' && (
-                                    <>
-                                        <CheckCircle2 className="w-6 h-6 animate-bounce" />
-                                        <span>QUEST COMPLETED!</span>
-                                    </>
-                                )}
-
-                                {status === 'error' && (
-                                    <span>החיבור נכשל. נסה שוב.</span>
-                                )}
-                            </div>
-                        </button>
+                            status={status}
+                            isValid={isFormValid}
+                            idleText={idleText}
+                            loadingText="יוצר קשר עם השרת..."
+                            successText="QUEST COMPLETED!"
+                            errorText="החיבור נכשל. נסה שוב."
+                        />
                     </form>
                 </div>
             </div>

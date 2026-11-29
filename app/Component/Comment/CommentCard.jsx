@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, Reply, Pencil, X, ChevronDown, ChevronUp } from 'lucide-react';
 import RatingStars from '../RatingStars/RatingStars';
 import ProtectedAction from '../ProtectedAction/ProtectedAction';
+import FormatDate from '../FormatDate/FormatDate';
 
 export default function CommentCard({comment,isDeleted,currentUser,isAdmin,onDelete,activeReplyId,setActiveReplyId,onReplySubmit,activeEditId,setActiveEditId,onEditSubmit,depth = 0}) {
     // סטייטים מקומיים
@@ -16,9 +17,7 @@ export default function CommentCard({comment,isDeleted,currentUser,isAdmin,onDel
     const isOwner = currentUser?.id === comment.userId;
     const hasReplies = comment.replies && comment.replies.length > 0;
 
-    const formattedDate = new Date(comment.updatedAt).toLocaleDateString('en-GB', {
-        day: 'numeric', month: 'short', year: 'numeric'
-    });
+
 
     const userName = comment.User?.name || "Anonymous Player";
     const initial = userName.charAt(0).toUpperCase();
@@ -67,7 +66,7 @@ export default function CommentCard({comment,isDeleted,currentUser,isAdmin,onDel
 
                         <div className="flex items-center gap-3">
                             <span className="text-xs text-gray-500 bg-[#0d1117] px-2 py-1 rounded-md border border-gray-800">
-                                {formattedDate}
+                                {<FormatDate releaseDate={comment.updatedAt} icon={false} textColor={"text-zinc-500"} />}
                                 {comment.createdAt !== comment.updatedAt && ' (Edited)'}
                             </span>
 

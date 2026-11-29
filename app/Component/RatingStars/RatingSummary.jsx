@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import AverageStars from '../../Component/AverageStars/AverageStars';
 import UserRating from './UserRating';
 
-export default function RatingSummary({ stats, selectedRating, onRatingSelect, totalComments }) {
+export default function RatingSummary({ stats, selectedRating, onRatingSelect }) {
 
     // חישוב סך כל התגובות מתוך הסטטיסטיקות כדי שהאחוזים יהיו מדויקים תמיד
     const totalAll = Object.values(stats).reduce((a, b) => a + b, 0);

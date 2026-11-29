@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דקדוק אנגלית מתקדם: V2 מול V3 ופסוקיות זמן</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .en-text {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .slide {
+            display: none;
+            height: calc(100vh - 120px);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(20px);
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .orb-1 { top: -10%; right: -10%; width: 40vw; height: 40vw; background: #ec4899; } /* Pink 500 */
+        .orb-2 { bottom: -10%; left: -10%; width: 30vw; height: 30vw; background: #6366f1; } /* Indigo 500 */
+
+        /* Custom Scrollbar */
+        .slide::-webkit-scrollbar { width: 8px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .slide::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Table custom styling for clean columns */
+        .grammar-table {
+            table-layout: fixed;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .grammar-table th, .grammar-table td {
+            vertical-align: middle;
+            padding: 1.25rem 1rem;
+        }
+
+        /* Print Styles - Every slide is a page */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body { 
+                overflow: visible !important; 
+                background-color: #0f172a !important; 
+            }
+            header, footer { display: none !important; }
+            main { padding: 0 !important; display: block !important; overflow: visible !important; }
+            .bg-orb { display: none !important; }
+            .slide {
+                display: flex !important; 
+                opacity: 1 !important; 
+                transform: translateY(0) !important;
+                height: 100vh !important; 
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen relative">
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Header -->
+    <header class="h-14 px-6 flex items-center justify-between border-b border-slate-700/50 glass-panel z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <span class="text-pink-400 font-bold text-xl">🚀</span>
+            <span class="font-semibold text-slate-200 tracking-wide">מדריך מתקדם: V2 מול V3 ופסוקיות זמן</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="text-sm bg-pink-600/20 hover:bg-pink-600/40 text-pink-300 border border-pink-500/50 px-4 py-1.5 rounded-md font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-pink-900/20">
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-indicator" class="text-sm font-mono bg-slate-800/80 px-3 py-1 rounded-md text-pink-400 border border-slate-700" dir="ltr">
+                1 / X
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full flex justify-center items-start pt-6 px-4 z-10 overflow-hidden">
+
+        <!-- Slide 1: Intro -->
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-6xl h-full">
+            <div class="glass-panel p-16 rounded-3xl w-full relative overflow-hidden text-center border border-pink-500/20 shadow-[0_0_50px_rgba(236,72,153,0.15)]">
+                <div class="text-8xl mb-8 animate-bounce">⚡</div>
+                <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight">
+                    עבר פשוט (<span class="text-pink-400">V2</span>) מול הווה מושלם (<span class="text-indigo-400">V3</span>)
+                </h1>
+                <h2 class="text-2xl md:text-3xl font-light text-slate-300 mb-8">
+                    וגם: הכלל המיוחד של פסוקיות זמן בעתיד!
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    במצגת זו נבין את ההבדל בין <b>Past Simple (V2)</b> לבין <b>Past Participle (V3)</b>,<br>
+                    נראה מתי משתמשים ב-Have/Has, ונלמד את חוק הברזל למילות זמן כמו After ו-When.
+                </p>
+            </div>
+        </section>
+
+        <!-- Slide 2: V2 vs V3 Concept -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">
+                מה ההבדל הכללי בין <span class="en-text text-pink-400">V2 (Past)</span> ל-<span class="en-text text-indigo-400">V3 (Past Participle)</span>?
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- V2 Past Simple -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col border border-pink-500/30">
+                    <div class="text-4xl mb-3">📅</div>
+                    <h3 class="text-3xl font-bold text-pink-400 mb-2 en-text">V2 - Past Simple</h3>
+                    <p class="text-slate-300 text-lg mb-4">עבר פשוט מוגדר</p>
+                    <div class="bg-slate-800/80 p-4 rounded-xl mb-4 space-y-2 text-sm text-slate-200">
+                        <p>✓ עומד <b>לבד</b> במשפט (ללא פועל עזר).</p>
+                        <p>✓ מתאר פעולה שקרתה <b>בזמן ספציפי בעבר</b> והסתיימה.</p>
+                        <p>✓ מילות מפתח: <span class="en-text text-pink-300">yesterday, last week, in 2010</span>.</p>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">They <b class="text-pink-400">rode</b> bikes last week.</p>
+                    </div>
+                </div>
+
+                <!-- V3 Past Participle -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col border border-indigo-500/30">
+                    <div class="text-4xl mb-3">🔗</div>
+                    <h3 class="text-3xl font-bold text-indigo-400 mb-2 en-text">V3 - Present Perfect</h3>
+                    <p class="text-slate-300 text-lg mb-4">צורה שלישית (הווה מושלם)</p>
+                    <div class="bg-slate-800/80 p-4 rounded-xl mb-4 space-y-2 text-sm text-slate-200">
+                        <p>✓ חייב לבוא <b>אחרי פועל עזר</b> (<span class="en-text text-indigo-300">have / has / haven't</span>).</p>
+                        <p>✓ מתאר ניסיון חיים או פעולה בפרק זמן <b>שעדיין ממשיך</b>.</p>
+                        <p>✓ מילות מפתח: <span class="en-text text-indigo-300">this week, already, never, today</span>.</p>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">They haven't <b class="text-indigo-400">ridden</b> bikes this week.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Rode vs Ridden -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">
+                <span class="en-text text-pink-400">Rode</span> vs <span class="en-text text-indigo-400">Ridden</span> (רכיבה)
+            </h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full border border-slate-700 max-w-4xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-pink-400">
+                        <span class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-1 rounded-full font-bold uppercase en-text">V2 - Past Simple</span>
+                        <h3 class="text-3xl font-bold text-pink-400 my-2 en-text">Rode</h3>
+                        <p class="text-slate-300 text-sm mb-4">רכב בעבר (זמן מוגדר שהסתיים)</p>
+                        <div class="bg-slate-800 p-3 rounded-lg en-text text-sm">
+                            "They <b class="text-pink-400">rode</b> bikes last week."
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">השבוע שעבר הסתיים לחלוטין!</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-indigo-400">
+                        <span class="text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-bold uppercase en-text">V3 - Present Perfect</span>
+                        <h3 class="text-3xl font-bold text-indigo-400 my-2 en-text">Ridden</h3>
+                        <p class="text-slate-300 text-sm mb-4">רכב (מגיע אחרי haven't/have)</p>
+                        <div class="bg-slate-800 p-3 rounded-lg en-text text-sm">
+                            "They haven't <b class="text-indigo-400">ridden</b> bikes this week."
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">השבוע הזה עדיין נמשך עכשיו!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Drank vs Drunk -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">
+                <span class="en-text text-amber-400">Drank</span> vs <span class="en-text text-cyan-400">Drunk</span> (שתייה)
+            </h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full border border-slate-700 max-w-4xl">
+                <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl mb-6 text-center">
+                    <p class="text-slate-200 text-lg">
+                        שאלה: <span class="en-text font-bold">"You haven't ______ enough water today."</span> <br>
+                        מה בוחרים? <b class="en-text text-amber-400">1. drank</b> או <b class="en-text text-cyan-400">2. drunk</b>?
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-amber-400 opacity-60">
+                        <h3 class="text-2xl font-bold text-amber-400 mb-2 en-text">1. Drank (V2)</h3>
+                        <p class="text-slate-300 text-sm mb-3">צורת עבר פשוט. עומדת לבד בלבד.</p>
+                        <p class="en-text text-xs text-slate-400">דוגמה: "I drank water yesterday."</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-cyan-400 shadow-lg shadow-cyan-900/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-2xl font-bold text-cyan-400 en-text">2. Drunk (V3)</h3>
+                            <span class="bg-emerald-500 text-black text-xs font-bold px-2 py-0.5 rounded">הבחירה הנכונה! ✅</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-3">משתמשים בה מכיוון שיש לנו את פועל העזר <span class="en-text text-cyan-300 font-bold">haven't</span> והמילה <span class="en-text text-cyan-300 font-bold">today</span>!</p>
+                        <p class="en-text text-sm text-slate-200 bg-slate-800 p-2 rounded">"You haven't <b class="text-cyan-400">drunk</b> enough water today."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Began vs Begun -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">
+                <span class="en-text text-emerald-400">Began</span> vs <span class="en-text text-purple-400">Begun</span> (התחלה)
+            </h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full border border-slate-700 max-w-4xl">
+                <div class="bg-slate-900/90 p-6 rounded-2xl border border-purple-500/30 text-center mb-6">
+                    <p class="en-text text-xl text-slate-200">
+                        "The show has already <b class="text-purple-400">begun</b>. It <b class="text-emerald-400">began</b> at seven o'clock."
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800/60 p-5 rounded-xl border-r-4 border-purple-400">
+                        <h4 class="text-xl font-bold text-purple-300 mb-2 en-text">has already begun (V3)</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            המילה <span class="en-text text-purple-300">has</span> יחד עם <span class="en-text text-purple-300">already</span> דורשת פועל בצורה השלישית שלו (<span class="en-text text-purple-400">begun</span>).
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-5 rounded-xl border-r-4 border-emerald-400">
+                        <h4 class="text-xl font-bold text-emerald-300 mb-2 en-text">began at seven (V2)</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            כיוון שמצוינת שעה מפורשת בעבר (<span class="en-text text-emerald-300">at seven o'clock</span>), משתמשים בעבר פשוט בצורה השנייה (<span class="en-text text-emerald-400">began</span>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Hid vs Hidden -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">
+                <span class="en-text text-teal-400">Hid</span> vs <span class="en-text text-fuchsia-400">Hidden</span> (הסתרה)
+            </h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full border border-slate-700 max-w-4xl">
+                <div class="bg-fuchsia-500/10 border border-fuchsia-500/30 p-4 rounded-xl mb-6 text-center">
+                    <p class="text-slate-200 text-lg">
+                        שאלה: <span class="en-text font-bold">"Why has the dog ______ under the bed?"</span> <br>
+                        מה בוחרים? <b class="en-text text-teal-400">1. hid</b> או <b class="en-text text-fuchsia-400">2. hidden</b>?
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-teal-400 opacity-60">
+                        <h3 class="text-2xl font-bold text-teal-400 mb-2 en-text">1. Hid (V2)</h3>
+                        <p class="text-slate-300 text-sm mb-3">עבר פשוט בלבד.</p>
+                        <p class="en-text text-xs text-slate-400">"The dog hid under the bed an hour ago."</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border-t-4 border-fuchsia-400 shadow-lg shadow-fuchsia-900/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-2xl font-bold text-fuchsia-400 en-text">2. Hidden (V3)</h3>
+                            <span class="bg-emerald-500 text-black text-xs font-bold px-2 py-0.5 rounded">הבחירה הנכונה! ✅</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-3">מכיוון שבתחילת השאלה יש לנו את פועל העזר <span class="en-text text-fuchsia-300 font-bold">has</span>!</p>
+                        <p class="en-text text-sm text-slate-200 bg-slate-800 p-2 rounded">"Why <b>has</b> the dog <b class="text-fuchsia-400">hidden</b> under the bed?"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Time Clauses (The President Rule) -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="text-center mb-6">
+                <span class="text-5xl mb-2 block">🚨</span>
+                <h2 class="text-4xl font-bold text-white mb-2">כלל זהב: מילות זמן בעתיד (Time Clauses)</h2>
+                <p class="text-slate-300 text-lg">איך מתייחסים לעתיד אחרי מילות קישור של זמן?</p>
+            </div>
+            
+            <div class="glass-panel p-8 rounded-3xl border border-rose-500/30 w-full max-w-4xl mx-auto space-y-6">
+                
+                <div class="bg-slate-900/90 p-8 rounded-2xl border border-slate-700 text-center shadow-inner">
+                    <p class="en-text text-2xl md:text-3xl text-emerald-400 font-bold tracking-wide">
+                        After he <span class="text-red-500 line-through font-extrabold mx-1">(will)</span> <span class="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-lg border border-emerald-500/30">speaks</span>, we can read about it in the newspaper.
+                    </p>
+                </div>
+
+                <div class="bg-slate-800/80 p-6 rounded-xl border-r-4 border-rose-500 text-slate-200 leading-relaxed">
+                    <h3 class="text-xl font-bold text-rose-300 mb-2">הכלל הדקדוקי:</h3>
+                    <p class="mb-3">
+                        אחרי מילות קישור של זמן כמו: <b class="en-text text-amber-300">After, When, Before, As soon as, Until</b> – <br>
+                        <span class="text-rose-400 font-bold">אסור להשתמש ב-WILL!</span>
+                    </p>
+                    <p class="text-slate-300">
+                        אף על פי שמדברים על פעולה בעתיד, בתוך פסוקית הזמן משתמשים ב-<b>Present Simple (הווה פשוט)</b>!
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 8: Summary Table -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">טבלת סיכום פעלים: V1, V2, V3 📊</h2>
+            
+            <div class="glass-panel p-6 rounded-2xl w-full overflow-hidden border border-pink-500/30 shadow-xl">
+                <table class="grammar-table text-right" dir="rtl">
+                    <thead>
+                        <tr class="border-b border-slate-700 bg-slate-800/90 text-pink-300 font-bold text-base md:text-lg">
+                            <th class="w-1/4 text-right pr-4">פועל / משמעות</th>
+                            <th class="w-1/4 text-center">V1 (Base / Present)</th>
+                            <th class="w-1/4 text-center text-pink-400">V2 (Past Simple)</th>
+                            <th class="w-1/4 text-center text-indigo-400">V3 (Past Participle - עם Have/Has)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50 text-base md:text-lg">
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="font-bold text-white pr-4">רכיבה</td>
+                            <td class="text-center font-mono text-slate-200" dir="ltr">Ride</td>
+                            <td class="text-center font-mono font-bold text-pink-400" dir="ltr">Rode</td>
+                            <td class="text-center font-mono font-bold text-indigo-400" dir="ltr">Ridden</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="font-bold text-white pr-4">שתייה</td>
+                            <td class="text-center font-mono text-slate-200" dir="ltr">Drink</td>
+                            <td class="text-center font-mono font-bold text-pink-400" dir="ltr">Drank</td>
+                            <td class="text-center font-mono font-bold text-indigo-400" dir="ltr">Drunk</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="font-bold text-white pr-4">התחלה</td>
+                            <td class="text-center font-mono text-slate-200" dir="ltr">Begin</td>
+                            <td class="text-center font-mono font-bold text-pink-400" dir="ltr">Began</td>
+                            <td class="text-center font-mono font-bold text-indigo-400" dir="ltr">Begun</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="font-bold text-white pr-4">הסתרה</td>
+                            <td class="text-center font-mono text-slate-200" dir="ltr">Hide</td>
+                            <td class="text-center font-mono font-bold text-pink-400" dir="ltr">Hid</td>
+                            <td class="text-center font-mono font-bold text-indigo-400" dir="ltr">Hidden</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Slide 9: Outro -->
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-6xl">
+            <div class="glass-panel p-16 rounded-3xl w-full border border-pink-500/30 bg-gradient-to-t from-slate-900 to-pink-900/20">
+                <div class="text-7xl mb-6">🎯</div>
+                <h2 class="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-indigo-400">
+                    מצויין! עכשיו השליטה מלאה!
+                </h2>
+                <p class="text-slate-300 text-xl mb-8 leading-relaxed">
+                    כעת אתם יודעים בדיוק מתי לבחור בצורת העבר (V2) ומתי בצורה השלישית (V3),<br>
+                    ואיך להתנהל נכון עם מילות זמן בעתיד!
+                </p>
+                <button onclick="goToSlide(0)" class="px-8 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold transition-all shadow-lg shadow-pink-600/30">
+                    חזרה להתחלה 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="h-16 px-6 border-t border-slate-700/50 glass-panel z-10 flex items-center justify-between shrink-0">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800 mx-4">
+            <div id="progress-bar" class="bg-gradient-to-l from-pink-400 to-indigo-500 h-full w-0 transition-all duration-300 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-sm font-bold transition-all shadow-lg shadow-pink-900/40">
+            הבא 👈
+        </button>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.remove('bg-pink-600', 'hover:bg-pink-500');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.add('bg-pink-600', 'hover:bg-pink-500');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+            
+            slides[currentSlide].scrollTop = 0;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>

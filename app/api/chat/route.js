@@ -1,13 +1,11 @@
 
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getUserId } from '../../../utils/verification';
 import { UserService } from '../../../services/server/UserService';
 import { GameService } from '../../../services/server/GameService';
 import { NewsService } from '../../../services/server/NewsService';
+import { callLLM } from '../../../utils/GenerativeAI';
 
-const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GOOGLE_GENERATION_CONFIG_API_KEY);
-const generativeModel = 'gemini-flash-lite-latest';
 
 //מחזיר מערך בשביל לענות לכמה בקשות של משתמש,
 //מקבל אובייקט שבו הבקשות הקודמות והתשובות בשביל זיכרון שיחות קודמות
@@ -15,8 +13,9 @@ const generativeModel = 'gemini-flash-lite-latest';
 export async function POST(req) {
     try {
         const body = await req.json();
-        const userContext = await getUserContext(req);
+        const userContext = await getUserContext(req);//מידע על המשתמש
 
+        //בדיקת המערך
         if (!body || !Array.isArray(body) || body.length === 0) {
             return NextResponse.json({ text: 'Conversation history is empty.' }, { status: 400 });
         }
@@ -113,12 +112,12 @@ async function getUserContext(req) {
 
 // מיפוי הפעולות למניעת כפילות קוד (Switch)
 const INTENT_HANDLERS = {
-    'get_games': findGames,
-    'get_stats': findStats,
-    'get_news': findNews,
-    'getSimilarGames': findSimilarGames,
-    'getUpcomingGames': findUpcomingGames,
-    'getRecommendation': findRecommendation
+    'get_games': findGames, //מצא משחק
+    'get_stats': findStats, //המשחק הכי משוחק
+    'get_news': findNews, //חדשות
+    'getSimilarGames': findSimilarGames, //משחקים דומים
+    'getUpcomingGames': findUpcomingGames, //משחקים קרובים
+    'getRecommendation': findRecommendation,  //המצה למשחק
 };
 
 //המלצה למשחק
@@ -148,7 +147,7 @@ async function findStats(intentData) {
     if (intentData.sort?.field === 'plays') {
         return await GameService.getTrendingGames(intentData.limit || 10, intentData.offset || 0);
     }
-    return []; 
+    return [];
 }
 
 //משחקים דומים
@@ -254,7 +253,12 @@ RULES:
 11. Missing Details: If the user asks for wording help or news but did not provide the specific text/game, keep the intent, leave filters empty, and write a polite follow-up question in "reply" asking for the missing details.
 12. For "wording_help" when details ARE present: Fulfill the request directly and put the rewritten text inside the "reply" key.
 `;
-    return callLLM(classificationPrompt);
+
+
+    const jsonData = await callLLM(classificationPrompt, {
+        responseMimeType: 'application/json'
+    });
+    return jsonData;
 }
 
 // יצירת הסטרים הסופי (מאחד את התגובה הרגילה ומועצת החכמים)
@@ -296,34 +300,10 @@ ${hasRecommendation ? `
 ` : ''}
 `;
 
-    // אנו קוראים למודל ללא ההגבלה של 'application/json' כדי לאפשר הזרמה של טקסט רגיל
-    const model = genAI.getGenerativeModel({
-        model: generativeModel,
-        generationConfig: {
-            maxOutputTokens: 2000,
-            temperature: 0.2,
-        }
-    });
-    return await model.generateContentStream(streamPrompt);
+
+    //  קוראים למודל ללא ההגבלה של 'application/json' כדי לאפשר הזרמה של טקסט רגיל
+    const streamResult = await callLLM(streamPrompt,{}, true); // ה-true בסוף מפעיל את הסטרימינג
+    return streamResult;
 }
 
-//המודל עבור החזרת JSON בלבד (משמש כעת רק עבור ה-Classification)
-async function callLLM(prompt) {
-    try {
-        const model = genAI.getGenerativeModel({
-            model: generativeModel,
-            generationConfig: {
-                responseMimeType: 'application/json',
-                maxOutputTokens: 2000,
-                temperature: 0.2,
-            }
-        });
-        const result = await model.generateContent(prompt);
-        const textResult = result.response.text();
-        return textResult ? JSON.parse(textResult) : null;
-    } catch (error) {
-        console.error('Gemini API Error:', error);
-        return null;
-    }
-}
 

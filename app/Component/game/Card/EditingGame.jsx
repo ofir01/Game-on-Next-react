@@ -4,15 +4,8 @@ import { X, Edit2, Tag, Save, Image as ImageIcon, Link2, DollarSign, Percent, Ca
 import Category from '../../Category/Category';
 import { useCategories } from '../../../hooks/games/useCategories';
 import { useGameActions } from '../../../hooks/games/useGame';
+import {formatDateForInput} from '../../../Component/FormatDate/FormatDate';
 
-
-// פונקציית עזר להמרת תאריכים מפורמט DB לפורמט שמתאים לשדות קלט מסוג Date/DateTime
-const formatDateForInput = (dateString, includeTime = false) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    // החזרת פורמט YYYY-MM-DDTHH:mm עבור datetime-local או YYYY-MM-DD עבור date
-    return includeTime ? date.toISOString().slice(0, 16) : date.toISOString().split('T')[0];
-};
 
 export default function EditingGame({ game }) {
     const { updateGame } = useGameActions();

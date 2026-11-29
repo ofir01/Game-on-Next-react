@@ -38,9 +38,7 @@ export const useGameComments = (Slug, page = 1, rating = null) => {
         },
     });
 
-
-
-    // 4. מוטציה לעריכת תגובה (חדש)
+    // 4. מוטציה לעריכת תגובה
     const editMutation = useMutation({
         mutationFn: (data) => commentsService.edit(Slug, data),
         onSuccess: (data) => {
@@ -67,12 +65,6 @@ export const useGameComments = (Slug, page = 1, rating = null) => {
         isDeleting: deleteMutation.isPending
     };
 };
-
-
-
-
-
-
 
 
 //הטופס לשליחת תגובה

@@ -25,7 +25,7 @@ export async function GET(req) {
         if (searchParams.get('view') === 'top-winners') {
             const winners = await gameSessionService.getTopWinners({
                 gameId: gameId.id,
-                limit: searchParams.get('limit'),
+                //limit: searchParams.get('limit'),
             });
 
             return NextResponse.json({ data: winners });

@@ -10,6 +10,7 @@ import WishlistCard from '../../Wishlist/WishlistCard';
 import DeleteGame from './DeleteGame';
 import EditingGame from './EditingGame';
 import FormatDate from '../../FormatDate/FormatDate';
+import PriceDisplay from './PriceDisplay';// קומפוננטת מחיר חכמה שמציגה את המחיר הסופי לאחר הנחה, או "FREE" אם המשחק חינמי.
 
 
 // ============================================================================
@@ -48,42 +49,6 @@ const STATUS_CONFIG = {
 
 
 
-// תגית מחיר חכמה שתומכת בהנחות (Industry Standard)
-const PriceDisplay = ({ price, discount, isFree }) => {
-  if (isFree) return (
-    <div className="flex items-center h-10">
-      <span className="text-emerald-400 font-black tracking-tighter text-xl">FREE</span>
-    </div>
-  );
-
-  const hasDiscount = discount && discount > 0;
-  const finalPrice = hasDiscount ? price * (1 - discount / 100) : price;
-
-  return (
-    <div className="flex flex-col items-end justify-end h-10 leading-none">
-      {hasDiscount ? (
-        <span className="text-xs text-slate-500 line-through mb-1">
-          ${Number(price).toFixed(2)}
-        </span>
-      ) : (
-        /* שומר מקום ריק כשאין הנחה כדי שהגובה לא ישתנה */
-        <div className="h-4" />
-      )}
-      <span
-        className={`font-black text-xl tracking-tighter ${Number(finalPrice) === 0
-          ? "text-green-400"
-          : hasDiscount
-            ? "text-cyan-400"
-            : "text-white"
-          }`}
-      >
-        {Number(finalPrice) === 0
-          ? "FREE"
-          : `$${Number(finalPrice).toFixed(2)}`}
-      </span>
-    </div>
-  );
-};
 
 // ============================================================================
 // הקומפוננטה הראשית: Pro Game Card
@@ -230,6 +195,7 @@ export default function GameCard({ game, variant = 'default' }) {
             <div className="h-px w-full bg-slate-800/50 mb-4" />
 
             <div className="grid grid-cols-3 gap-2">
+              
               {/* Rating */}
               <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-900/30 border border-slate-800/50 group-hover/card:border-slate-700 transition-colors">
                 <div className="flex items-center gap-1 mb-0.5">

@@ -3,7 +3,7 @@ import { Toaster } from 'sonner'; // בשביל התראות
 import Navbar from './Component/Navbar/Navbar';// סרגל כלים עליון
 import { AuthProvider } from './Context/AuthContext'; //בשביל המשתמש מחובר
 import Providers from './providers'; //בשביל הבקשה לקטגוריות
-import NetworkWidget from './Component/NetworkWidget/NetworkWidget';//אייקון שמראה פינג ומצב אינטרנט של המשתמש
+//import NetworkWidget from './Component/NetworkWidget/NetworkWidget';//אייקון שמראה פינג ומצב אינטרנט של המשתמש
 import Footer from './Component/Footer/Footer'; // פוטר פשוט עם מידע וקישורים
 import ChatAssistant from './Component/ChatAssistant/ChatAssistant'; // עוזר צ'אט שמופיע בפינה
 
@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
             <Toaster position="top-right" richColors />
           </AuthProvider>
         </Providers>
-        <NetworkWidget />
+        {/* <NetworkWidget /> */}
       </body>
     </html >
   );

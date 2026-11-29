@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דקדוק אנגלית: Perform, Performs vs Performer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .en-text {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .slide {
+            display: none;
+            height: calc(100vh - 120px);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(20px);
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .orb-1 { top: -10%; right: -10%; width: 40vw; height: 40vw; background: #ec4899; } /* Pink 500 */
+        .orb-2 { bottom: -10%; left: -10%; width: 30vw; height: 30vw; background: #8b5cf6; } /* Violet 500 */
+
+        /* Custom Scrollbar */
+        .slide::-webkit-scrollbar { width: 8px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .slide::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Print Styles - Every slide is a page */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body { 
+                overflow: visible !important; 
+                background-color: #0f172a !important; 
+            }
+            header, footer { display: none !important; }
+            main { padding: 0 !important; display: block !important; overflow: visible !important; }
+            .bg-orb { display: none !important; }
+            .slide {
+                display: flex !important; 
+                opacity: 1 !important; 
+                transform: translateY(0) !important;
+                height: 100vh !important; 
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen relative">
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Header -->
+    <header class="h-14 px-6 flex items-center justify-between border-b border-slate-700/50 glass-panel z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <span class="text-pink-400 font-bold text-xl">🎭</span>
+            <span class="font-semibold text-slate-200 tracking-wide">מדריך דקדוק: פועל מול שם עצם (Perform / Performs / Performer)</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="text-sm bg-pink-600/20 hover:bg-pink-600/40 text-pink-300 border border-pink-500/50 px-4 py-1.5 rounded-md font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-pink-900/20">
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-indicator" class="text-sm font-mono bg-slate-800/80 px-3 py-1 rounded-md text-pink-400 border border-slate-700" dir="ltr">
+                1 / X
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full flex justify-center items-start pt-6 px-4 z-10 overflow-hidden">
+
+        <!-- Slide 1: Title Screen (Clean) -->
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-6xl h-full">
+            <div class="glass-panel p-12 md:p-20 rounded-3xl w-full relative overflow-hidden text-center border border-pink-500/20 shadow-[0_0_50px_rgba(236,72,153,0.15)] flex flex-col items-center justify-center">
+                <div class="text-8xl md:text-9xl mb-8 animate-bounce">🎤</div>
+                <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight">
+                    <span class="en-text text-sky-400">Perform</span> vs <span class="en-text text-amber-400">Performs</span> vs <span class="en-text text-pink-400">Performer</span>
+                </h1>
+                <h2 class="text-2xl md:text-4xl font-light text-slate-300 mb-10">
+                    מתי משתמשים בשימוש בפועל ומתי בשם עצם?
+                </h2>
+            </div>
+        </section>
+
+        <!-- Slide 2: The 4 Sentences -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <div class="glass-panel p-10 md:p-14 rounded-3xl w-full border border-pink-500/30">
+                <div class="text-center mb-8">
+                    <span class="text-5xl">📌</span>
+                    <h2 class="text-4xl md:text-5xl font-black text-white mt-3 mb-2">ארבעת המשפטים שנחקור בשיעור זה</h2>
+                    <p class="text-slate-400 text-lg">נעבור על כל משפט לעומק ונבין מדורגת את הבחירה בדקדוק הנכון</p>
+                </div>
+
+                <div class="bg-slate-900/90 p-8 rounded-2xl border border-slate-700/80 max-w-4xl mx-auto shadow-2xl">
+                    <ul class="space-y-6 text-right">
+                        <li class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between flex-wrap gap-4">
+                            <span class="en-text text-slate-100 text-xl md:text-2xl">1. "My grandma used to <b class="text-sky-400 underline decoration-sky-400">perform</b> on this stage."</span>
+                            <span class="bg-sky-500/20 text-sky-300 px-3 py-1 rounded-full text-sm font-bold">פועל (צורת מקור)</span>
+                        </li>
+                        <li class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between flex-wrap gap-4">
+                            <span class="en-text text-slate-100 text-xl md:text-2xl">2. "She was a famous <b class="text-pink-400 underline decoration-pink-400">performer</b>."</span>
+                            <span class="bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full text-sm font-bold">שם עצם (אדם)</span>
+                        </li>
+                        <li class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between flex-wrap gap-4">
+                            <span class="en-text text-slate-100 text-xl md:text-2xl">3. "I love the way he <b class="text-amber-400 underline decoration-amber-400">performs</b> on stage."</span>
+                            <span class="bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-sm font-bold">פועל (הווה פשוט s+)</span>
+                        </li>
+                        <li class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between flex-wrap gap-4">
+                            <span class="en-text text-slate-100 text-xl md:text-2xl">4. "He's a great <b class="text-pink-400 underline decoration-pink-400">performer</b>."</span>
+                            <span class="bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full text-sm font-bold">שם עצם (אדם)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: High Level Difference -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl md:text-5xl font-bold mb-8 text-center text-white">
+                ההבדל היסודי: <span class="text-sky-400">פועל (Action)</span> מול <span class="text-pink-400">שם עצם (Person)</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Verb Panel -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border-t-4 border-sky-400">
+                    <div class="text-5xl mb-4">🎬</div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-3xl font-bold text-sky-400 en-text">Perform / Performs</h3>
+                        <span class="bg-sky-500/20 text-sky-300 text-xs px-3 py-1 rounded-full font-bold">פועל (Verb)</span>
+                    </div>
+                    <p class="text-slate-300 text-xl mb-4"><b>מה עושים?</b> זוהי ה<b>פעולה</b> עצמה של הופעה, ביצוע או משחק על במה.</p>
+                    <div class="bg-slate-800/60 p-4 rounded-xl mb-4 text-slate-300">
+                        <span class="text-sky-300 font-bold block mb-1">משמעות בעברית:</span>
+                         להופיע, לבצע, לנגן, להציג.
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה מהמשפט שלך:</span>
+                        <p class="text-lg en-text text-white">He <b class="text-sky-400">performs</b> on stage.</p>
+                        <p class="text-slate-400 text-sm mt-1">(הוא מופיע על הבמה - תיאור של הפעולה שהוא עושה)</p>
+                    </div>
+                </div>
+
+                <!-- Noun Panel -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border-t-4 border-pink-400">
+                    <div class="text-5xl mb-4">🌟</div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-3xl font-bold text-pink-400 en-text">Performer</h3>
+                        <span class="bg-pink-500/20 text-pink-300 text-xs px-3 py-1 rounded-full font-bold">שם עצם (Noun)</span>
+                    </div>
+                    <p class="text-slate-300 text-xl mb-4"><b>מי עושה את זה?</b> זהו ה<b>אדם</b> המבצע, המופיע, השחקן או האמן.</p>
+                    <div class="bg-slate-800/60 p-4 rounded-xl mb-4 text-slate-300">
+                        <span class="text-pink-300 font-bold block mb-1">משמעות בעברית:</span>
+                        מופיע/ה, אמן/ית מבצע/ת, פרפורמר/ית.
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה מהמשפט שלך:</span>
+                        <p class="text-lg en-text text-white">He's a great <b class="text-pink-400">performer</b>.</p>
+                        <p class="text-slate-400 text-sm mt-1">(הוא מופיע נהדר / אמן נהדר - תיאור האדם עצמו)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Deep Dive Perform -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-center text-white">
+                משפט 1: <span class="en-text text-sky-400">Perform</span> בצורת הבסיס
+            </h2>
+            
+            <div class="glass-panel p-8 md:p-10 rounded-3xl w-full border border-sky-500/30">
+                <!-- Sentence Header -->
+                <div class="bg-slate-900/90 p-6 rounded-2xl mb-8 border border-sky-500/40 text-center shadow-lg">
+                    <span class="text-xs uppercase tracking-widest text-sky-400 block mb-2 font-bold">המשפט שלך:</span>
+                    <p class="en-text text-2xl md:text-3xl font-bold text-white">
+                        "My grandma <b class="text-emerald-400">used to</b> <b class="text-sky-400 underline decoration-sky-400">perform</b> on this stage."
+                    </p>
+                    <p class="text-slate-400 text-base md:text-lg mt-2 font-medium">
+                        (סבתא שלי נהגה להופיע על הבמה הזו)
+                    </p>
+                </div>
+
+                <!-- Grammar Breakdown Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800/60 p-6 rounded-xl border-right-4 border-emerald-400">
+                        <h3 class="text-xl font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                            <span>🔑</span> המבנה: Used to + Base Verb
+                        </h3>
+                        <p class="text-slate-300 leading-relaxed text-lg">
+                            המבנה <span class="en-text text-emerald-300 font-bold">used to</span> משמש לתיאור הרגל או מצב שהיה בעבר אך אינו קיים עוד.<br>
+                            אחרי הביטוי <span class="en-text font-bold text-white">used to</span> תמיד יבוא פועל בצורת **הבסיס שלו** (Infinitive), ללא שום תוספת.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-6 rounded-xl border-right-4 border-sky-400">
+                        <h3 class="text-xl font-bold text-sky-300 mb-2 flex items-center gap-2">
+                            <span>💡</span> למה לא Performs ולא Performer?
+                        </h3>
+                        <p class="text-slate-300 leading-relaxed text-lg">
+                            • אנחנו חייבים **פועל** ולא שם עצם (כי סבתא עשתה את **פעולת ההופעה**).<br>
+                            • בגלל שיש לנו <span class="en-text text-emerald-400">used to</span>, הפועל נשאר נקי לחלוטין: <b class="en-text text-sky-400">perform</b>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Deep Dive Performs -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-center text-white">
+                משפט 3: <span class="en-text text-amber-400">Performs</span> בהווה פשוט
+            </h2>
+            
+            <div class="glass-panel p-8 md:p-10 rounded-3xl w-full border border-amber-500/30">
+                <!-- Sentence Header -->
+                <div class="bg-slate-900/90 p-6 rounded-2xl mb-8 border border-amber-500/40 text-center shadow-lg">
+                    <span class="text-xs uppercase tracking-widest text-amber-400 block mb-2 font-bold">המשפט שלך:</span>
+                    <p class="en-text text-2xl md:text-3xl font-bold text-white">
+                        "I love the way <b class="text-amber-300">he</b> <b class="text-amber-400 underline decoration-amber-400">performs</b> on stage."
+                    </p>
+                    <p class="text-slate-400 text-base md:text-lg mt-2 font-medium">
+                        (אני אוהב את הדרך שבה הוא מופיע/מבצע על הבמה)
+                    </p>
+                </div>
+
+                <!-- Grammar Breakdown Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800/60 p-6 rounded-xl border-right-4 border-amber-400">
+                        <h3 class="text-xl font-bold text-amber-300 mb-2 flex items-center gap-2">
+                            <span>⚡</span> חוק ה-S בגוף שלישי (He / She / It)
+                        </h3>
+                        <p class="text-slate-300 leading-relaxed text-lg">
+                            בזמן הווה פשוט (<span class="en-text">Present Simple</span>), כאשר נושא המשפט הוא **גוף שלישי יחיד** (<span class="en-text text-amber-300">He, She, It</span>), אנחנו מוסיפים את האות **<span class="en-text text-amber-400 font-bold">s</span>** לפועל!
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-6 rounded-xl border-right-4 border-violet-400">
+                        <h3 class="text-xl font-bold text-violet-300 mb-2 flex items-center gap-2">
+                            <span>🔍</span> השוואה מהירה:
+                        </h3>
+                        <div class="space-y-2 en-text text-base text-slate-200">
+                            <p class="text-emerald-400">✅ They <b class="text-sky-400">perform</b> on stage. <span class="text-slate-400 text-sm font-sans">(ללא s)</span></p>
+                            <p class="text-amber-300">✅ He <b class="text-amber-400">performs</b> on stage. <span class="text-slate-400 text-sm font-sans">(עם s כי זה He)</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Deep Dive Performer -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 text-center text-white">
+                משפטים 2 ו-4: <span class="en-text text-pink-400">Performer</span> בשם עצם
+            </h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full border border-pink-500/30">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Sentence 2 -->
+                    <div class="bg-slate-900/90 p-5 rounded-2xl border border-pink-500/30 text-center">
+                        <span class="text-xs uppercase text-pink-400 font-bold block mb-1">משפט 2:</span>
+                        <p class="en-text text-xl font-bold text-white mb-1">
+                            "She was a <b class="text-emerald-400">famous</b> <b class="text-pink-400">performer</b>."
+                        </p>
+                        <p class="text-slate-400 text-sm">(היא הייתה מופיעה/אמנית מפורסמת)</p>
+                    </div>
+
+                    <!-- Sentence 4 -->
+                    <div class="bg-slate-900/90 p-5 rounded-2xl border border-pink-500/30 text-center">
+                        <span class="text-xs uppercase text-pink-400 font-bold block mb-1">משפט 4:</span>
+                        <p class="en-text text-xl font-bold text-white mb-1">
+                            "He's a <b class="text-emerald-400">great</b> <b class="text-pink-400">performer</b>."
+                        </p>
+                        <p class="text-slate-400 text-sm">(הוא מופיע/אמן נהדר)</p>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div class="bg-slate-800/70 p-6 rounded-2xl space-y-4">
+                    <div class="flex items-start gap-4">
+                        <span class="text-3xl">🧩</span>
+                        <div>
+                            <h3 class="text-2xl font-bold text-pink-300 mb-2">איך הסיומת <span class="en-text font-extrabold">-er</span> עובדת?</h3>
+                            <p class="text-slate-300 text-lg leading-relaxed">
+                                באנגלית, הוספת הסיומת <b class="en-text text-pink-400 font-bold">-er</b> בסוף פועל הופכת אותו ל**אדם המבצע את הפעולה** (<span class="en-text">Agent Noun</span>):
+                            </p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4 en-text text-sm">
+                                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700 text-center">
+                                    <span class="text-sky-400">Teach</span> (ללמד) ➔ <b class="text-pink-400">Teacher</b> (מורה)
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700 text-center">
+                                    <span class="text-sky-400">Sing</span> (לשיר) ➔ <b class="text-pink-400">Singer</b> (זמר)
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-700 text-center">
+                                    <span class="text-sky-400">Perform</span> (להופיע) ➔ <b class="text-pink-400">Performer</b> (מופיע/אמן)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-700 pt-4 flex items-start gap-4">
+                        <span class="text-3xl">🎨</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-emerald-300 mb-1">תואר השם בא תמיד לפני שם העצם!</h3>
+                            <p class="text-slate-300 text-base">
+                                שים לב שבשני המשפטים יש תואר לפני המילה <span class="en-text text-pink-400 font-bold">performer</span>: <br>
+                                <span class="en-text text-emerald-400">famous performer</span> (מופיע מפורסם), <span class="en-text text-emerald-400">great performer</span> (מופיע נהדר). <br>
+                                תואר (<span class="en-text">Adjective</span>) מתאר **שם עצם**, ולא פועל!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 7: Sentence Comparison Breakdown -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-6 text-center text-white">
+                ניתוח רוחבי: ארבעת המשפטים זה לצד זה 🔬
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                
+                <!-- Card 1 -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-sky-400">
+                    <span class="text-xs bg-sky-500/20 text-sky-300 font-bold px-2 py-1 rounded">משפט 1 - פועל בבסיס</span>
+                    <p class="en-text text-lg font-bold text-white my-2">"My grandma used to <b class="text-sky-400">perform</b> on this stage."</p>
+                    <div class="text-slate-300 text-sm space-y-1 bg-slate-900/60 p-3 rounded-lg">
+                        <p><b>חלק הדיבור:</b> פועל (Verb)</p>
+                        <p><b>תפקיד במשפט:</b> הפעולה שהסבתא הייתה עושה בעבר.</p>
+                        <p><b>סיבת המבנה:</b> מופיע אחרי <span class="en-text text-emerald-400">used to</span> ולכן בבסיס.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-pink-400">
+                    <span class="text-xs bg-pink-500/20 text-pink-300 font-bold px-2 py-1 rounded">משפט 2 - שם עצם</span>
+                    <p class="en-text text-lg font-bold text-white my-2">"She was a famous <b class="text-pink-400">performer</b>."</p>
+                    <div class="text-slate-300 text-sm space-y-1 bg-slate-900/60 p-3 rounded-lg">
+                        <p><b>חלק הדיבור:</b> שם עצם (Noun)</p>
+                        <p><b>תפקיד במשפט:</b> זהות האדם (מי היא הייתה).</p>
+                        <p><b>סיבת המבנה:</b> מוגדר ע"י המאפיין <span class="en-text text-emerald-400">famous</span> והיידיע <span class="en-text">a</span>.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-amber-400">
+                    <span class="text-xs bg-amber-500/20 text-amber-300 font-bold px-2 py-1 rounded">משפט 3 - פועל בהווה פשוט</span>
+                    <p class="en-text text-lg font-bold text-white my-2">"I love the way he <b class="text-amber-400">performs</b> on stage."</p>
+                    <div class="text-slate-300 text-sm space-y-1 bg-slate-900/60 p-3 rounded-lg">
+                        <p><b>חלק הדיבור:</b> פועל (Verb)</p>
+                        <p><b>תפקיד במשפט:</b> פעולת ההופעה שלו בהווה.</p>
+                        <p><b>סיבת המבנה:</b> מתווספת אות **s** בגלל הנגזרת של <span class="en-text text-amber-300">he</span> בהווה.</p>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-pink-400">
+                    <span class="text-xs bg-pink-500/20 text-pink-300 font-bold px-2 py-1 rounded">משפט 4 - שם עצם</span>
+                    <p class="en-text text-lg font-bold text-white my-2">"He's a great <b class="text-pink-400">performer</b>."</p>
+                    <div class="text-slate-300 text-sm space-y-1 bg-slate-900/60 p-3 rounded-lg">
+                        <p><b>חלק הדיבור:</b> שם עצם (Noun)</p>
+                        <p><b>תפקיד במשפט:</b> תיאור המקצוע/הכישרון של האדם.</p>
+                        <p><b>סיבת המבנה:</b> מופיע אחרי התואר <span class="en-text text-emerald-400">great</span> ותווית הידיעה <span class="en-text">a</span>.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 8: Golden Rules to Remember -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="glass-panel p-8 md:p-10 rounded-3xl w-full border border-violet-500/30">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-3 rounded-2xl bg-amber-500/10 text-amber-400 text-4xl mb-3 shadow-[0_0_20px_rgba(251,191,36,0.2)]">💡</div>
+                    <h2 class="text-4xl font-black text-white mb-2">חוקי הזהב לבחירה נכונה</h2>
+                    <p class="text-pink-300 text-lg">איך תדע במה לבחור ברגע האמת במשפט?</p>
+                </div>
+
+                <div class="space-y-5 max-w-4xl mx-auto">
+                    <!-- Rule 1 -->
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700/80 flex items-start gap-4">
+                        <span class="w-9 h-9 rounded-full bg-pink-500 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-lg text-lg">1</span>
+                        <div>
+                            <p class="text-lg text-white font-bold mb-1">האם מדברים על "מי הבליין/האדם"? ➔ בחרו ב-Performer</p>
+                            <p class="text-slate-300 text-base">
+                                אם יש לפני מילת הידיעה <span class="en-text text-pink-400 font-bold">a / an / the</span> או תואר השם (<span class="en-text text-emerald-400">great, famous, amazing</span>), מדברים על **שם עצם**! <br>
+                                דוגמה: <span class="en-text text-slate-200">She is a brilliant <b class="text-pink-400">performer</b>.</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700/80 flex items-start gap-4">
+                        <span class="w-9 h-9 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-lg text-lg">2</span>
+                        <div>
+                            <p class="text-lg text-white font-bold mb-1">האם מתארים "מה הוא/היא עושים"? ➔ בחרו בפועל (Perform / Performs)</p>
+                            <p class="text-slate-300 text-base">
+                                אם המילה מגיעה ישירות אחרי נושא המשפט או אחרי פועל עזר/מקור (<span class="en-text text-sky-400">used to, can, will, to</span>), מדובר ב**פעולה**!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700/80 flex items-start gap-4">
+                        <span class="w-9 h-9 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-lg text-lg">3</span>
+                        <div>
+                            <p class="text-lg text-white font-bold mb-1">איך מבדילים בין Perform ל-Performs?</p>
+                            <p class="text-slate-300 text-base">
+                                בודקים את ה-Subject: אם זה **He, She, It** בזמן הווה פשוט ➔ נוסיף **s** (<span class="en-text text-amber-400 font-bold">performs</span>). <br>
+                                אם יש פועל עזר או מילות יחס כמו <span class="en-text">used to / can</span> ➔ נישאר בבסיס (<span class="en-text text-sky-400 font-bold">perform</span>).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Summary Table -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-6 text-center text-white">טבלת סיכום מרכזת 📊</h2>
+            
+            <div class="glass-panel p-4 rounded-2xl w-full overflow-x-auto border border-pink-500/30 shadow-xl">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700 bg-slate-800 text-pink-300 font-bold text-lg md:text-xl">
+                            <th class="p-4 rounded-tr-xl">המילה</th>
+                            <th class="p-4">חלק הדיבור</th>
+                            <th class="p-4">תרגום ועיתוי</th>
+                            <th class="p-4 rounded-tl-xl">משפט דוגמה</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50 text-base md:text-lg">
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-4 font-bold text-sky-400 en-text text-xl">Perform</td>
+                            <td class="p-4"><span class="bg-sky-500/20 text-sky-300 px-2 py-1 rounded text-sm font-bold">פועל (בסיס)</span></td>
+                            <td class="p-4 text-slate-300">להופיע / לבצע (צורת מקור/I, You, We, They)</td>
+                            <td class="p-4 en-text text-slate-200 text-sm">"Used to <b class="text-sky-400">perform</b> on stage"</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-4 font-bold text-amber-400 en-text text-xl">Performs</td>
+                            <td class="p-4"><span class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-sm font-bold">פועל (הווה פשוט)</span></td>
+                            <td class="p-4 text-slate-300">מופיע / מופיעה (גוף שלישי: He, She, It)</td>
+                            <td class="p-4 en-text text-slate-200 text-sm">"He <b class="text-amber-400">performs</b> on stage"</td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-4 font-bold text-pink-400 en-text text-xl">Performer</td>
+                            <td class="p-4"><span class="bg-pink-500/20 text-pink-300 px-2 py-1 rounded text-sm font-bold">שם עצם</span></td>
+                            <td class="p-4 text-slate-300">מופיע/ה, אמן/ית, פרפורמר/ית (האדם)</td>
+                            <td class="p-4 en-text text-slate-200 text-sm">"A famous <b class="text-pink-400">performer</b>"</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Slide 10: Outro -->
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-6xl">
+            <div class="glass-panel p-16 rounded-3xl w-full border border-pink-500/30 bg-gradient-to-t from-slate-900 to-pink-900/20">
+                <div class="text-7xl mb-6">👏</div>
+                <h2 class="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-sky-400">
+                    מצוין! עכשיו הכל ברור!
+                </h2>
+                <p class="text-slate-300 text-xl mb-8 leading-relaxed max-w-2xl mx-auto">
+                    כעת אתם מבינים בדיוק את ההבדל בין הפעולה (<span class="en-text text-sky-400">Perform/Performs</span>) לבין האדם המבצע אותה (<span class="en-text text-pink-400">Performer</span>).
+                </p>
+                <button onclick="goToSlide(0)" class="px-8 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold transition-all shadow-lg shadow-pink-600/30 cursor-pointer">
+                    חזרה להתחלה 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="h-16 px-6 border-t border-slate-700/50 glass-panel z-10 flex items-center justify-between shrink-0">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800 mx-4">
+            <div id="progress-bar" class="bg-gradient-to-l from-pink-400 to-sky-500 h-full w-0 transition-all duration-300 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-sm font-bold transition-all shadow-lg shadow-pink-900/40 cursor-pointer">
+            הבא 👈
+        </button>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.remove('bg-pink-600', 'hover:bg-pink-500');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.add('bg-pink-600', 'hover:bg-pink-500');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+            
+            slides[currentSlide].scrollTop = 0;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>

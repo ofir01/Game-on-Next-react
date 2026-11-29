@@ -23,7 +23,7 @@ export async function proxy(request) {
       payload = verification.payload;
       isAuthenticated = true;
 
-      // הזרקת פרטי המשתמש המאומת ל-Headers (הם נקיים ובטוחים עכשיו)
+      // הזרקת פרטי המשתמש המאומת ל-Headers
       requestHeaders.set('x-user-id', String(payload.id));
       requestHeaders.set('x-user-role', String(payload.role));
       requestHeaders.set('x-user-verified', String(payload.isVerified));

@@ -95,7 +95,7 @@ export default function UserRating() {
                     {!user
                         ? "Join the community to leave a rating and comment."
                         : currentUserRating > 0
-                            ? `You rated this game ${currentUserRating} stars. Change it below.`
+                            ? `You rated this game ${currentUserRating} stars. Click on a star to change your rating.`
                             : "How would you rate your experience?"}
                 </p>
             </div>

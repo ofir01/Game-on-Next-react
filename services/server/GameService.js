@@ -1,7 +1,7 @@
 
 const db = require('../../db/models');
-import { Op } from 'sequelize';
-import { formatGameCard } from '../../utils/gameCard';
+import { Op, Sequelize } from 'sequelize';
+import { formatGameCard } from '../../utils/formatGameCard';
 import { getFavoriteCountLiteral, getAvgRatingLiteral, getCommonInclude, getHardQuery } from './gameQueries';
 
 
@@ -152,15 +152,23 @@ export const GameService = {
     searchGames: async (searchTerm, limit = 4) => {
         const games = await db.Games.findAll({
             ...getBaseQuery(),
-            where: { title: { [Op.startsWith]: searchTerm } },
+            where: Sequelize.where(
+                Sequelize.fn('LOWER', Sequelize.col('title')),
+                { [Op.startsWith]: searchTerm.toLowerCase() }
+            ),
             limit: limit
         });
         return games.map(formatGameCard);
     },
     //חיפוש מהיר - חיפוש קטגוריות שמתחילות באותיות שהוקלדו (לשימוש ב-autocomplete)
     searchCategories: async (searchTerm, limit = 3) => {
+        const { Op, Sequelize } = require('sequelize');
+
         return await db.Category.findAll({
-            where: { name: { [Op.startsWith]: searchTerm } },
+            where: Sequelize.where(
+                Sequelize.fn('LOWER', Sequelize.col('Category.name')),
+                { [Op.startsWith]: searchTerm.toLowerCase() }
+            ),
             limit: limit,
             include: [{
                 model: db.Games,
@@ -190,7 +198,10 @@ export const GameService = {
         let whereClause = {};
 
         if (q && q.trim()) {
-            whereClause.title = { [Op.startsWith]: q };
+            whereClause.title = db.sequelize.where(
+                db.sequelize.fn('LOWER', db.sequelize.col('title')),
+                { [Op.startsWith]: q.trim().toLowerCase() }
+            );
         }
 
         // לוגיקה של מחיר סופי
@@ -236,7 +247,11 @@ export const GameService = {
         if (sort === 'popular') {
             order = [[{ model: db.GamePlayStats, as: 'stats' }, 'playCount', 'DESC']];
         } else if (sort === 'rating') {
-            order = [[db.sequelize.literal('avgRating DESC')]];
+            order = [[db.sequelize.literal(`(
+                SELECT COALESCE(AVG(rating), 0) 
+                FROM user_games AS ug 
+                WHERE ug."gameId" = "Games".id
+            ) DESC`)]];
         }
 
         const rows = await db.Games.findAll({
@@ -249,6 +264,7 @@ export const GameService = {
             // השילוב הקריטי:
             subQuery: true
         });
+
 
         return {
             games: rows.map(formatGameCard),
@@ -279,7 +295,7 @@ export const GameService = {
             ...getHardQuery(),
             limit: limit,
             offset: offset,
-            order: [[db.sequelize.literal('avgRating DESC')]]
+            order: [[db.sequelize.literal('avgrating DESC')]]
         });
         return games.map(formatGameCard);
     },

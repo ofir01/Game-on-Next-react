@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Masterclass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        code, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .slide {
+            display: none;
+            height: calc(100vh - 120px);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(20px);
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .code-box {
+            direction: ltr;
+            text-align: left;
+            background: #020617; /* Slate 950 */
+            border-radius: 0.5rem;
+            border-left: 4px solid #0ea5e9; /* Sky 500 (Docker Blue) */
+            padding: 1rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .code-keyword { color: #38bdf8; } /* Sky 400 */
+        .code-string { color: #34d399; } /* Emerald */
+        .code-comment { color: #64748b; font-style: italic; } /* Slate 500 */
+        .code-command { color: #f472b6; } /* Pink 400 */
+        .code-arg { color: #fcd34d; } /* Amber 300 */
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .orb-1 { top: -10%; right: -10%; width: 40vw; height: 40vw; background: #0284c7; } /* Sky 600 */
+        .orb-2 { bottom: -10%; left: -10%; width: 30vw; height: 30vw; background: #3b82f6; } /* Blue 500 */
+
+        /* Custom Scrollbar for slides */
+        .slide::-webkit-scrollbar { width: 8px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .slide::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Print Styles */
+        @media print {
+            body { overflow: visible !important; background-color: #0f172a !important; }
+            header, footer { display: none !important; }
+            main { padding: 0 !important; display: block !important; overflow: visible !important; }
+            .bg-orb { display: none !important; }
+            .slide {
+                display: flex !important; opacity: 1 !important; transform: translateY(0) !important;
+                height: 100vh !important; page-break-after: always !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen relative">
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Header -->
+    <header class="h-14 px-6 flex items-center justify-between border-b border-slate-700/50 glass-panel z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <span class="text-sky-400 font-bold text-xl">🐳</span>
+            <span class="font-semibold text-slate-200 tracking-wide">Docker Masterclass</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="text-sm bg-sky-600/20 hover:bg-sky-600/40 text-sky-300 border border-sky-500/50 px-4 py-1.5 rounded-md font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-sky-900/20">
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-indicator" class="text-sm font-mono bg-slate-800/80 px-3 py-1 rounded-md text-sky-400 border border-slate-700">
+                1 / X
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full flex justify-center items-start pt-6 px-4 z-10 overflow-hidden">
+
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-6xl h-full">
+            <div class="glass-panel p-16 rounded-3xl w-full relative overflow-hidden text-center border border-sky-500/20 shadow-[0_0_50px_rgba(14,165,233,0.15)]">
+                <div class="text-8xl mb-8 animate-bounce">🐳</div>
+                <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight">
+                    המדריך המלא ל- <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-500">Docker</span>
+                </h1>
+                <h2 class="text-3xl font-light text-slate-300 mb-8">
+                    מקוד מקומי לפריסה אוניברסלית
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    תמונות, קונטיינרים, ווליומים, רשתות, Docker Compose, 
+                    <br>והבנת תזרים העבודה המודרני מאפס ועד לפרקטיקות אבטחה.
+                </p>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-sky-500/10 text-sky-400 border border-sky-500/30 mb-4">למה אנחנו צריכים את זה?</div>
+            <h2 class="text-4xl font-bold mb-4 text-center text-white">מה זה Docker ומהם היתרונות שלו?</h2>
+            <p class="text-slate-300 text-center mb-8 text-lg max-w-3xl">
+                Docker בא לפתור את הבעיה הנפוצה ביותר בתכנות: <b>"אצלי במחשב זה עובד!"</b>. 
+                הוא אורז את האפליקציה יחד עם כל הסביבה שלה (ספריות, תלויות, מערכת הפעלה מינימלית) ליחידה אחת.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full">
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">1. עקביות (Consistency)</h3>
+                    <p class="text-sm text-slate-400">הקוד ירוץ בדיוק אותו הדבר אצל המפתח, אצל הבודק ובשרת הייצור (Production).</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">2. בידוד (Isolation)</h3>
+                    <p class="text-sm text-slate-400">אין התנגשויות בין אפליקציות. כל קונטיינר רץ בסביבה סגורה משלו, מה שגם משפר משמעותית את האבטחה.</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">3. ניידות (Portability)</h3>
+                    <p class="text-sm text-slate-400">פועל על כל מערכת הפעלה (Windows, Mac, Linux) או ענן (AWS, Azure) שתומך בדוקר.</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">4. יעילות וקלות</h3>
+                    <p class="text-sm text-slate-400">בניגוד למכונות וירטואליות (VM) כבדות, דוקר חולק את ליבת מערכת ההפעלה וצורך מעט מאוד משאבים.</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">5. בקרת גרסאות</h3>
+                    <p class="text-sm text-slate-400">ניתן לשמור גרסאות של סביבת הריצה שלכם (Images) ולחזור לאחור בקלות בעת תקלה.</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">6. מדרגיות (Scalability)</h3>
+                    <p class="text-sm text-slate-400">קלי קלות ליצור עותקים מרובים (Replicas) של אותו קונטיינר כדי להתמודד עם עומס משתמשים.</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-t-2 border-sky-400 md:col-span-2 lg:col-span-2">
+                    <h3 class="text-lg font-bold text-sky-300 mb-2">7. אינטגרציה (CI/CD)</h3>
+                    <p class="text-sm text-slate-400">משתלב בצורה מושלמת עם תהליכי אוטומציה. הופך בנייה, בדיקה ופריסה לחלקות ומהירות.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-10 text-center text-white">הבסיס: Images לעומת Containers</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Image -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
+                    <div class="text-5xl mb-4">🖼️</div>
+                    <h3 class="text-3xl font-bold text-blue-400 mb-3">תמונה (Image)</h3>
+                    <p class="text-slate-300 text-lg mb-4"><b>התוכנית (השרטוט)</b></p>
+                    <ul class="list-disc list-inside text-slate-400 space-y-3 leading-relaxed">
+                        <li>קובץ קריאה-בלבד (Read-Only) המכיל את הקוד, הספריות, הכלים וההגדרות הדרושות להרצת האפליקציה.</li>
+                        <li>זהו למעשה ה"מתכון" או ה"תבנית".</li>
+                        <li>נוצרת על ידי קובץ הנקרא <code class="text-sky-300 bg-slate-800 px-1 rounded">Dockerfile</code>.</li>
+                    </ul>
+                </div>
+
+                <!-- Container -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
+                    <div class="text-5xl mb-4">📦</div>
+                    <h3 class="text-3xl font-bold text-emerald-400 mb-3">קונטיינר (Container)</h3>
+                    <p class="text-slate-300 text-lg mb-4"><b>האפליקציה החיה (הבניין)</b></p>
+                    <ul class="list-disc list-inside text-slate-400 space-y-3 leading-relaxed">
+                        <li>מופע חי ורץ (Instance) של התמונה.</li>
+                        <li>כאן האפליקציה שלכם פועלת בפועל, בסביבה מבודדת.</li>
+                        <li class="text-white bg-emerald-500/20 p-2 rounded inline-block mt-2">
+                            💡 <b>הכלל החשוב:</b> מתמונה אחת (Image) ניתן להפעיל במקביל עשרות קונטיינרים זהים!
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-10 text-center text-white">אחסון ותקשורת</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <!-- Volumes -->
+                <div class="glass-panel p-8 rounded-2xl border border-amber-500/30">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-4xl bg-amber-500/20 p-3 rounded-xl">💾</span>
+                        <h3 class="text-2xl font-bold text-amber-400">Volumes (אחסון)</h3>
+                    </div>
+                    <p class="text-slate-300 mb-4 leading-relaxed">
+                        קונטיינרים הם "זמניים" (Ephemeral). אם קונטיינר נמחק - כל המידע שבתוכו נמחק גם כן.
+                    </p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg text-sm text-slate-400">
+                        <b class="text-white">הפתרון:</b> Volumes מתפקדים כמו <b>תיקייה משותפת שכליאה מחוץ לקונטיינר</b> (על המחשב המארח). כך המידע (כמו מסד נתונים או קבצי משתמשים) נשמר גם אם הקונטיינר קורס או נמחק.
+                    </div>
+                </div>
+
+                <!-- Networks -->
+                <div class="glass-panel p-8 rounded-2xl border border-purple-500/30">
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-4xl bg-purple-500/20 p-3 rounded-xl">🕸️</span>
+                        <h3 class="text-2xl font-bold text-purple-400">Network (רשת)</h3>
+                    </div>
+                    <p class="text-slate-300 mb-4 leading-relaxed">
+                        כברירת מחדל, קונטיינרים מבודדים אחד מהשני. רשת של דוקר מאפשרת לחבר ביניהם.
+                    </p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg text-sm text-slate-400">
+                        <b class="text-white">השימוש:</b> לתקשר בין קונטיינרים (למשל, קונטיינר של Backend שמדבר עם קונטיינר של Database) או לחשוף אותם לעולם החיצון (לאינטרנט), <b>תוך שמירה על בידוד ואבטחה משאר המערכת</b>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-10 text-center text-white">הארכיטקטורה: תזרים העבודה (Workflow)</h2>
+            <p class="text-center text-slate-300 mb-8">דוקר בנוי בארכיטקטורת שרת-לקוח (Client-Server). הוא מחולק ל-3 מרכיבים מרכזיים:</p>
+
+            <div class="flex flex-col md:flex-row gap-4 items-stretch w-full justify-between relative">
+                <!-- Lines connecting them visually (hidden on mobile) -->
+                <div class="hidden md:block absolute top-1/2 left-[20%] right-[20%] h-1 bg-gradient-to-r from-sky-500/30 via-slate-500/30 to-indigo-500/30 z-0 transform -translate-y-1/2"></div>
+
+                <div class="glass-panel p-6 rounded-xl w-full md:w-1/3 z-10 border-t-4 border-sky-400">
+                    <h3 class="text-xl font-bold text-center text-sky-300 mb-4">1. Client (הלקוח)</h3>
+                    <p class="text-sm text-slate-300 text-center">
+                        הממשק שאנחנו כמפתחים עובדים מולו (ה-CLI בטרמינל או Docker Desktop). מכאן אנחנו מקלידים פקודות כמו <code class="text-xs bg-black p-1 rounded">docker build</code> או <code class="text-xs bg-black p-1 rounded">docker run</code>.
+                    </p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-xl w-full md:w-1/3 z-10 border-t-4 border-slate-400 relative scale-105 shadow-2xl bg-slate-800/80">
+                    <h3 class="text-xl font-bold text-center text-white mb-4">2. Docker Host (השרת/Daemon)</h3>
+                    <p class="text-sm text-slate-300 text-center">
+                        ה"מוח" שנמצא ברקע (Docker Daemon). הוא מקבל את הפקודות מה-Client ומבצע את העבודה השחורה: בונה, מריץ ומנהל את ה-Images, Containers והרשתות.
+                    </p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-xl w-full md:w-1/3 z-10 border-t-4 border-indigo-400">
+                    <h3 class="text-xl font-bold text-center text-indigo-300 mb-4">3. Registry (המאגר/Hub)</h3>
+                    <p class="text-sm text-slate-300 text-center">
+                        הספרייה הציבורית (או הפרטית) לאחסון Images. המפורסם שבהם הוא <b>Docker Hub</b>. כשמריצים תמונה שאין לנו במחשב, הדוקר מושך אותה אוטומטית משם (Pull).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-6 text-center text-white">מילון המונחים: קובץ <span class="text-sky-400 font-mono">Dockerfile</span></h2>
+            <p class="text-center text-slate-400 mb-6">קובץ טקסט ללא סיומת המכיל רצף הוראות לבניית תמונה.</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full">
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-sky-400 font-bold block mb-1">FROM</span><p class="text-xs text-slate-300">תמונת הבסיס (חובה להיות שורה ראשונה). למשל: מתחילים מ-Node או מ-Ubuntu.</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-sky-400 font-bold block mb-1">WORKDIR</span><p class="text-xs text-slate-300">מגדיר את תיקיית העבודה בתוך הקונטיינר. כל הפקודות הבאות ירוצו ממנה.</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-sky-400 font-bold block mb-1">COPY</span><p class="text-xs text-slate-300">מעתיק קבצים מהמחשב שלנו (Host) לתוך מערכת הקבצים של התמונה.</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-sky-400 font-bold block mb-1">RUN</span><p class="text-xs text-slate-300">מריץ פקודות (כמו התקנת ספריות) <b>במהלך תהליך הבנייה</b> של התמונה.</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-amber-400 font-bold block mb-1">EXPOSE</span><p class="text-xs text-slate-300">מצהיר לאיזה פורט הקונטיינר יאזין. (הצהרתי בלבד, דורש מיפוי אח"כ).</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-amber-400 font-bold block mb-1">ENV</span><p class="text-xs text-slate-300">מגדיר משתני סביבה קבועים שיהיו זמינים לקונטיינר בזמן ריצה.</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-amber-400 font-bold block mb-1">ARG</span><p class="text-xs text-slate-300">משתנים שזמינים <b>רק במהלך בניית</b> התמונה (לא זמינים לקונטיינר אח"כ).</p></div>
+                <div class="glass-panel p-4 rounded-lg"><span class="font-mono text-amber-400 font-bold block mb-1">VOLUME</span><p class="text-xs text-slate-300">יוצר נקודת עגינה לאחסון חיצוני לשמירת נתונים קבועים.</p></div>
+                <div class="glass-panel p-4 rounded-lg border border-pink-500/50"><span class="font-mono text-pink-400 font-bold block mb-1">CMD</span><p class="text-xs text-slate-300">פקודת ברירת מחדל שתרוץ <b>כשקונטיינר מופעל</b>.</p></div>
+                <div class="glass-panel p-4 rounded-lg border border-pink-500/50 md:col-span-3"><span class="font-mono text-pink-400 font-bold block mb-1">ENTRYPOINT</span><p class="text-xs text-slate-300">הפקודה הראשית שתרוץ בהפעלת הקונטיינר. בניגוד ל-CMD, קשה יותר לדרוס אותה במכוון.</p></div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">השאלת הראיונות הקלאסית: <br><span class="text-pink-400 font-mono">CMD</span> לעומת <span class="text-pink-400 font-mono">ENTRYPOINT</span></h2>
+            
+            <div class="glass-panel p-8 rounded-3xl w-full text-slate-200">
+                <p class="mb-6 text-center text-lg">שניהם מגדירים מה ירוץ כשהקונטיינר מתחיל, אבל ההתנהגות שונה בעת קבלת ארגומנטים מבחוץ:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-3 text-white border-b border-slate-600 pb-2">CMD (המלצה / ברירת מחדל)</h3>
+                        <p class="text-sm mb-4">מספק פקודה ואגרומנטים. <b>קל מאוד לדרוס אותם</b> כשמפעילים את הקונטיינר משורת הפקודה.</p>
+                        <div class="code-box text-xs mb-2">
+                            <span class="code-keyword">FROM</span> ubuntu<br>
+                            <span class="code-keyword">CMD</span> ["echo", "Hello"]
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded text-sm text-slate-300">
+                            הרצה רגילה (ידפיס Hello):<br>
+                            <code class="text-sky-300">docker run my-image</code><br><br>
+                            הרצה דורסת (ידפיס Bye - התעלם מה-CMD!):<br>
+                            <code class="text-sky-300">docker run my-image <span class="text-pink-400">echo "Bye"</span></code>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-bold mb-3 text-white border-b border-slate-600 pb-2">ENTRYPOINT (פקודת ברזל)</h3>
+                        <p class="text-sm mb-4">מיועד לקונטיינר שנועד לפעול כמו כלי ספציפי. <b>לא ניתן לדרוס בקלות</b>, וכל מה שנוסיף יצורף כארגומנט ל-ENTRYPOINT.</p>
+                        <div class="code-box text-xs mb-2">
+                            <span class="code-keyword">FROM</span> ubuntu<br>
+                            <span class="code-keyword">ENTRYPOINT</span> ["echo", "Hello"]
+                        </div>
+                        <div class="bg-slate-800/80 p-3 rounded text-sm text-slate-300">
+                            הרצה רגילה (ידפיס Hello):<br>
+                            <code class="text-sky-300">docker run my-image</code><br><br>
+                            תוספת (ידפיס Hello World - התווסף ל-ENTRYPOINT):<br>
+                            <code class="text-sky-300">docker run my-image <span class="text-pink-400">"World"</span></code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">דוגמה 1: Hello World ב-JavaScript</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <!-- JS File -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-300">קובץ הקוד - <code class="text-emerald-400">app.js</code></h3>
+                    </div>
+                    <div class="code-box text-sm mb-4 h-32 flex items-center">
+                        <div>
+                            <span class="code-command">console</span>.log(<span class="code-string">"Hello World from Docker!"</span>);
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400">אפליקציה פשוטה מאוד שמדפיסה טקסט לקונסול בלבד ומסתיימת.</p>
+                </div>
+
+                <!-- Dockerfile -->
+                <div class="glass-panel p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-300">קובץ ההגדרות - <code class="text-sky-400">Dockerfile</code></h3>
+                    </div>
+                    <div class="code-box text-sm mb-4 h-32">
+                        <span class="code-comment"># שלב 1: הבאת סביבת Node.js קלילה</span><br>
+                        <span class="code-keyword">FROM</span> node:18-alpine<br><br>
+                        <span class="code-comment"># שלב 2: העתקת הקובץ שלנו לתוך התמונה</span><br>
+                        <span class="code-keyword">COPY</span> app.js /app.js<br><br>
+                        <span class="code-comment"># שלב 3: הפקודה שתרוץ בהפעלה</span><br>
+                        <span class="code-keyword">CMD</span> ["node", "/app.js"]
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-slate-800/80 p-4 mt-8 rounded-xl w-full border border-slate-700 text-center">
+                <span class="text-slate-300">בניית התמונה:</span> <code class="text-sky-300 bg-black p-1 rounded mx-2">docker build -t hello-js .</code> <br>
+                <span class="text-slate-300">הרצת הקונטיינר:</span> <code class="text-sky-300 bg-black p-1 rounded mx-2 mt-2 inline-block">docker run hello-js</code>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-3xl font-bold mb-6 text-center text-white">פקודות חובה ו- <span class="text-amber-400 font-mono">.dockerignore</span></h2>
+            
+            <div class="glass-panel p-4 rounded-xl mb-6 border-l-4 border-amber-500 w-full text-slate-200 text-sm">
+                <b>קובץ .dockerignore:</b> ממש כמו .gitignore, נועד למנוע העתקה של תיקיות כבדות (כמו <code class="bg-slate-800 px-1 rounded">node_modules</code>) או קבצים חסויים (סיסמאות) אל תוך תמונת הדוקר שלנו. חוסך זמן בנייה ומשקל.
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full text-sm">
+                <!-- Running -->
+                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700">
+                    <h4 class="font-bold text-sky-400 mb-2 font-mono">docker run -p 8080:3000 my-app</h4>
+                    <p class="text-slate-400">הפעלת הקונטיינר עם הפניית פורטים (Port Mapping). <b>אי אפשר להתחבר לאותו פורט פעמיים</b> כי כבר יש לו מאזין. צד שמאל: המחשב שלנו. צד ימין: הפורט בתוך הקונטיינר.</p>
+                </div>
+                <!-- Listing -->
+                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700">
+                    <h4 class="font-bold text-sky-400 mb-2 font-mono">docker ps</h4>
+                    <p class="text-slate-400">מראה את כל הקונטיינרים שרצים <b>כרגע</b>, המזהה שלהם (ID) ולאיזה פורט הם מאזינים. תוספת של <code class="text-sky-300">-a</code> תראה גם קונטיינרים שכבו.</p>
+                </div>
+                <!-- Stopping -->
+                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700">
+                    <h4 class="font-bold text-rose-400 mb-2 font-mono">docker stop &lt;container_id&gt;</h4>
+                    <p class="text-slate-400">עוצר קונטיינר ספציפי באופן מסודר. (כדי לשחרר את הפורט התפוס).</p>
+                </div>
+                <!-- Remove -->
+                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700">
+                    <h4 class="font-bold text-rose-400 mb-2 font-mono">docker rm / rmi</h4>
+                    <p class="text-slate-400"><code class="text-rose-300">rm</code> מוחק קונטיינר. <code class="text-rose-300">rmi</code> מוחק תמונה (Image). <br>הוספת דגל <code class="text-rose-300">-f</code> <b>תכריח</b> (Force) עצירה ומחיקה מיידית גם אם הוא רץ.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-6 text-center text-white">סביבת פיתוח מקומית (Live Reload)</h2>
+            <p class="text-slate-300 text-center mb-8 max-w-4xl text-lg">
+                הבעיה: כל פעם שאנחנו משנים קוד במחשב שלנו, צריך לבנות את התמונה מחדש (build). זה לא פרקטי!<br>
+                הפתרון: שימוש ב- <b>Bind Mounts</b> העוקב אחר השינויים שלנו בזמן אמת.
+            </p>
+
+            <div class="glass-panel p-6 rounded-2xl w-full border border-sky-500/30">
+                <div class="bg-black p-4 rounded-xl text-sm font-mono overflow-x-auto text-slate-300 whitespace-nowrap mb-4">
+                    docker run <span class="text-pink-400">-p</span> 5173:5173 <br>
+                    &nbsp;&nbsp;<span class="text-amber-400">-v</span> "$(pwd):/app" <br>
+                    &nbsp;&nbsp;<span class="text-amber-400">-v</span> "/app/node_modules" <br>
+                    &nbsp;&nbsp;my-react-app
+                </div>
+                
+                <ul class="space-y-4 text-slate-200">
+                    <li class="flex items-start gap-2">
+                        <span class="text-amber-400 font-bold mt-1">1.</span>
+                        <div>
+                            <code class="text-amber-300 bg-slate-800 px-1 rounded">-v "$(pwd):/app"</code><br>
+                            הפקודה <code>pwd</code> מביאה את הנתיב הנוכחי שלנו. שורה זו מחברת את התיקייה במחשב שלנו לתיקיית <code>/app</code> בקונטיינר. <b>כל שינוי בקוד אצלנו, ישתקף מיד בקונטיינר!</b>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-amber-400 font-bold mt-1">2.</span>
+                        <div>
+                            <code class="text-amber-300 bg-slate-800 px-1 rounded">-v "/app/node_modules"</code><br>
+                            טריק קריטי! (Anonymous Volume). מגן על תיקיית ה- <code>node_modules</code> שבתוך הקונטיינר כדי שלא תידרס בטעות על ידי התיקייה מהמחשב המקומי שלנו.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-3xl font-bold mb-4 text-center text-white">דוגמה 2: Dockerize לאפליקציית React (כולל אבטחה!)</h2>
+            <p class="text-slate-400 text-sm mb-4 text-center">הדוגמה הבאה מיישמת את כללי האבטחה (הימנעות מהרצה כ-root) תוך ניצול זיכרון המטמון (Cache) של דוקר.</p>
+            
+            <div class="glass-panel p-4 rounded-2xl w-full mx-auto shadow-2xl border-2 border-emerald-500/30">
+                <div class="code-box text-[11px] h-[55vh] overflow-y-auto leading-relaxed">
+                    <span class="code-comment"># הגדרת תמונת הבסיס הקלה עבור אפליקציית הריאקט</span><br>
+                    <span class="code-keyword">FROM</span> node:20-alpine<br><br>
+
+                    <span class="code-comment"># יצירת משתמש עם הרשאות מיוחדות להרצת האפליקציה</span><br>
+                    <span class="code-comment"># נהוג לא להריץ כאדמין (root) כדי למנוע השתלטות עוינת על השרת המארח במקרה של פריצה</span><br>
+                    <span class="code-keyword">RUN</span> addgroup app && adduser -S -G app app<br><br>
+
+                    <span class="code-comment"># הגדרת המשתמש שיריץ את האפליקציה</span><br>
+                    <span class="code-keyword">USER</span> app<br><br>
+
+                    <span class="code-comment"># הגדרת תיקיית העבודה</span><br>
+                    <span class="code-keyword">WORKDIR</span> /app<br><br>
+
+                    <span class="code-comment"># העתקת קבצי ניהול החבילות ראשית, כדי לנצל את ה-Cache של דוקר (אם לא השתנו - יחסוך זמן)</span><br>
+                    <span class="code-keyword">COPY</span> package*.json ./<br><br>
+
+                    <span class="code-comment"># חזרה זמנית למשתמש root כדי לשנות בעלות על הקבצים, ולמנוע שגיאות הרשאה (EACCES)</span><br>
+                    <span class="code-keyword">USER</span> root<br>
+                    <span class="code-keyword">RUN</span> chown -R app:app .<br>
+                    <span class="code-keyword">USER</span> app<br><br>
+
+                    <span class="code-comment"># התקנת הספריות</span><br>
+                    <span class="code-keyword">RUN</span> npm install<br><br>
+
+                    <span class="code-comment"># העתקת שאר קבצי הפרויקט לתיקיית העבודה</span><br>
+                    <span class="code-keyword">COPY</span> . .<br><br>
+
+                    <span class="code-comment"># הצהרה שדוקר יאזין לפורט 5173 (הפורט הדיפולטיבי של Vite)</span><br>
+                    <span class="code-keyword">EXPOSE</span> 5173<br><br>
+
+                    <span class="code-comment"># הפקודה להפעלת האפליקציה</span><br>
+                    <span class="code-keyword">CMD</span> ["npm", "run", "dev"]
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">פרסום (Publish) תמונת Docker</h2>
+            <p class="text-slate-300 text-center mb-8 max-w-3xl">כדי שנוכל להריץ את האפליקציה שלנו על כל שרת בעולם, אנחנו צריכים להעלות אותה למאגר פומבי או פרטי (כמו Docker Hub).</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+                <!-- Step 1 -->
+                <div class="glass-panel p-6 rounded-2xl text-center relative">
+                    <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center mx-auto mb-4 absolute -top-5 left-1/2 transform -translate-x-1/2">1</div>
+                    <h3 class="text-xl font-bold text-white mt-4 mb-2">התחברות</h3>
+                    <div class="bg-black p-3 rounded font-mono text-xs text-sky-300 mb-3">docker login</div>
+                    <p class="text-xs text-slate-400">התחברות לחשבון שלכם דרך הטרמינל (ידרוש שם משתמש וסיסמה/טוקן).</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-panel p-6 rounded-2xl text-center relative">
+                    <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center mx-auto mb-4 absolute -top-5 left-1/2 transform -translate-x-1/2">2</div>
+                    <h3 class="text-xl font-bold text-white mt-4 mb-2">תיוג (Tagging)</h3>
+                    <div class="bg-black p-3 rounded font-mono text-xs text-sky-300 mb-3">docker tag my-react-app <br>username/react-docker:v1</div>
+                    <p class="text-xs text-slate-400">משייך את התמונה המקומית (<code class="text-white">my-react-app</code>) לשם המשתמש שלכם ב-Hub כולל גרסה (<code class="text-white">v1</code>).</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-panel p-6 rounded-2xl text-center relative">
+                    <div class="w-10 h-10 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center mx-auto mb-4 absolute -top-5 left-1/2 transform -translate-x-1/2">3</div>
+                    <h3 class="text-xl font-bold text-emerald-400 mt-4 mb-2">דחיפה לענן (Push)</h3>
+                    <div class="bg-black p-3 rounded font-mono text-xs text-emerald-300 mb-3">docker push username/react-docker:v1</div>
+                    <p class="text-xs text-slate-400">העלאת התמונה לאינטרנט. כעת כל אחד (או כל שרת שלכם) יכול לבצע לה Pull ולהריץ אותה!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="flex justify-between items-end mb-6">
+                <h2 class="text-4xl font-bold text-white">Docker Compose 🐙</h2>
+                <div class="bg-slate-800 text-xs px-3 py-1 rounded text-slate-300 border border-slate-600 font-mono">docker-compose.yml</div>
+            </div>
+            
+            <p class="text-slate-300 mb-6 text-lg">
+                הגדרת וניהול <b>מרובי-מכולות (Multi-Container)</b>. אם האפליקציה שלכם דורשת צד לקוח (React), שרת (Node) ומסד נתונים (MongoDB) - קומפוז ירים את כולם, יחבר אותם לרשת משותפת וינהל את התלויות ביניהם באמצעות קובץ YAML בודד.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-center">
+                <div class="space-y-4">
+                    <div class="glass-panel p-4 rounded-xl border-r-4 border-emerald-500">
+                        <h4 class="font-bold text-emerald-300 font-mono text-lg">docker-compose up -d</h4>
+                        <p class="text-sm text-slate-300">בונה, יוצר, מפעיל ומחבר מכולות לפי ההגדרות בקובץ. דגל <code>-d</code> (Detached) משחרר את הטרמינל כדי שהתהליך ירוץ ברקע.</p>
+                        <div class="text-[10px] mt-2 text-amber-300/80">⚠️ משתמשי Windows: במקרים מסוימים נדרש להפעיל את Visual Studio Code או הטרמינל עם <b>"הפעל כמנהל"</b> (Run as Administrator) כדי שהפקודה תצליח לנהל רשתות מקומיות.</div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl border-r-4 border-rose-500">
+                        <h4 class="font-bold text-rose-300 font-mono text-lg">docker-compose down</h4>
+                        <p class="text-sm text-slate-300"><b>עוצר וגם מוחק</b> את כל הקונטיינרים, הרשתות והווליומים הזמניים שנוצרו על ידי ה-up. מנקה את הסביבה לחלוטין.</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl border-r-4 border-sky-500">
+                        <h4 class="font-bold text-sky-300 font-mono text-lg">docker init</h4>
+                        <p class="text-sm text-slate-300">פקודה חדשה ושימושית שמייצרת אוטומטית קבצי <code>Dockerfile</code>, <code>.dockerignore</code> ו- <code>compose.yaml</code> מותאמים לפרויקט שלכם תוך מענה על שאלות פשוטות.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 rounded-xl">
+                    <div class="code-box text-[11px] h-64 overflow-y-auto leading-relaxed font-mono">
+                        <span class="code-keyword">version:</span> <span class="code-string">"3.8"</span><br>
+                        <span class="code-keyword">services:</span><br>
+                        <span class="pl-4 code-keyword">react-frontend:</span><br>
+                        <span class="pl-8 code-keyword">build:</span> . <span class="code-comment"># שימוש ב-Dockerfile הקיים</span><br>
+                        <span class="pl-8 code-keyword">ports:</span><br>
+                        <span class="pl-10 text-slate-300">- "5173:5173"</span><br>
+                        <span class="pl-8 code-keyword">volumes:</span><br>
+                        <span class="pl-10 text-slate-300">- .:/app</span><br>
+                        <span class="pl-10 text-slate-300">- /app/node_modules</span><br><br>
+                        <span class="pl-4 code-keyword">database:</span><br>
+                        <span class="pl-8 code-keyword">image:</span> <span class="code-string">mongo:latest</span> <span class="code-comment"># משיכה ישר מה-Hub</span><br>
+                        <span class="pl-8 code-keyword">ports:</span><br>
+                        <span class="pl-10 text-slate-300">- "27017:27017"</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-6xl">
+            <div class="glass-panel p-16 rounded-3xl w-full border border-sky-500/30 bg-gradient-to-t from-slate-900 to-sky-900/20">
+                <div class="text-7xl mb-6">🚢</div>
+                <h2 class="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-400">
+                    אתם מוכנים להפליג!
+                </h2>
+                <p class="text-slate-300 text-xl mb-8 leading-relaxed">
+                    מצוידים בידע על Images, Containers, Volumes וה-Workflow המלא,<br>
+                    הפרויקטים שלכם עכשיו ניידים, מאובטחים ומוכנים לריצה בכל סביבה.
+                </p>
+                <button onclick="goToSlide(0)" class="px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition-all shadow-lg shadow-sky-600/30">
+                    חזרה להתחלה 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="h-16 px-6 border-t border-slate-700/50 glass-panel z-10 flex items-center justify-between shrink-0">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+            <div id="progress-bar" class="bg-gradient-to-l from-sky-400 to-blue-600 h-full w-0 transition-all duration-300 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition-all shadow-lg shadow-sky-900/40">
+            הבא 👈
+        </button>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.add('bg-sky-600', 'hover:bg-sky-500');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>

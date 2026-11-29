@@ -1,4 +1,4 @@
-'use client'; // חובה ב-Next.js עבור שימוש ב-Hooks
+'use client';
 
 import React from 'react';
 import { Star } from 'lucide-react'; 

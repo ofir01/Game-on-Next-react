@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחזור החיים של DevOps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #0b132b; /* Dark navy background */
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.1) 0, transparent 50%);
+            color: #f8fafc;
+            overflow: hidden;
+        }
+        
+        .slide {
+            display: none;
+            height: calc(100vh - 120px); /* Adjust for header and footer */
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem 0;
+        }
+        
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Glassmorphism effects */
+        .glass-card {
+            background: rgba(28, 37, 65, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Custom Gradients for Text */
+        .text-gradient-primary {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to left, #38bdf8, #818cf8);
+        }
+        
+        .text-gradient-dev { background-image: linear-gradient(to left, #2dd4bf, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .text-gradient-ops { background-image: linear-gradient(to left, #f472b6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Print Styles for PDF Export */
+        @media print {
+            body {
+                overflow: visible !important;
+                background-color: #0b132b !important;
+                background-image: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header, footer {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            .slide {
+                display: flex !important;
+                opacity: 1 !important;
+                transform: none !important;
+                height: 100vh !important;
+                width: 100vw !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                justify-content: center !important;
+                align-items: center !important;
+                padding: 2rem !important;
+                box-sizing: border-box !important;
+                overflow: visible !important;
+            }
+            .glass-card {
+                box-shadow: none !important;
+                border: 2px solid #1e293b !important;
+            }
+        }
+        
+        /* Custom Scrollbar for slide content */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="flex flex-col justify-between h-screen">
+
+    <!-- Top Bar -->
+    <header class="h-14 px-6 md:px-8 flex items-center justify-between border-b border-white/10 bg-[#070b19]/80 backdrop-blur-md z-50">
+        <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse shadow-[0_0_8px_#60a5fa]"></span>
+            <span class="text-sm font-semibold tracking-wider text-slate-300">השלבים של DevOps</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="group text-xs bg-slate-800/80 hover:bg-slate-700 text-blue-400 border border-blue-500/30 hover:border-blue-400 px-4 py-1.5 rounded-full font-bold transition-all flex items-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-counter" class="text-xs font-mono bg-slate-800/50 border border-white/5 px-3 py-1.5 rounded-full text-slate-400">
+                1 / 10
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Presentation Container -->
+    <main class="flex-1 relative overflow-hidden flex items-center justify-center p-4 md:p-8 w-full max-w-7xl mx-auto">
+
+        <!-- SLIDE 1: Hero -->
+        <section class="slide active flex-col items-center justify-center text-center w-full">
+            <div class="glass-card p-12 md:p-20 rounded-[2.5rem] w-full max-w-4xl shadow-2xl relative overflow-hidden group">
+                <!-- Decorative background elements -->
+                <div class="absolute -top-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] group-hover:bg-blue-500/20 transition-colors duration-700"></div>
+                <div class="absolute -bottom-32 -left-32 w-96 h-96 bg-purple-600/20 rounded-full blur-[100px] group-hover:bg-purple-500/20 transition-colors duration-700"></div>
+                
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-20 h-20 mb-8 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center text-4xl shadow-[0_0_30px_rgba(59,130,246,0.3)]">
+                        ♾️
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-tight">
+                        מחזור החיים של<br>
+                        <span class="text-gradient-primary">DevOps</span>
+                    </h1>
+                    <div class="h-1 w-24 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-8"></div>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-light">
+                        סקירה מקיפה של שלבים, תהליכים וכלים מרכזיים<br>
+                        <strong class="font-semibold text-white">ליצירת תהליך פיתוח ותפעול רציף ואינסופי.</strong>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Philosophy -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <div class="w-full max-w-5xl">
+                <div class="text-center mb-12">
+                    <span class="px-4 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-4 inline-block uppercase tracking-wider">פילוסופיה וגישה</span>
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6">פיתוח ותפעול בסנכרון מלא</h2>
+                    <p class="text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
+                        מחזור החיים של DevOps מוכר לרוב כצורת <strong>"לולאת אינסוף"</strong> המורכבת משלבי פיתוח (Dev) ותפעול (Ops). התהליך נועד לשבור את החומות המסורתיות בין הצוותים.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mb-6">🔄</div>
+                        <h3 class="text-xl font-bold text-white mb-3">שיפור מתמיד</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            מעגל בלתי פוסק של פיתוח, פריסה ומשוב. התהליך לעולם אינו נגמר, אלא משתפר מאיטרציה לאיטרציה.
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border-t-2 border-t-blue-500/50">
+                        <div class="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl mb-6">⚙️</div>
+                        <h3 class="text-xl font-bold text-white mb-3">אוטומציה</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            צמצום התערבות ידנית כדי להאיץ תהליכים, לחסוך זמן יקר ולמנוע טעויות אנוש הנובעות מפעולות רפטטיביות.
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300">
+                        <div class="w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl mb-6">🤝</div>
+                        <h3 class="text-xl font-bold text-white mb-3">אחריות משותפת</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            איכות הקוד ויציבות המערכת אינן נחלת צוות אחד. הן באחריות משותפת מקצה לקצה, מהפיתוח ועד לייצור.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: The Infinity Loop Concept -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center">האנטומיה של לולאת האינסוף</h2>
+            
+            <div class="glass-card p-2 md:p-4 rounded-[3rem] w-full max-w-5xl overflow-hidden relative">
+                <!-- Background visual connector -->
+                <div class="absolute top-1/2 left-8 right-8 h-2 bg-gradient-to-r from-teal-500 via-blue-500 to-purple-500 transform -translate-y-1/2 rounded-full opacity-20"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                    
+                    <!-- DEV SIDE -->
+                    <div class="bg-[#0b132b]/80 backdrop-blur-xl border border-teal-500/30 p-8 rounded-[2.5rem] relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-teal-500/10 rounded-full blur-2xl"></div>
+                        <h3 class="text-4xl font-black text-gradient-dev mb-8 text-center">Dev</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">📋</span>
+                                <span class="font-bold text-teal-300 text-sm">Plan</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">💻</span>
+                                <span class="font-bold text-teal-300 text-sm">Code</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">🏗️</span>
+                                <span class="font-bold text-teal-300 text-sm">Build</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">🧪</span>
+                                <span class="font-bold text-teal-300 text-sm">Test</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OPS SIDE -->
+                    <div class="bg-[#0b132b]/80 backdrop-blur-xl border border-purple-500/30 p-8 rounded-[2.5rem] relative overflow-hidden">
+                        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl"></div>
+                        <h3 class="text-4xl font-black text-gradient-ops mb-8 text-center">Ops</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">📦</span>
+                                <span class="font-bold text-purple-300 text-sm">Release</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">🚀</span>
+                                <span class="font-bold text-purple-300 text-sm">Deploy</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">⚙️</span>
+                                <span class="font-bold text-purple-300 text-sm">Operate</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center">
+                                <span class="block text-2xl mb-2">📈</span>
+                                <span class="font-bold text-purple-300 text-sm">Monitor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- Center CI/CD Connector badge -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-slate-900 border-2 border-blue-500 text-blue-400 font-black px-6 py-2 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.4)] z-20 whitespace-nowrap">
+                    CI / CD
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Roles -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">התפקידים המרכזיים בצוות</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
+                <!-- Developer -->
+                <div class="glass-card p-6 rounded-2xl border-r-4 border-teal-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-teal-500/20 flex items-center justify-center text-2xl">👨‍💻</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-teal-300 mb-2">מפתח/ת (Developer)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            אחראי/ת על כתיבת הקוד, בניית פיצ'רים חדשים ופתרון באגים. המיקוד המרכזי של תפקיד זה הוא על יישום הלוגיקה העסקית והפונקציונליות של המוצר.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- QA -->
+                <div class="glass-card p-6 rounded-2xl border-r-4 border-yellow-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-yellow-500/20 flex items-center justify-center text-2xl">🐛</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-yellow-300 mb-2">בודק/ת תוכנה (QA)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            אחראי/ת על הבטחת איכות התוכנה ואיתור תקלות לפני העלייה לייצור. בסביבת DevOps, מתמקד/ת משמעותית בכתיבת סקריפטים ואוטומציות לבדיקות רציפות.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ops -->
+                <div class="glass-card p-6 rounded-2xl border-r-4 border-purple-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-purple-500/20 flex items-center justify-center text-2xl">🖥️</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-purple-300 mb-2">איש/אשת תפעול (Ops)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            מומחה/ית האמון/ה על תחזוקת השרתים, תשתיות הרשת וניהול סביבת הייצור. המיקוד המרכזי הוא על יציבות המערכת, אבטחת מידע, ביצועים וזמינות גבוהה.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- DevOps Engineer -->
+                <div class="glass-card p-6 rounded-2xl border-r-4 border-blue-500 bg-blue-900/10 flex gap-4 items-start relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-blue-500/20 flex items-center justify-center text-2xl z-10">🚀</div>
+                    <div class="z-10">
+                        <h3 class="text-xl font-bold text-blue-400 mb-2">מהנדס/ת DevOps</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            ה"גשר" בין הפיתוח לתפעול. אחראי/ת על הקמת צינורות האוטומציה (CI/CD), ניהול ענן, ויצירת פלטפורמה ושירותים שמאפשרים לכלל הצוותים לעבוד באופן מהיר ועצמאי.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: Dev Phases -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-400 mb-4 inline-block tracking-wider uppercase">שלבי פיתוח</span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">שלבים ראשונים: מרעיון לתוצר (Dev)</h2>
+            
+            <div class="w-full max-w-5xl space-y-4">
+                
+                <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-20 h-20 shrink-0 rounded-full bg-slate-800 border-2 border-teal-500 flex items-center justify-center text-3xl font-black text-teal-500 relative">
+                        1
+                        <span class="absolute -bottom-2 bg-teal-500 text-slate-900 text-[10px] px-2 py-0.5 rounded-full font-bold">Plan</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">תכנון</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            <strong class="text-teal-300">המטרה:</strong> הגדרת דרישות, תעדוף משימות, מעקב אחר באגים וניהול הפרויקט. מבוצע לרוב בשיטות Agile (כגון Scrum או Kanban) באמצעות כלים כמו Jira או Trello.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-20 h-20 shrink-0 rounded-full bg-slate-800 border-2 border-teal-400 flex items-center justify-center text-3xl font-black text-teal-400 relative">
+                        2
+                        <span class="absolute -bottom-2 bg-teal-400 text-slate-900 text-[10px] px-2 py-0.5 rounded-full font-bold">Code</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">קידוד וניהול גרסאות</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            <strong class="text-teal-300">המטרה:</strong> כתיבת הקוד וניהולו במערכת ניהול גרסאות (Version Control כמו Git) כדי לאפשר עבודת צוות חלקה, לחזור אחורה בזמן בעת הצורך, ומניעת התנגשויות בקוד.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-20 h-20 shrink-0 rounded-full bg-slate-800 border-2 border-teal-300 flex items-center justify-center text-3xl font-black text-teal-300 relative">
+                        3
+                        <span class="absolute -bottom-2 bg-teal-300 text-slate-900 text-[10px] px-2 py-0.5 rounded-full font-bold">Build</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">בנייה</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            <strong class="text-teal-300">המטרה:</strong> הידור (קומפילציה) של הקוד שנכתב, שילוב תלויות (Dependencies), ואריזתו לתוצר סופי מוכן להרצה - נקרא <strong>Artifact</strong> (כגון קובץ הרצה <code>.jar</code> או תמונת קונטיינר של Docker).
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 6: CI/CD -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 mb-4 inline-block tracking-wider uppercase">נקודת החיבור</span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">הגשר לייצור: איכות ואוטומציה (CI/CD)</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+                
+                <!-- Test Phase -->
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-1 h-full bg-blue-400"></div>
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-black text-xl">4</div>
+                        <h3 class="text-2xl font-bold text-white">בדיקות (Test)</h3>
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                        הרצת סוויטות של בדיקות אוטומטיות כדי לוודא שהקוד תקין, בטוח ואיכותי לפני מעבר הלאה בסביבות.
+                    </p>
+                    <ul class="text-sm text-slate-400 space-y-2 mb-6">
+                        <li class="flex gap-2"><span class="text-blue-400">▪</span> בדיקות יחידה (Unit) ואינטגרציה</li>
+                        <li class="flex gap-2"><span class="text-blue-400">▪</span> בדיקות עומסים וביצועים</li>
+                        <li class="flex gap-2"><span class="text-blue-400">▪</span> סריקות אבטחת מידע (DevSecOps)</li>
+                    </ul>
+                    <div class="mt-auto bg-[#070b19] p-3 rounded-xl border border-white/5">
+                        <span class="text-xs text-slate-500 block mb-1">כלים מובילים:</span>
+                        <div class="flex flex-wrap gap-2 text-xs text-blue-300">
+                            <span class="bg-blue-500/10 px-2 py-1 rounded">Selenium</span>
+                            <span class="bg-blue-500/10 px-2 py-1 rounded">JUnit</span>
+                            <span class="bg-blue-500/10 px-2 py-1 rounded">Jest</span>
+                            <span class="bg-blue-500/10 px-2 py-1 rounded">SonarQube</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Release Phase -->
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-1 h-full bg-indigo-400"></div>
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-black text-xl">5</div>
+                        <h3 class="text-2xl font-bold text-white">שחרור ופריסה</h3>
+                    </div>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                        הלב הפועם של תהליכי ה-CI/CD. אוטומציה מוחלטת של העברת הקוד החדש מסביבת הפיתוח, אל סביבות הבדיקה ולייצור (Production).
+                    </p>
+                    <div class="bg-indigo-500/10 border border-indigo-500/20 p-3 rounded-lg mb-6 text-sm text-indigo-200">
+                        💡 מבטיח פריסות בטוחות, מונע ירידות שירות (Downtime) ומונע פגיעה בחווית הלקוח בעת עדכונים.
+                    </div>
+                    <div class="mt-auto bg-[#070b19] p-3 rounded-xl border border-white/5">
+                        <span class="text-xs text-slate-500 block mb-1">כלים מובילים (CI/CD Pipelines):</span>
+                        <div class="flex flex-wrap gap-2 text-xs text-indigo-300">
+                            <span class="bg-indigo-500/10 px-2 py-1 rounded">Jenkins</span>
+                            <span class="bg-indigo-500/10 px-2 py-1 rounded">GitHub Actions</span>
+                            <span class="bg-indigo-500/10 px-2 py-1 rounded">GitLab CI</span>
+                            <span class="bg-indigo-500/10 px-2 py-1 rounded">ArgoCD</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 7: Ops Phases -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-400 mb-4 inline-block tracking-wider uppercase">שלבי תפעול</span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">שלבים סופיים: יציבות ותחזוקה (Ops)</h2>
+            
+            <div class="w-full max-w-5xl space-y-6">
+                
+                <!-- Operate -->
+                <div class="glass-card p-6 rounded-3xl border-r-4 border-purple-500 relative overflow-hidden">
+                    <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-purple-500/10 rounded-full blur-xl"></div>
+                    <div class="flex flex-col md:flex-row gap-6 items-start relative z-10">
+                        <div class="w-16 h-16 shrink-0 rounded-2xl bg-purple-500/20 flex items-center justify-center text-3xl font-black text-purple-400">6</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-white mb-2">תפעול (Operate)</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                הקצאת משאבים דינמית, ניהול תשתיות המחשוב והרשת, וקונפיגורציות של השרתים והשירותים כדי להבטיח זמינות גבוהה (High Availability).
+                            </p>
+                            <div class="bg-[#070b19]/80 p-4 rounded-xl border border-white/5 mb-4 text-sm text-slate-300">
+                                <span class="font-bold text-purple-400">תשתית כקוד (IaC - Infrastructure as Code):</span><br>
+                                כיום, נהוג להקים ולנהל תשתיות באמצעות קוד ולא בצורה ידנית. זה מאפשר אוטומציה, תיעוד, ושחזור מהיר של סביבות שלמות.
+                            </div>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="text-slate-500">כלים:</span>
+                                <span class="bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded">Kubernetes</span>
+                                <span class="bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded">Terraform</span>
+                                <span class="bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded">Ansible</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monitor -->
+                <div class="glass-card p-6 rounded-3xl border-r-4 border-pink-500 relative overflow-hidden">
+                    <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-pink-500/10 rounded-full blur-xl"></div>
+                    <div class="flex flex-col md:flex-row gap-6 items-start relative z-10">
+                        <div class="w-16 h-16 shrink-0 rounded-2xl bg-pink-500/20 flex items-center justify-center text-3xl font-black text-pink-400">7</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-white mb-2">ניטור ומשוב (Monitor)</h3>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                מעקב ופיקוח קבוע אחר בריאות המערכת (Health Checks), זיהוי תקלות וצווארי בקבוק בזמן אמת, טרם הפגיעה בלקוח.
+                            </p>
+                            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                איסוף לוגים וניתוחם לצורך הפקת לקחים והבנת התנהגות המשתמשים. <strong class="text-pink-300">שלב זה מזרים מידע בחזרה לשלב התכנון (Plan) - ובכך סוגר את לולאת האינסוף.</strong>
+                            </p>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="text-slate-500">כלים:</span>
+                                <span class="bg-pink-500/10 text-pink-300 border border-pink-500/20 px-2 py-1 rounded">Prometheus</span>
+                                <span class="bg-pink-500/10 text-pink-300 border border-pink-500/20 px-2 py-1 rounded">Grafana</span>
+                                <span class="bg-pink-500/10 text-pink-300 border border-pink-500/20 px-2 py-1 rounded">ELK Stack</span>
+                                <span class="bg-pink-500/10 text-pink-300 border border-pink-500/20 px-2 py-1 rounded">Datadog</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 8: Cloud Providers -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-5xl font-bold mb-6 text-center">מהפכת הענן הציבורי</h2>
+            
+            <div class="glass-card p-6 rounded-2xl mb-8 w-full max-w-4xl text-center border-t border-white/10">
+                <h3 class="text-lg font-bold text-blue-400 mb-2">מה ספקיות הענן באו להחליף?</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    עד לפני עשור, ארגונים רכשו שרתים פיזיים (On-Premise). הענן ביטל את ההתעסקות בחומרה, חסך עלויות, וסיפק גמישות אינסופית, מודל תשלום לפי שימוש (Pay-as-you-go), ויכולת הרחבה (Scalability) בלחיצת כפתור.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+                <!-- AWS -->
+                <div class="glass-card p-6 rounded-3xl border-t-4 border-[#FF9900] hover:-translate-y-2 transition-transform">
+                    <div class="h-12 w-full flex items-center justify-end mb-4">
+                        <span class="text-2xl font-black text-[#FF9900] tracking-tighter">AWS</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-3">Amazon Web Services</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        החלוצה, הגדולה והנפוצה ביותר בתעשייה כיום. רוב הארכיטקטורות המודרניות בסטארטאפים נבנו סביב השירותים של אמזון. נחשבת לסטנדרט הזהב.
+                    </p>
+                </div>
+
+                <!-- Azure -->
+                <div class="glass-card p-6 rounded-3xl border-t-4 border-[#00A4EF] hover:-translate-y-2 transition-transform">
+                    <div class="h-12 w-full flex items-center justify-end mb-4">
+                        <span class="text-xl font-bold text-[#00A4EF]">Microsoft Azure</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-3">Azure</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        הצומחת ביותר ופופולרית בארגוני אנטרפרייז. משתלבת בצורה חלקה וטבעית עם המערכות הקיימות של מיקרוסופט (Windows Server, Active Directory).
+                    </p>
+                </div>
+
+                <!-- GCP -->
+                <div class="glass-card p-6 rounded-3xl border-t-4 border-[#4285F4] hover:-translate-y-2 transition-transform">
+                    <div class="h-12 w-full flex items-center justify-end gap-1 mb-4">
+                        <span class="w-3 h-3 rounded-full bg-[#EA4335]"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#FBBC05]"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#34A853]"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#4285F4]"></span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-3">Google Cloud (GCP)</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        ידועה ביתרון העצום שלה בתחומי Data Analytics, Machine Learning וכמובן הבית המקורי שבו פותחה Kubernetes. חזקה בפרויקטים עתירי נתונים.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: Roadmap (Redesigned 2-Column Pathway) -->
+        <section class="slide flex-col items-center justify-center w-full my-auto">
+            <div class="text-center mb-6 shrink-0">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-400 mb-2 inline-block tracking-wider uppercase">מסלול הלימוד וההכשרה</span>
+                <h2 class="text-3xl md:text-4xl font-bold">מפת הדרכים: 7 שלבים ללימוד DevOps</h2>
+            </div>
+            
+            <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- RIGHT COLUMN: Phase 1 (Dev & Automation Fundamentals) -->
+                <div class="space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-2 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
+                        חלק א': יסודות, קוד ואוטומציה ( Dev )
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-blue-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-blue-500/20 text-blue-400 font-black text-lg flex items-center justify-center border border-blue-500/30">1</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">Git & ניהול גרסאות</h4>
+                            <p class="text-xs text-slate-300 leading-snug">מעקב אחר שינויי קוד, ענפים (Branches) ועבודת צוות מסודרת.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-indigo-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/20 text-indigo-400 font-black text-lg flex items-center justify-center border border-indigo-500/30">2</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">Scripting (Python / Bash)</h4>
+                            <p class="text-xs text-slate-300 leading-snug">כתיבת סקריפטים לאוטומציה, ניהול משימות וחיסכון בזמן.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-violet-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-violet-500/20 text-violet-400 font-black text-lg flex items-center justify-center border border-violet-500/30">3</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">CI/CD Pipelines</h4>
+                            <p class="text-xs text-slate-300 leading-snug">אוטומציה של תהליכי בנייה, בדיקות איכות ופריסת גרסאות.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-purple-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-purple-500/20 text-purple-400 font-black text-lg flex items-center justify-center border border-purple-500/30">4</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">Containers (Docker)</h4>
+                            <p class="text-xs text-slate-300 leading-snug">אריזת אפליקציות בסביבות הרצה מבודדות, ניידות ואחידות.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEFT COLUMN: Phase 2 (Ops, Cloud & Observability) -->
+                <div class="space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-pink-400 flex items-center gap-2 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-pulse"></span>
+                        חלק ב': תשתיות, ענן וניטור ( Ops )
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-fuchsia-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/20 text-fuchsia-400 font-black text-lg flex items-center justify-center border border-fuchsia-500/30">5</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">IaC (Infrastructure as Code)</h4>
+                            <p class="text-xs text-slate-300 leading-snug">הקמה וניהול תשתיות וירטואליות באמצעות קוד (Terraform).</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-pink-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-pink-500/20 text-pink-400 font-black text-lg flex items-center justify-center border border-pink-500/30">6</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">Cloud Providers (AWS / Azure)</h4>
+                            <p class="text-xs text-slate-300 leading-snug">ארכיטקטורת ענן, ניהול שרתים ושירותים מנוהלים מתקדמים.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 border-r-4 border-rose-400 hover:bg-white/5 transition-all">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/20 text-rose-400 font-black text-lg flex items-center justify-center border border-rose-500/30">7</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-white text-sm">Monitoring & Observability</h4>
+                            <p class="text-xs text-slate-300 leading-snug">ניטור ביצועים בזמן אמת, איסוף לוגים ומערכות התראה.</p>
+                        </div>
+                    </div>
+
+                    <!-- Career Target Badge -->
+                    <div class="glass-card p-3.5 rounded-2xl flex items-center gap-3.5 bg-gradient-to-r from-emerald-500/20 via-teal-500/10 to-blue-500/10 border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/30 text-emerald-300 font-bold text-xl flex items-center justify-center border border-emerald-400/40">🎯</div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-emerald-300 text-sm">יעד סופי: מהנדס/ת DevOps</h4>
+                            <p class="text-xs text-emerald-200/90 leading-snug">שליטה מלאה באוטומציות, ענן ומחזור החיים מקצה לקצה.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 10: Outro -->
+        <section class="slide flex-col items-center justify-center text-center w-full">
+            <div class="glass-card p-12 md:p-20 rounded-[3rem] w-full max-w-4xl border border-blue-500/30 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-purple-600/10 opacity-50 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <div class="relative z-10">
+                    <span class="text-6xl mb-6 block animate-bounce">♾️</span>
+                    <h2 class="text-4xl md:text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                        בהצלחה במסע אל עולם ה-DevOps!
+                    </h2>
+                    <p class="text-slate-300 text-lg mb-10 max-w-xl mx-auto">
+                        זכרו, DevOps הוא לא רק כלים טכנולוגיים - זו תרבות של שיתוף פעולה, אוטומציה ושיפור מתמיד.
+                    </p>
+                    <button onclick="goToSlide(0)" class="px-8 py-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 text-white font-bold text-sm transition-all shadow-lg hover:shadow-blue-500/25 cursor-pointer">
+                        חזרה לתחילת המצגת 🔄
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="h-16 px-6 md:px-8 border-t border-white/10 bg-[#070b19]/90 backdrop-blur-md flex items-center justify-between z-50">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed border border-white/5 cursor-pointer">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 md:w-1/3 bg-slate-800/50 h-1.5 rounded-full overflow-hidden border border-white/5">
+            <div id="progress-bar" class="bg-gradient-to-l from-blue-400 via-purple-500 to-pink-500 h-full w-0 transition-all duration-500 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 text-sm font-bold transition-all border border-blue-500/30 cursor-pointer">
+            הבא 👈
+        </button>
+    </footer>
+
+    <!-- Presentation Navigation Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update UI elements
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            // Button states
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.replace('bg-blue-500/20', 'bg-purple-500/20');
+                nextBtn.classList.replace('text-blue-400', 'text-purple-400');
+                nextBtn.classList.replace('border-blue-500/30', 'border-purple-500/30');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.replace('bg-purple-500/20', 'bg-blue-500/20');
+                nextBtn.classList.replace('text-purple-400', 'text-blue-400');
+                nextBtn.classList.replace('border-purple-500/30', 'border-blue-500/30');
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                prevSlide();
+            }
+        });
+
+        // Initialize presentation
+        updateSlide();
+    </script>
+</body>
+</html>

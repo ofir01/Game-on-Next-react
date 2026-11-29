@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מצגת CI/CD ו-YAML</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Typography for code */
+        code, .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Slide mechanics */
+        .slide {
+            display: none;
+            height: calc(100vh - 120px); /* Adjust for header and footer */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(20px);
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* UI Elements */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6); /* Slate 800 with opacity */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .code-box {
+            direction: ltr;
+            text-align: left;
+            background: #020617; /* Slate 950 */
+            border-radius: 0.5rem;
+            border-left: 4px solid #8b5cf6; /* Violet 500 */
+            padding: 1rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .code-keyword { color: #c084fc; } /* Purple */
+        .code-string { color: #34d399; } /* Emerald */
+        .code-comment { color: #64748b; } /* Slate 500 */
+        .code-key { color: #60a5fa; } /* Blue */
+
+        /* Decorative Background Orbs */
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .orb-1 { top: -10%; right: -10%; width: 40vw; height: 40vw; background: #4f46e5; } /* Indigo */
+        .orb-2 { bottom: -10%; left: -10%; width: 30vw; height: 30vw; background: #9333ea; } /* Purple */
+
+        /* Print Styles */
+        @media print {
+            body {
+                overflow: visible !important;
+                background-color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header, footer {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            .bg-orb {
+                display: none !important; /* Save printer ink / simplify PDF */
+            }
+            .slide {
+                display: flex !important;
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+                height: 100vh !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                justify-content: center !important;
+                align-items: center !important;
+            }
+            .glass-panel {
+                border: 1px solid #334155 !important;
+                background: #1e293b !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen relative">
+
+    <!-- Background Decoration -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Top Header -->
+    <header class="h-14 px-6 flex items-center justify-between border-b border-slate-700/50 glass-panel z-10">
+        <div class="flex items-center gap-4">
+            <div class="flex space-x-1 space-x-reverse">
+                <span class="w-3 h-3 rounded-full bg-violet-500 animate-pulse"></span>
+                <span class="w-3 h-3 rounded-full bg-indigo-500 animate-pulse delay-75"></span>
+            </div>
+            <span class="font-semibold text-slate-200 tracking-wide">CI/CD & YAML Masterclass</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="text-sm bg-violet-600/20 hover:bg-violet-600/40 text-violet-300 border border-violet-500/50 px-4 py-1.5 rounded-md font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-violet-900/20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/></svg>
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-indicator" class="text-sm font-mono bg-slate-800/80 px-3 py-1 rounded-md text-slate-400 border border-slate-700">
+                1 / X
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full flex justify-center items-center p-4 z-10">
+
+        <!-- SLIDE 1: Title -->
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-5xl">
+            <div class="glass-panel p-16 rounded-3xl w-full relative overflow-hidden text-center">
+                <div class="inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 mb-6">
+                    אוטומציה של תהליכי פיתוח
+                </div>
+                <h1 class="text-6xl md:text-7xl font-black mb-6 tracking-tight">
+                    מבוא ל- <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-indigo-400">CI/CD</span>
+                </h1>
+                <h2 class="text-3xl font-light text-slate-300 mb-8">
+                    שליטה ב-GitHub Actions וכתיבת YAML
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto">
+                    כיצד להפוך את תהליך בדיקת הקוד, הבנייה והפריסה לאוטומטי לחלוטין.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: What is CI/CD -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-4xl font-bold mb-10 text-center text-white border-b-2 border-indigo-500 inline-block pb-2 mx-auto">מה זה CI/CD?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <!-- CI -->
+                <div class="glass-panel p-8 rounded-2xl border-t-4 border-indigo-500 hover:-translate-y-1 transition-transform">
+                    <div class="text-5xl mb-4">⚙️</div>
+                    <h3 class="text-2xl font-bold text-indigo-400 mb-3">CI - Continuous Integration</h3>
+                    <p class="text-slate-300 mb-4 leading-relaxed">
+                        <strong>שילוב מתמשך:</strong> תהליך בו מפתחים ממזגים את הקוד שלהם למאגר המרכזי לעיתים קרובות.
+                    </p>
+                    <ul class="list-disc list-inside text-slate-400 space-y-2">
+                        <li>הרצת בדיקות (טסטים) אוטומטיות.</li>
+                        <li>בדיקת איכות קוד (Linting).</li>
+                        <li>זיהוי שגיאות מוקדם ככל האפשר.</li>
+                    </ul>
+                </div>
+
+                <!-- CD -->
+                <div class="glass-panel p-8 rounded-2xl border-t-4 border-violet-500 hover:-translate-y-1 transition-transform">
+                    <div class="text-5xl mb-4">🚀</div>
+                    <h3 class="text-2xl font-bold text-violet-400 mb-3">CD - Continuous Deployment</h3>
+                    <p class="text-slate-300 mb-4 leading-relaxed">
+                        <strong>פריסה מתמשכת:</strong> אוטומציה של שחרור הקוד החדש לסביבת הייצור (Production) לאחר שעבר את כל הבדיקות.
+                    </p>
+                    <ul class="list-disc list-inside text-slate-400 space-y-2">
+                        <li>בניית התוצר הסופי (Build).</li>
+                        <li>העברה לשרתים / ענן בצורה אוטומטית.</li>
+                        <li>אספקה מהירה של פיצ'רים ללקוח.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Popular CI/CD Tools -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-4xl font-bold mb-10 text-center text-white border-b-2 border-violet-500 inline-block pb-2 mx-auto">הכלים המובילים בשוק</h2>
+            <p class="text-slate-400 text-center mb-8">קיימות מגוון מערכות לניהול ה-Pipelines, לכל אחת יתרונות משלה:</p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 w-full">
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">GitHub Actions</span>
+                    <span class="text-xs text-slate-400 mt-2">מובנה בתוך GitHub, פופולרי מאוד</span>
+                </div>
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">Jenkins</span>
+                    <span class="text-xs text-slate-400 mt-2">הוותיק והקלאסי, קוד פתוח, דורש תחזוקה</span>
+                </div>
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">GitLab CI</span>
+                    <span class="text-xs text-slate-400 mt-2">פתרון חזק המובנה במערכת GitLab</span>
+                </div>
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">CircleCI</span>
+                    <span class="text-xs text-slate-400 mt-2">שירות ענן מהיר מאוד ונוח להגדרה</span>
+                </div>
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">Travis CI</span>
+                    <span class="text-xs text-slate-400 mt-2">פופולרי מאוד בעבר לפרויקטי קוד פתוח</span>
+                </div>
+                <div class="glass-panel p-6 rounded-xl flex flex-col items-center justify-center text-center">
+                    <span class="text-white font-bold text-xl">Azure DevOps</span>
+                    <span class="text-xs text-slate-400 mt-2">הפלטפורמה המקיפה של Microsoft</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Why YAML -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">השפה של ה-DevOps: <span class="text-emerald-400">YAML</span></h2>
+            
+            <div class="glass-panel p-8 rounded-2xl w-full mb-6">
+                <p class="text-xl text-slate-200 text-center mb-6">
+                    YAML (Yet Another Markup Language / YAML Ain't Markup Language)
+                </p>
+                <div class="flex flex-col md:flex-row gap-8 items-center justify-between">
+                    <div class="flex-1 space-y-4 text-slate-300 text-lg leading-relaxed">
+                        <p>✅ <b>למה משתמשים בו?</b> כי הוא נקי לחלוטין! אין בו סוגריים מסורבלים או תגיות פתיחה וסגירה. הוא מיועד להיות <strong>קריא מאוד לבני אדם</strong>.</p>
+                        <p>✅ <b>איפה תפגשו אותו?</b></p>
+                        <ul class="list-disc list-inside text-indigo-300 ml-4 font-semibold">
+                            <li>GitHub Actions (הגדרת Workflows)</li>
+                            <li>Kubernetes (הגדרת קונטיינרים וסביבות)</li>
+                            <li>Docker Compose (חיבור מספר קונטיינרים יחד)</li>
+                        </ul>
+                    </div>
+                    <div class="flex-1 w-full code-box text-sm">
+                        <div class="code-comment"># דוגמה לקובץ הגדרות נקי</div>
+                        <div><span class="code-key">server:</span></div>
+                        <div class="pl-4"><span class="code-key">port:</span> <span class="code-string">8080</span></div>
+                        <div class="pl-4"><span class="code-key">environment:</span> <span class="code-string">production</span></div>
+                        <div><span class="code-key">features:</span></div>
+                        <div class="pl-4 text-slate-300">- cache</div>
+                        <div class="pl-4 text-slate-300">- logging</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: YAML Basics & Rules -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">כללי התחביר של YAML</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                <!-- Indentation -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-emerald-500">
+                    <h3 class="text-xl font-bold text-emerald-400 mb-2">1. הזחה (Indentation) היא הכל</h3>
+                    <p class="text-sm text-slate-300 mb-3">מבנה הנתונים (מי שייך למי) נקבע אך ורק על ידי רווחים בתחילת השורה. <b>חובה להשתמש ברווחים (Spaces) ולא ב-Tabs!</b></p>
+                    <div class="code-box text-xs">
+                        <div class="code-key">app:</div>
+                        <div class="pl-4 code-comment"># רווחים קובעים היררכיה</div>
+                        <div class="pl-4"><span class="code-key">name:</span> <span class="code-string">MyProject</span></div>
+                    </div>
+                </div>
+
+                <!-- Key-Value -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-indigo-500">
+                    <h3 class="text-xl font-bold text-indigo-400 mb-2">2. זוגות (Key-Value)</h3>
+                    <p class="text-sm text-slate-300 mb-3">המידע נשמר בצורה של מפתח וערך, מופרדים בנקודתיים ורווח.</p>
+                    <div class="code-box text-xs">
+                        <div><span class="code-key">language:</span> <span class="code-string">python</span></div>
+                        <div><span class="code-key">framework:</span> <span class="code-string">django</span></div>
+                        <div><span class="code-key">version:</span> <span class="code-string">3.10</span></div>
+                    </div>
+                </div>
+
+                <!-- Lists -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-violet-500 md:col-span-2">
+                    <h3 class="text-xl font-bold text-violet-400 mb-2">3. רשימות (Lists / Arrays)</h3>
+                    <p class="text-sm text-slate-300 mb-3">כדי ליצור רשימה של פריטים, משתמשים בתו מקף (<code class="bg-slate-800 px-1 rounded">-</code>) ואחריו רווח, עבור כל פריט ברשימה.</p>
+                    <div class="code-box text-xs flex gap-10">
+                        <div>
+                            <div class="code-comment"># רשימה של מחרוזות</div>
+                            <div><span class="code-key">browsers:</span></div>
+                            <div class="pl-4">- chrome</div>
+                            <div class="pl-4">- firefox</div>
+                            <div class="pl-4">- safari</div>
+                        </div>
+                        <div>
+                            <div class="code-comment"># רשימה של אובייקטים (מילונים)</div>
+                            <div><span class="code-key">users:</span></div>
+                            <div class="pl-4">- <span class="code-key">name:</span> admin</div>
+                            <div class="pl-6"><span class="code-key">role:</span> superuser</div>
+                            <div class="pl-4">- <span class="code-key">name:</span> guest</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: Syntax Comparison -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">השוואת פורמטים: למה YAML מנצח?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                <!-- XML -->
+                <div class="glass-panel p-5 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-rose-400">XML</h3>
+                        <span class="text-xs bg-rose-500/20 text-rose-300 px-2 py-1 rounded">מסורבל וישן</span>
+                    </div>
+                    <div class="code-box text-xs h-48 overflow-y-auto font-mono text-slate-400">
+                        <div>&lt;<span class="text-rose-400">server</span>&gt;</div>
+                        <div class="pl-4">&lt;<span class="text-rose-400">port</span>&gt;8080&lt;/<span class="text-rose-400">port</span>&gt;</div>
+                        <div class="pl-4">&lt;<span class="text-rose-400">env</span>&gt;prod&lt;/<span class="text-rose-400">env</span>&gt;</div>
+                        <div class="pl-4">&lt;<span class="text-rose-400">admins</span>&gt;</div>
+                        <div class="pl-8">&lt;<span class="text-rose-400">user</span>&gt;Bob&lt;/<span class="text-rose-400">user</span>&gt;</div>
+                        <div class="pl-8">&lt;<span class="text-rose-400">user</span>&gt;Alice&lt;/<span class="text-rose-400">user</span>&gt;</div>
+                        <div class="pl-4">&lt;/<span class="text-rose-400">admins</span>&gt;</div>
+                        <div>&lt;/<span class="text-rose-400">server</span>&gt;</div>
+                    </div>
+                </div>
+
+                <!-- JSON -->
+                <div class="glass-panel p-5 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-amber-400">JSON</h3>
+                        <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded">מעולה לקוד, פחות לבני אדם</span>
+                    </div>
+                    <div class="code-box text-xs h-48 overflow-y-auto font-mono">
+                        <div>{</div>
+                        <div class="pl-4"><span class="text-amber-300">"server"</span>: {</div>
+                        <div class="pl-8"><span class="text-amber-300">"port"</span>: 8080,</div>
+                        <div class="pl-8"><span class="text-amber-300">"env"</span>: <span class="code-string">"prod"</span>,</div>
+                        <div class="pl-8"><span class="text-amber-300">"admins"</span>: [</div>
+                        <div class="pl-12"><span class="code-string">"Bob"</span>,</div>
+                        <div class="pl-12"><span class="code-string">"Alice"</span></div>
+                        <div class="pl-8">]</div>
+                        <div class="pl-4">}</div>
+                        <div>}</div>
+                    </div>
+                </div>
+
+                <!-- YAML -->
+                <div class="glass-panel p-5 rounded-2xl border-2 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-emerald-400">YAML</h3>
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">המנצח להגדרות!</span>
+                    </div>
+                    <div class="code-box text-xs h-48 overflow-y-auto font-mono">
+                        <div><span class="code-key">server:</span></div>
+                        <div class="pl-4"><span class="code-key">port:</span> 8080</div>
+                        <div class="pl-4"><span class="code-key">env:</span> prod</div>
+                        <div class="pl-4"><span class="code-key">admins:</span></div>
+                        <div class="pl-8">- Bob</div>
+                        <div class="pl-8">- Alice</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: GitHub Actions Part 1 -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 mb-4">GitHub Actions: מילות המפתח</div>
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">המבנה הבסיסי: <span class="text-indigo-400 font-mono">name</span> & <span class="text-indigo-400 font-mono">on</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-2xl font-bold text-indigo-300 mb-3 font-mono">name</h3>
+                    <p class="text-slate-300 text-sm mb-4">
+                        שם התהליך (Workflow) כפי שיופיע בממשק של GitHub בלשונית Actions. זהו שדה רשות אך מומלץ מאוד.
+                    </p>
+                    <div class="code-box text-sm">
+                        <span class="code-key">name:</span> <span class="code-string">Node.js CI/CD Pipeline</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-2xl font-bold text-violet-300 mb-3 font-mono">on <span class="text-sm font-sans text-slate-400">(Triggers)</span></h3>
+                    <p class="text-slate-300 text-sm mb-4">
+                        המפתח שמגדיר <b>מתי</b> התהליך ירוץ. אלו ה"טריגרים". ניתן להגדיר שירוץ בדחיפת קוד (push), בפתיחת בקשת משיכה (pull_request) או באופן מתוזמן.
+                    </p>
+                    <div class="code-box text-sm">
+                        <span class="code-key">on:</span><br>
+                        <span class="pl-4 code-key">push:</span><br>
+                        <span class="pl-8 code-key">branches:</span> [ <span class="code-string">"main"</span> ]<br>
+                        <span class="pl-4 code-key">pull_request:</span><br>
+                        <span class="pl-8 code-key">branches:</span> [ <span class="code-string">"main"</span> ]
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: GitHub Actions Part 2 -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 mb-4">GitHub Actions: מילות המפתח</div>
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">הגדרת עבודות: <span class="text-violet-400 font-mono">jobs</span> & <span class="text-violet-400 font-mono">needs</span></h2>
+            
+            <div class="glass-panel p-8 rounded-2xl w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-2 font-mono">jobs</h3>
+                        <p class="text-slate-300 text-sm mb-4 leading-relaxed">
+                            תחת <code class="text-violet-400">jobs</code> אנחנו מגדירים את המשימות (עבודות) שירוצו. כברירת מחדל, כל העבודות רצות <b>במקביל</b> (Parallel). לכל job נותנים שם חופשי (כמו <code>build</code> או <code>test</code>) ומגדירים על איזו מערכת הפעלה הוא ירוץ בעזרת <code class="text-blue-400">runs-on</code>.
+                        </p>
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-2 mt-6 font-mono">needs</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            אם עבודה מסוימת תלויה בהצלחה של עבודה אחרת (למשל, Deploy יכול לקרות רק אחרי Test), נשתמש ב-<code class="text-emerald-400">needs</code> כדי ליצור תלות (ריצה טורית).
+                        </p>
+                    </div>
+                    <div class="code-box text-sm flex flex-col justify-center">
+                        <span class="code-key">jobs:</span><br>
+                        <span class="pl-4 code-key">build_and_test:</span> <span class="code-comment"># שם העבודה הראשונה</span><br>
+                        <span class="pl-8 code-key">runs-on:</span> <span class="code-string">ubuntu-latest</span><br>
+                        <span class="pl-8 code-key">steps:</span> <span class="code-comment"># ... (השלבים יפורטו בהמשך)</span><br>
+                        <br>
+                        <span class="pl-4 code-key">deploy_to_server:</span> <span class="code-comment"># העבודה השנייה</span><br>
+                        <span class="pl-8 code-key">needs:</span> <span class="code-string">build_and_test</span> <span class="code-comment"># תלות!</span><br>
+                        <span class="pl-8 code-key">runs-on:</span> <span class="code-string">ubuntu-latest</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: GitHub Actions Part 3 -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-6 text-center text-white">השלבים בפועל: <span class="text-blue-400 font-mono">steps</span></h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                <!-- Explanations -->
+                <div class="space-y-4">
+                    <div class="glass-panel p-4 rounded-xl border-l-4 border-indigo-400">
+                        <h4 class="font-bold text-indigo-300 font-mono text-lg">run</h4>
+                        <p class="text-sm text-slate-300">מריץ פקודות שורת פקודה (Terminal/Bash) על השרת.</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl border-l-4 border-violet-400">
+                        <h4 class="font-bold text-violet-300 font-mono text-lg">uses</h4>
+                        <p class="text-sm text-slate-300">שימוש בפעולות (Actions) מוכנות מראש שנכתבו על ידי הקהילה או GitHub (למשל הורדת הקוד או התקנת Node).</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl border-l-4 border-emerald-400">
+                        <h4 class="font-bold text-emerald-300 font-mono text-lg">with & env</h4>
+                        <p class="text-sm text-slate-300"><code class="text-emerald-400">with</code> מעביר משתנים ל-Action המוכן. <code class="text-emerald-400">env</code> מגדיר משתני סביבה זמינים לשלב הספציפי.</p>
+                    </div>
+                </div>
+
+                <!-- Code Example -->
+                <div class="glass-panel p-6 rounded-xl flex items-center">
+                    <div class="code-box text-xs w-full leading-relaxed">
+                        <span class="code-key">steps:</span><br>
+                        <span class="pl-4 code-comment"># שימוש בפעולה מוכנה להורדת הקוד שלנו</span><br>
+                        <span class="pl-4">- <span class="code-key">name:</span> Checkout Repository</span><br>
+                        <span class="pl-6 code-key">uses:</span> <span class="code-string">actions/checkout@v3</span><br>
+                        <br>
+                        <span class="pl-4 code-comment"># שימוש בפעולה מוכנה עם העברת פרמטרים</span><br>
+                        <span class="pl-4">- <span class="code-key">name:</span> Setup Node.js</span><br>
+                        <span class="pl-6 code-key">uses:</span> <span class="code-string">actions/setup-node@v3</span><br>
+                        <span class="pl-6 code-key">with:</span><br>
+                        <span class="pl-8 code-key">node-version:</span> <span class="code-string">'18'</span><br>
+                        <br>
+                        <span class="pl-4 code-comment"># הרצת סקריפט ושימוש במשתני סביבה (סודות)</span><br>
+                        <span class="pl-4">- <span class="code-key">name:</span> Install and Test</span><br>
+                        <span class="pl-6 code-key">run:</span> |<br>
+                        <span class="pl-8">npm install</span><br>
+                        <span class="pl-8">npm test</span><br>
+                        <span class="pl-6 code-key">env:</span><br>
+                        <span class="pl-8 code-key">API_KEY:</span> <span class="code-keyword">${{ secrets.API_KEY }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: Complete Example -->
+        <section class="slide flex-col items-center justify-center w-full max-w-5xl">
+            <h2 class="text-3xl font-bold mb-4 text-center text-white">חיבור כל החלקים: קובץ YAML שלם</h2>
+            <p class="text-slate-400 text-sm mb-4 text-center">הקובץ נשמר בנתיב: <code class="bg-slate-800 px-2 py-1 rounded text-slate-200">.github/workflows/main.yml</code></p>
+            
+            <div class="glass-panel p-6 rounded-2xl w-full mx-auto max-w-4xl shadow-2xl border border-indigo-500/30">
+                <div class="code-box text-xs h-[50vh] overflow-y-auto leading-relaxed">
+                    <div><span class="code-key">name:</span> <span class="code-string">Production CI/CD</span></div>
+                    <br>
+                    <div><span class="code-comment"># מתי ה-Pipeline ירוץ?</span></div>
+                    <div><span class="code-key">on:</span></div>
+                    <div class="pl-4"><span class="code-key">push:</span></div>
+                    <div class="pl-8"><span class="code-key">branches:</span> [ <span class="code-string">"main"</span> ]</div>
+                    <br>
+                    <div><span class="code-key">jobs:</span></div>
+                    <div class="pl-4"><span class="code-comment"># עבודה 1: בדיקות</span></div>
+                    <div class="pl-4"><span class="code-key">test_code:</span></div>
+                    <div class="pl-8"><span class="code-key">runs-on:</span> <span class="code-string">ubuntu-latest</span></div>
+                    <div class="pl-8"><span class="code-key">steps:</span></div>
+                    <div class="pl-10">- <span class="code-key">uses:</span> <span class="code-string">actions/checkout@v3</span></div>
+                    <div class="pl-10">- <span class="code-key">uses:</span> <span class="code-string">actions/setup-node@v3</span></div>
+                    <div class="pl-14"><span class="code-key">with:</span></div>
+                    <div class="pl-16"><span class="code-key">node-version:</span> <span class="code-string">'18'</span></div>
+                    <div class="pl-10">- <span class="code-key">run:</span> npm install</div>
+                    <div class="pl-10">- <span class="code-key">run:</span> npm test</div>
+                    <br>
+                    <div class="pl-4"><span class="code-comment"># עבודה 2: פריסה (תלויה בהצלחת הבדיקות)</span></div>
+                    <div class="pl-4"><span class="code-key">deploy:</span></div>
+                    <div class="pl-8"><span class="code-key">needs:</span> <span class="code-string">test_code</span></div>
+                    <div class="pl-8"><span class="code-key">runs-on:</span> <span class="code-string">ubuntu-latest</span></div>
+                    <div class="pl-8"><span class="code-key">steps:</span></div>
+                    <div class="pl-10">- <span class="code-key">name:</span> Deploy to Production Server</div>
+                    <div class="pl-14"><span class="code-key">run:</span> echo "Deploying application..."</div>
+                    <div class="pl-14"><span class="code-key">env:</span></div>
+                    <div class="pl-16"><span class="code-key">DEPLOY_TOKEN:</span> <span class="code-keyword">${{ secrets.DEPLOY_TOKEN }}</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: Outro -->
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-5xl">
+            <div class="glass-panel p-16 rounded-3xl w-full border border-indigo-500/30">
+                <div class="text-6xl mb-6">🎯</div>
+                <h2 class="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">
+                    מוכנים לאוטומציה!
+                </h2>
+                <p class="text-slate-300 text-xl mb-8 leading-relaxed">
+                    כעת אתם מבינים את העקרונות של CI/CD,<br>
+                    יודעים לקרוא ולכתוב YAML בצורה תקנית,<br>
+                    ומכירים את המבנה של GitHub Actions.
+                </p>
+                <button onclick="goToSlide(0)" class="px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-lg shadow-indigo-600/30">
+                    חזרה להתחלה 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="h-16 px-6 border-t border-slate-700/50 glass-panel z-10 flex items-center justify-between">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+            <div id="progress-bar" class="bg-gradient-to-l from-indigo-500 to-violet-500 h-full w-0 transition-all duration-300 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-900/40">
+            הבא 👈
+        </button>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard Controls (Arrows and Space)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize first render
+        updateSlide();
+    </script>
+</body>
+</html>

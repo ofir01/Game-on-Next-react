@@ -117,27 +117,3 @@
     100% { transform: translateY(0); }
 }
 
-.cookjoy-orbit {
-    animation: cookjoy-spin 18s linear infinite;
-}
-
-.cookjoy-orbit::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -8px;
-    height: 16px;
-    width: 16px;
-    border-radius: 999px;
-    background: #1f8a5b;
-    box-shadow: 0 0 24px rgba(31, 138, 91, 0.55);
-}
-
-.cookjoy-orbit-slow {
-    animation-duration: 26s;
-    animation-direction: reverse;
-}
-
-@keyframes cookjoy-spin {
-    to { transform: rotate(360deg); }
-}

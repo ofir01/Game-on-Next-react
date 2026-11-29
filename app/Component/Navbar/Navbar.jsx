@@ -10,7 +10,6 @@ import SearchBar from '../Search/SearchBar';
 
 const navItems = [
     { name: 'Dashboard', href: '/dashboard' },
-    { name: 'Community', href: '/community' },
     { name: 'About', href: '/about' },
     { name: 'Contact', href: '/contact' },
 ];

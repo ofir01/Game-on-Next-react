@@ -40,14 +40,14 @@ export const UserService = {
 
     // שליחת הודעות למשתמש יחיד או לכל המשתמשים
     sendMessages: async ({ email, customMessage, type, sendToAll }) => {
-        // תרחיש א': שליחה לכולם (Broadcast)
+        // תרחיש א': שליחה לכולם 
         if (sendToAll) {
             const allUsers = await db.User.findAll({ attributes: ['email'] });
 
             if (!allUsers || allUsers.length === 0) return { error: 'NO_USERS' };
 
             const emailsBatch = await Promise.all(
-                allUsers.map(user => sendMessage(type, user, customMessage))
+                allUsers.map(user => sendMessage(type, { user, message: customMessage }))
             );
 
             const batches = chunkArray(emailsBatch, 100);
@@ -107,7 +107,12 @@ export const UserService = {
             where: { email: email }
         });
     },
+    // פונקציה לשליפת משתמש לפי מזהה
     getUserById: async (userId) => {
         return await db.User.findByPk(userId) || null;
+    },
+    // פונקציה לשליפת משתמש לפי כתובת מייל
+    getUserByEmail: async (email) => {
+        return await db.User.findOne({ where: { email } }) || null;
     }
 };

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבוא ל-Kubernetes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --k8s-blue: #326CE5; /* Official Kubernetes Blue */
+            --k8s-dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(50, 108, 229, 0.15) 0, transparent 50%), 
+                radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.1) 0, transparent 50%);
+            color: #f8fafc;
+            overflow: hidden;
+        }
+        
+        .slide {
+            display: none;
+            height: calc(100vh - 120px);
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem 0;
+        }
+        
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Glassmorphism effects */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .text-gradient-k8s {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to left, #60a5fa, #326CE5);
+        }
+
+        @media print {
+            body {
+                overflow: visible !important;
+                background-color: #0f172a !important;
+                background-image: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header, footer {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            .slide {
+                display: flex !important;
+                opacity: 1 !important;
+                transform: none !important;
+                height: 100vh !important;
+                width: 100vw !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                justify-content: center !important;
+                align-items: center !important;
+                padding: 2rem !important;
+                box-sizing: border-box !important;
+                background: #0f172a;
+            }
+            .glass-card {
+                box-shadow: none !important;
+                border: 2px solid #334155 !important;
+                background: #1e293b !important;
+            }
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #326CE5; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #60a5fa; }
+    </style>
+</head>
+<body class="flex flex-col justify-between h-screen">
+
+    <!-- Top Bar -->
+    <header class="h-14 px-6 md:px-8 flex items-center justify-between border-b border-white/10 bg-slate-900/80 backdrop-blur-md z-50">
+        <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shadow-[0_0_8px_#326CE5]"></span>
+            <span class="text-sm font-semibold tracking-wider text-slate-300">המדריך השלם ל-Kubernetes</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="group text-xs bg-slate-800/80 hover:bg-slate-700 text-blue-400 border border-blue-500/30 hover:border-blue-400 px-4 py-1.5 rounded-full font-bold transition-all flex items-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-counter" class="text-xs font-mono bg-slate-800/50 border border-white/5 px-3 py-1.5 rounded-full text-slate-400">
+                1 / 11
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Presentation Container -->
+    <main class="flex-1 relative overflow-hidden flex items-center justify-center p-4 md:p-8 w-full max-w-7xl mx-auto">
+
+        <!-- SLIDE 1: Hero -->
+        <section class="slide active flex-col items-center justify-center text-center w-full">
+            <div class="glass-card p-12 md:p-20 rounded-[2.5rem] w-full max-w-4xl shadow-2xl relative overflow-hidden group">
+                <div class="absolute -top-32 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] group-hover:bg-blue-500/30 transition-all duration-700"></div>
+                
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 mb-8 flex items-center justify-center relative">
+                        <!-- Simplified K8s Logo representation -->
+                        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_15px_rgba(50,108,229,0.5)]">
+                            <path d="M60 10 L105 35 L105 85 L60 110 L15 85 L15 35 Z" fill="none" stroke="#326CE5" stroke-width="8"/>
+                            <circle cx="60" cy="60" r="25" fill="#326CE5" opacity="0.8"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-black mb-4 tracking-tight leading-tight">
+                        מה זה <span class="text-gradient-k8s">Kubernetes</span>?
+                    </h1>
+                    <p class="text-xl md:text-2xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-light mt-6">
+                        מערכת <strong>"מערכת ההפעלה של הקונטיינרים"</strong>:<br>
+                        הפלטפורמה המובילה בעולם לתזמור, ניהול ואוטומציה של אפליקציות ענן.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: What is K8s -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-10 text-center">מאיפה הגיע השם <span class="text-gradient-k8s font-black text-6xl">K8s</span>?</h2>
+            
+            <div class="glass-card p-10 rounded-3xl border-t-4 border-blue-500 w-full max-w-4xl relative overflow-hidden">
+                <!-- Decorative background number 8 -->
+                <div class="absolute -left-20 -bottom-20 text-[20rem] leading-none opacity-[0.03] font-black text-white z-0 pointer-events-none">8</div>
+                
+                <div class="relative z-10">
+                    <div class="text-3xl md:text-5xl font-mono tracking-[0.2em] font-black mb-8 flex justify-center items-center flex-wrap gap-2 direction-ltr" dir="ltr">
+                        <span class="text-blue-400">K</span>
+                        <span class="text-slate-400 opacity-50 px-2">u b e r n e t e</span>
+                        <span class="text-blue-400">s</span>
+                    </div>
+                    
+                    <div class="flex flex-wrap justify-center items-center gap-4 mb-12 text-xl font-bold font-mono bg-blue-900/40 py-4 rounded-2xl border border-blue-500/30 w-fit mx-auto px-8" dir="ltr">
+                        <span class="text-blue-400 text-3xl">K</span> 
+                        <span class="text-slate-400">+</span> 
+                        <span class="text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 px-4 py-2 rounded-xl">8 letters</span> 
+                        <span class="text-slate-400">+</span> 
+                        <span class="text-blue-400 text-3xl">s</span> 
+                        <span class="text-slate-400 mx-2">=</span> 
+                        <span class="text-white text-3xl shadow-[0_0_15px_rgba(50,108,229,0.5)]">K8s</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-slate-800/60 p-6 rounded-2xl border border-slate-700 hover:border-slate-500 transition-colors">
+                            <div class="text-4xl mb-4">🤓</div>
+                            <h3 class="text-2xl font-bold text-white mb-3">נומרונים (Numeronym)</h3>
+                            <p class="text-slate-300 leading-relaxed">
+                                קיצור מקובל בעולם התוכנה למילים ארוכות. משאירים את האות הראשונה, האות האחרונה, ובאמצע כותבים את <strong>מספר האותיות שהושמטו</strong> (כמו <code>i18n</code> עבור Internationalization או <code>a11y</code> עבור Accessibility).
+                            </p>
+                        </div>
+                        <div class="bg-slate-800/60 p-6 rounded-2xl border border-slate-700 hover:border-slate-500 transition-colors">
+                            <div class="text-4xl mb-4">🚢</div>
+                            <h3 class="text-2xl font-bold text-white mb-3">משמעות המילה</h3>
+                            <p class="text-slate-300 leading-relaxed">
+                                הפירוש של המילה היוונית Kubernetes (κυβερνήτης) הוא <strong>קברניט</strong> או <strong>הגאי</strong> (זה שמנווט את הספינה). זו הסיבה שהלוגו של המערכת מעוצב כמו הגה של ספינה! הוא זה שמנווט את הקונטיינרים.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: The Problem -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <div class="w-full max-w-5xl">
+                <div class="text-center mb-12">
+                    <span class="px-4 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20 mb-4 inline-block">הבעיה</span>
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6">למה בכלל צריך את זה?</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="glass-card p-8 rounded-3xl border-r-4 border-red-500">
+                        <h3 class="text-2xl font-bold text-white mb-4">תקרת הזכוכית של שרת בודד</h3>
+                        <p class="text-slate-300 text-lg leading-relaxed mb-4">
+                            כשיש הרבה בקשות שיוצרות עומס, אי אפשר להגדיל את השרת הקיים עוד ועוד (Scale Up). תמיד נגיע למצב סופי שבו משאבי החומרה לא יספיקו, והאפליקציה תקרוס.
+                        </p>
+                        <p class="text-slate-300 text-lg leading-relaxed">
+                            הפתרון הוא להוסיף <strong>עוד שרתים (Scale Out)</strong> ולפזר את העומס. אבל מי מנהל את כל השרתים והקונטיינרים האלה? 
+                        </p>
+                    </div>
+                    
+                    <div class="glass-card p-8 rounded-3xl border-r-4 border-blue-500 bg-blue-900/10">
+                        <h3 class="text-2xl font-bold text-blue-400 mb-4">הפתרון: תזמור (Orchestration)</h3>
+                        <p class="text-slate-300 text-lg leading-relaxed">
+                            Kubernetes הוא <strong>המנצח על התזמורת</strong>. תפקידו לתזמן קונטיינרים על גבי מכונות רבות, להגדיל אותם בעת עומס, לאזן את התנועה ולדאוג שהכל יעבוד בהרמוניה כמו מערכת הפעלה אחת גדולה.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Core Features -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-4xl font-bold mb-10 text-center">יכולות הליבה של K8s</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
+                
+                <div class="glass-card p-6 rounded-2xl flex gap-4 items-start hover:-translate-y-1 transition-transform">
+                    <div class="w-14 h-14 shrink-0 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl">📈</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">הרחבה אוטומטית (Auto-scaling)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            יכולת להגדיל ולהוריד את קנה המידה של העותקים (Replicas) של האפליקציה באופן אוטומטי לפי דרישה ועומס המשתמשים.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl flex gap-4 items-start hover:-translate-y-1 transition-transform">
+                    <div class="w-14 h-14 shrink-0 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center text-2xl">🏥</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">ריפוי עצמי (Self-healing)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            אם קורסת מכולה אחת, Kubernetes מיד מזהה זאת, מפעיל מחדש מכולה חלופית תקינה, וכך המשתמש לא חווה את הקריסה כלל.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl flex gap-4 items-start hover:-translate-y-1 transition-transform">
+                    <div class="w-14 h-14 shrink-0 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl">⚖️</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">איזון עומסים (Load Balancing)</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            מפזר את התנועה (Traffic) המגיעה לאפליקציה על פני מספר צמתים ומכולות, כדי למנוע עומס על נקודה בודדת.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl flex gap-4 items-start hover:-translate-y-1 transition-transform">
+                    <div class="w-14 h-14 shrink-0 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl">🔄</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">עדכונים ללא השבתה</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            מאפשר להעלות גרסאות חדשות של האפליקציה (Rolling Updates) ללא השבתה של השירות וללא פגיעה בחוויית המשתמש.
+                        </p>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- SLIDE 5: Architecture -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-300 mb-4 inline-block">מבט על</span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">הארכיטקטורה: המוח והפועלים</h2>
+            
+            <div class="flex flex-col md:flex-row gap-8 w-full max-w-5xl">
+                <!-- Master Node -->
+                <div class="flex-1 glass-card p-6 rounded-3xl border-t-4 border-indigo-500 relative">
+                    <h3 class="text-2xl font-bold text-indigo-400 mb-6 text-center">Control Plane (המוח)</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-indigo-900/30 p-4 rounded-xl border border-indigo-500/30">
+                            <h4 class="font-bold text-white flex items-center gap-2"><span class="text-xl">🧠</span> API Server</h4>
+                            <p class="text-sm text-slate-300 mt-1">נקודת הכניסה הראשית. ה"שער" שדרכו כולם מתקשרים עם הקלאסטר (גם המשתמש וגם הרכיבים הפנימיים).</p>
+                        </div>
+                        <div class="bg-indigo-900/30 p-4 rounded-xl border border-indigo-500/30">
+                            <h4 class="font-bold text-white flex items-center gap-2"><span class="text-xl">📅</span> Scheduler</h4>
+                            <p class="text-sm text-slate-300 mt-1">המתזמן. מחליט על איזה שרת (Node) כדאי להריץ כל מכולה חדשה בהתאם למשאבים הפנויים.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Worker Nodes -->
+                <div class="flex-1 glass-card p-6 rounded-3xl border-t-4 border-teal-500">
+                    <h3 class="text-2xl font-bold text-teal-400 mb-6 text-center">Worker Nodes (הפועלים)</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-teal-900/30 p-4 rounded-xl border border-teal-500/30">
+                            <h4 class="font-bold text-white flex items-center gap-2"><span class="text-xl">🤖</span> Kubelet</h4>
+                            <p class="text-sm text-slate-300 mt-1">ה"סוכן" של המוח שיושב בכל שרת. תפקידו לוודא שהקונטיינרים שהתבקשו אכן רצים ובריאים בצומת שלו.</p>
+                        </div>
+                        <div class="bg-teal-900/30 p-4 rounded-xl border border-teal-500/30 flex items-center justify-center opacity-70">
+                            <p class="text-sm text-slate-300 text-center py-2">כאן רצים בפועל האפליקציות והקונטיינרים (Pods) שלנו.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: Workflow & Hierarchy -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">איך זה עובד? שרשרת הפיקוד</h2>
+            
+            <div class="w-full max-w-4xl relative">
+                <!-- Vertical Line connector -->
+                <div class="absolute right-[31px] top-10 bottom-10 w-1 bg-gradient-to-b from-blue-500 via-purple-500 to-pink-500 rounded-full z-0 opacity-50"></div>
+
+                <div class="space-y-6 relative z-10">
+                    <!-- Cluster -->
+                    <div class="flex gap-6 items-center">
+                        <div class="w-16 h-16 rounded-full bg-blue-600 border-4 border-slate-900 flex items-center justify-center font-bold shadow-lg z-10">1</div>
+                        <div class="glass-card p-4 rounded-xl flex-1 border-r-4 border-blue-500">
+                            <h3 class="text-xl font-bold text-blue-400">Cluster (אשכול)</h3>
+                            <p class="text-sm text-slate-300">הסביבה השלמה. אוסף של כל השרתים (המוח והפועלים) שעובדים יחד כיחידה אחת.</p>
+                        </div>
+                    </div>
+
+                    <!-- Deployment -->
+                    <div class="flex gap-6 items-center">
+                        <div class="w-16 h-16 rounded-full bg-indigo-500 border-4 border-slate-900 flex items-center justify-center font-bold shadow-lg z-10">2</div>
+                        <div class="glass-card p-4 rounded-xl flex-1 border-r-4 border-indigo-400">
+                            <h3 class="text-xl font-bold text-indigo-300">Deployment</h3>
+                            <p class="text-sm text-slate-300">הצהרת הכוונות שלנו. אנחנו אומרים ל-K8s: <em class="text-indigo-200">"הנה הפרוייקט, הנה התמונה של Docker, והנה כמה רפליקות אני צריך - תנהל את זה."</em></p>
+                        </div>
+                    </div>
+
+                    <!-- ReplicaSet -->
+                    <div class="flex gap-6 items-center">
+                        <div class="w-16 h-16 rounded-full bg-purple-500 border-4 border-slate-900 flex items-center justify-center font-bold shadow-lg z-10">3</div>
+                        <div class="glass-card p-4 rounded-xl flex-1 border-r-4 border-purple-400">
+                            <h3 class="text-xl font-bold text-purple-300">ReplicaSet</h3>
+                            <p class="text-sm text-slate-300">השומר. ה-Deployment יוצר אותו כדי שיוודא שתמיד יש בדיוק את <strong>כמות הרפליקות (העותקים) שביקשנו</strong>. אם אחד נופל, הוא מיד מרים חדש.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pods -->
+                    <div class="flex gap-6 items-center">
+                        <div class="w-16 h-16 rounded-full bg-pink-500 border-4 border-slate-900 flex items-center justify-center font-bold shadow-lg z-10">4</div>
+                        <div class="glass-card p-4 rounded-xl flex-1 border-r-4 border-pink-400">
+                            <h3 class="text-xl font-bold text-pink-300">Pods (תרמילים / פודים)</h3>
+                            <p class="text-sm text-slate-300">יחידת הבסיס הקטנה ביותר ב-K8s. זהו "מעטפת" שבתוכה רץ הקונטיינר (למשל של Docker) שלנו בפועל.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: Networking & Services -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-8 text-center">הבעיה עם פודים: רשת ותקשורת</h2>
+            
+            <div class="w-full max-w-5xl flex flex-col md:flex-row gap-8 items-center">
+                
+                <div class="flex-1 space-y-6">
+                    <div class="bg-red-900/20 border border-red-500/30 p-5 rounded-2xl">
+                        <h3 class="text-xl font-bold text-red-400 mb-2">הבעיה: כתובות זמניות</h3>
+                        <p class="text-sm text-slate-300">
+                            הפודים ב-Kubernetes הם זמניים (באים והולכים). בכל פעם שפוד קורס ומוקם מחדש, הוא מקבל <strong>כתובת IP (ID) שונה לחלוטין</strong>. אז איך שירותים יכולים לדבר אחד עם השני באופן אמין?
+                        </p>
+                    </div>
+
+                    <div class="glass-card border-r-4 border-emerald-400 p-5 rounded-2xl relative overflow-hidden">
+                        <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-emerald-500/10 rounded-full blur-xl"></div>
+                        <h3 class="text-xl font-bold text-emerald-400 mb-2 flex items-center gap-2">
+                            <span class="text-2xl">🛎️</span> הפתרון: Service
+                        </h3>
+                        <p class="text-sm text-slate-300 mb-3">
+                            ה-Service משמש כמו <strong>דלפק קבלה לבקשות</strong>. הוא מקבל כתובת קבועה (IP סטטי פנימי) שמייצגת קבוצה של פודים.
+                        </p>
+                        <p class="text-sm text-slate-300 font-bold text-emerald-200">
+                            המשתמש פונה אל הדלפק (Service), והדלפק מנתב את הבקשה לאחד מהפודים הזמינים מאחוריו, גם אם הכתובות שלהם השתנו.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex justify-center">
+                    <!-- Visual representation of Service routing -->
+                    <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 flex flex-col items-center gap-6 w-full max-w-sm">
+                        <div class="bg-slate-700 px-6 py-2 rounded-lg text-sm text-center">בקשה נכנסת</div>
+                        <div class="text-2xl text-slate-500">⬇️</div>
+                        <div class="bg-emerald-600 text-white font-bold px-8 py-4 rounded-xl w-full text-center shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                            Service (דלפק קבלה)<br>
+                            <span class="text-xs font-normal">IP קבוע: 10.0.0.5</span>
+                        </div>
+                        <div class="flex gap-8 text-2xl text-slate-500">
+                            <span>↙️</span>
+                            <span>⬇️</span>
+                            <span>↘️</span>
+                        </div>
+                        <div class="flex justify-between w-full gap-2">
+                            <div class="bg-pink-900/50 border border-pink-500/50 p-3 rounded-lg text-center flex-1">
+                                <div class="text-xs text-pink-300">Pod A</div>
+                                <div class="text-[10px] text-slate-400">IP: 172.1.0.1</div>
+                            </div>
+                            <div class="bg-pink-900/50 border border-pink-500/50 p-3 rounded-lg text-center flex-1">
+                                <div class="text-xs text-pink-300">Pod B</div>
+                                <div class="text-[10px] text-slate-400">IP: 172.1.0.2</div>
+                            </div>
+                            <div class="bg-slate-900 border border-red-500/50 p-3 rounded-lg text-center flex-1 opacity-50">
+                                <div class="text-xs text-red-400 line-through">Pod C</div>
+                                <div class="text-[10px] text-red-500">מת (קרס)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 8: Ingress & Storage -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl font-bold mb-10 text-center">גישה חיצונית ואחסון</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+                
+                <!-- Ingress -->
+                <div class="glass-card p-8 rounded-3xl border-t-4 border-cyan-400">
+                    <div class="text-4xl mb-4">🌍</div>
+                    <h3 class="text-2xl font-bold text-cyan-400 mb-3">Ingress (גישה מבחוץ)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        Service מאפשר תקשורת פנימית. אבל איך משתמש מהאינטרנט החיצוני ניגש לאתר שלנו? 
+                    </p>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        ה-<strong>Ingress</strong> יושב בקצה הקלאסטר ומשמש כנתב חכם (Router). הוא קורא בקשות <strong>HTTP / HTTPS</strong>, מטפל באבטחה (SSL), ומנתב את המשתמשים לשירות (Service) המתאים לפי כתובת ה-URL (למשל: api.site.com לעומת app.site.com).
+                    </p>
+                </div>
+
+                <!-- Volumes -->
+                <div class="glass-card p-8 rounded-3xl border-t-4 border-orange-400">
+                    <div class="text-4xl mb-4">💾</div>
+                    <h3 class="text-2xl font-bold text-orange-400 mb-3">Volumes (אמצעי אחסון)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        כאמור, פודים הם זמניים. אם פוד שמכיל מסד נתונים (Database) קורס, כל הנתונים בתוכו יימחקו לנצח!
+                    </p>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        כדי לפתור זאת, קיימים <strong>Volumes</strong>. זהו שטח אחסון חיצוני וקבוע (Persistent) שמחובר לפוד. גם אם הפוד מת ומוחלף בחדש, הפוד החדש יתחבר לאותו ה-Volume והמידע יישמר.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 9: Configurations & Secrets -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">הפרדת תצורה מהקוד</h2>
+            
+            <div class="w-full max-w-4xl text-center mb-8">
+                <p class="text-lg text-slate-300">
+                    לפעמים אפליקציה דורשת קונפיגורציה (הגדרות) ו-Credentials (סיסמאות, מפתחות API).<br>
+                    <strong>אסור לאפות אותם לתוך תמונת ה-Docker!</strong> התמונה צריכה להיות גנרית.
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 w-full max-w-4xl">
+                
+                <!-- ConfigMaps -->
+                <div class="glass-card p-6 rounded-2xl flex-1 border border-yellow-500/30 bg-yellow-500/5">
+                    <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center text-xl mb-4">⚙️</div>
+                    <h3 class="text-xl font-bold text-yellow-400 mb-2">ConfigMaps</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        מיועד לשמירת מידע קונפיגורציה שאינו רגיש. למשל: כתובות אינטרנט של שירותים אחרים, פורטים, או צבע ערכת נושא של המערכת.
+                    </p>
+                </div>
+
+                <!-- Secrets -->
+                <div class="glass-card p-6 rounded-2xl flex-1 border border-red-500/30 bg-red-500/5">
+                    <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center text-xl mb-4">🔐</div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Secrets</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        מיועד לשמירת מידע רגיש ומסווג המוצפן מאחורי הקלעים. למשל: סיסמאות למסד הנתונים, מפתחות הצפנה, או טוקנים.
+                    </p>
+                </div>
+                
+            </div>
+            
+            <div class="mt-8 bg-blue-900/20 border border-blue-500/30 px-6 py-3 rounded-full text-sm text-blue-200">
+                💡 <strong>שניהם מוזרקים לתוך הפודים בצורה מאובטחת</strong> (כמשתני סביבה או כקבצים) מבלי לשנות את קוד האפליקציה!
+            </div>
+        </section>
+
+        <!-- SLIDE 10: Local Environments -->
+        <section class="slide flex-col items-center justify-center w-full">
+            <h2 class="text-3xl md:text-4xl font-bold mb-10 text-center">פיתוח ובדיקות לוקאליות</h2>
+            
+            <p class="text-center text-slate-300 max-w-2xl mb-8">
+                קלאסטר אמיתי בענן עולה הרבה כסף ומורכב לתחזוקה. לצורך פיתוח ולמידה על המחשב האישי, נוצרו כלים קלי משקל שמריצים סביבה בטוחה לבדיקה בעלת <strong>צומת (Node) אחת בלבד</strong> המכילה את המוח והפועל יחד.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+                
+                <div class="glass-card p-6 rounded-3xl hover:bg-slate-800/80 transition-colors">
+                    <h3 class="text-2xl font-black text-white mb-2 tracking-wide">minikube</h3>
+                    <div class="h-1 w-10 bg-blue-500 rounded-full mb-4"></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        הכלי הוותיק והמוכר ביותר. מרים מכונה וירטואלית קטנה או קונטיינר בודד שבו רץ קלאסטר K8s מקומי. מעולה למתחילים שמחפשים סביבה בטוחה לניסויים.
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-3xl hover:bg-slate-800/80 transition-colors">
+                    <h3 class="text-2xl font-black text-white mb-2 tracking-wide">kind</h3>
+                    <div class="h-1 w-10 bg-purple-500 rounded-full mb-4"></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        ראשי תיבות של <strong>K</strong>ubernetes <strong>in</strong> <strong>D</strong>ocker. במקום וירטואליזציה כבדה, הוא מריץ צמתי Kubernetes בתוך קונטיינרים של דוקר. מהיר מאוד.
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-3xl hover:bg-slate-800/80 transition-colors">
+                    <h3 class="text-2xl font-black text-white mb-2 tracking-wide">K3s</h3>
+                    <div class="h-1 w-10 bg-yellow-500 rounded-full mb-4"></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        גרסה רזה וקלה במיוחד של K8s מבית Rancher (הסירו רכיבים מיותרים - לכן "5 אותיות פחות" מ-K8s = K3s). אידיאלי למחשבים חלשים או מכשירי קצה (IoT).
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SLIDE 11: Summary -->
+        <section class="slide flex-col items-center justify-center text-center w-full">
+            <div class="glass-card p-12 md:p-16 rounded-[3rem] w-full max-w-3xl border border-blue-500/30 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-teal-600/10 opacity-50"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="text-6xl mb-6">🚢</div>
+                    <h2 class="text-4xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400">
+                        סיכום
+                    </h2>
+                    <p class="text-slate-300 text-lg mb-8 leading-relaxed">
+                        Kubernetes הפך לסטנדרט העולמי בפריסת אפליקציות.<br>
+                        הוא פותר את בעיית העומסים, מנהל באופן אוטומטי התאוששות מקריסות, מנתב תנועה באלגנטיות, ומאפשר לצוותי פיתוח ותפעול לעבוד בשקט נפשי.
+                    </p>
+                    <button onclick="goToSlide(0)" class="px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition-all shadow-lg hover:shadow-blue-500/25 cursor-pointer">
+                        חזרה להתחלה 🔄
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="h-16 px-6 md:px-8 border-t border-white/10 bg-slate-900/90 backdrop-blur-md flex items-center justify-between z-50">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed border border-white/5 cursor-pointer">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 md:w-1/3 bg-slate-800/50 h-1.5 rounded-full overflow-hidden border border-white/5">
+            <div id="progress-bar" class="bg-gradient-to-l from-blue-400 via-blue-500 to-teal-400 h-full w-0 transition-all duration-500 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 text-sm font-bold transition-all border border-blue-500/30 cursor-pointer">
+            הבא 👈
+        </button>
+    </footer>
+
+    <!-- Presentation Navigation Logic -->
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update UI elements
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            // Button states
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.replace('bg-blue-500/20', 'bg-teal-500/20');
+                nextBtn.classList.replace('text-blue-400', 'text-teal-400');
+                nextBtn.classList.replace('border-blue-500/30', 'border-teal-500/30');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.replace('bg-teal-500/20', 'bg-blue-500/20');
+                nextBtn.classList.replace('text-teal-400', 'text-blue-400');
+                nextBtn.classList.replace('border-teal-500/30', 'border-blue-500/30');
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                prevSlide();
+            }
+        });
+
+        // Initialize presentation
+        updateSlide();
+    </script>
+</body>
+</html>

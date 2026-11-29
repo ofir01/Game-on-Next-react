@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState } from 'react';
 import { MessageSquare, Loader2, AlertTriangle, Trash2, X } from 'lucide-react';
 import { useAuth } from '../../Context/AuthContext';
@@ -14,7 +13,6 @@ export default function GameComments() {
     // משיכת פרטי המשתמש הנוכחי וההרשאות שלו מה-Context
     const { isAdmin, user } = useAuth();
     const { Slug } = useParams();
-
     const [page, setPage] = useState(1);
     const [selectedRating, setSelectedRating] = useState(null); // null = הכל
 
@@ -38,7 +36,6 @@ export default function GameComments() {
     // ==========================================
     // Mutations & Handlers
     // ==========================================
-
     // מחיקה - מופעלת בלחיצה על כפתור המחיקה ב-CommentCard
     const onDeleteClick = (comment) => {
         // בדיקה: האם התגובה הזו שייכת למשתמש הנוכחי (משתמש רגיל או מנהל שמחק לעצמו)

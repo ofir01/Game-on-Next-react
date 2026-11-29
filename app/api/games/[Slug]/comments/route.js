@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { CommentService } from '../../../../../services/server/commentService';
 import { GameService } from '../../../../../services/server/GameService';
-import { UserService } from '../../../../../services/server/UserService';
-import {getUserId} from '../../../../../utils/verification.js';
+import { getUserId } from '../../../../../utils/verification.js';
 
 
 
@@ -46,7 +45,7 @@ export async function POST(req, { params }) {
         const result = await CommentService.create({
             userId,
             gameId,
-            content: body.content || body,
+            content: body.content,
             parentId: body.parentId
         });
 
@@ -79,7 +78,7 @@ export async function PUT(req, { params }) {
 }
 
 // DELETE - מחיקת תגובה עם בדיקות הרשאות ושליחת אזהרות במייל
-export async function DELETE(req, { params }) {
+export async function DELETE(req) {
     try {
         const { searchParams } = new URL(req.url);
         const id = searchParams.get('id');
@@ -90,37 +89,15 @@ export async function DELETE(req, { params }) {
 
         if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-        const result = await CommentService.delete(id, userId, warningReason, sendWarning);
-        //console.log("Warning reason sent to service:", warningReason); // Debugging line
+        const result = await CommentService.delete(id, userId, warningReason, sendWarning, req);
         if (result.error) return NextResponse.json({ error: result.error }, { status: 404 });
-        console.log("Delete result:", result); // Debugging line
 
-        // לוגיקת שליחת מיילים - מבוססת על כמות האזהרות (warningCount)
-        if (result.warningCount > 0 && result.authorEmail && sendWarning === 'true') {
-            let emailType = 'Content_Removal'; // ברירת מחדל לאזהרה ראשונה
-
-            if (result.userBanned) {
-                emailType = 'banned';
-            } else if (result.warningCount === 2) {
-                emailType = 'FINAL_WARNING';
-            } else if (result.warningCount === 1) {
-                emailType = 'Warning';
-            }
-
-            // שילוב הסיבה שהאדמין כתב בתוך הודעת המייל
-            const finalMessage = `התגובה שלך נמחקה מהסיבה הבאה: ${warningReason}`;
-
-            console.log(`Sending email to ${result.authorEmail} with type ${emailType} and message: ${finalMessage}`); // Debugging line
-            // שליחת המייל 
-            await UserService.sendMessages({
-                email: result.authorEmail,
-                customMessage: finalMessage,
-                type: emailType,
-                sendToAll: false
-            });
-        }
-
-        return NextResponse.json({ message: "Comment deleted successfully" }, { status: 200 });
+        return NextResponse.json({
+            message: "Comment deleted successfully",
+            warningCount: result.warningCount ,
+            userBanned: result.userBanned ?? false,
+            alreadyMaxWarnings: result.alreadyMaxWarnings ?? false,
+        }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

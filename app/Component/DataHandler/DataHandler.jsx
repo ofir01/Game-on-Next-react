@@ -7,7 +7,6 @@ import GamingLoader from '../game/GamingLoader/GamingLoader';// רכיב לטע�
 export default function DataHandler({
   isLoading,
   isError,
-  type = "news", // ברירת מחדל היא חדשות
   children
 }) {
   return (

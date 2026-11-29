@@ -1,5 +1,5 @@
 const db = require('../../db/models');
-import { formatGameCard } from '../../utils/gameCard';
+import { formatGameCard } from '../../utils/formatGameCard';
 
 /**
  * מחזיר הגדרת SQL Literal לחישוב ממוצע דירוגים לכל משחק.

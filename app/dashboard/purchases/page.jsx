@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Clock,CornerUpLeft, RotateCcw, TrendingUp, RefreshCw, Receipt, User, Gamepad2, CheckCircle2, XCircle, Inbox, AlertTriangle, Sparkles, Calendar, ShoppingBag } from 'lucide-react';
+import { Search, Clock,CornerUpLeft, RotateCcw, TrendingUp, RefreshCw, Receipt, User, Gamepad2, CheckCircle2, Inbox, AlertTriangle, Sparkles, Calendar, ShoppingBag } from 'lucide-react';
 import Pagination from '../../Component/Pagination/Pagination';
 import { useAdminPurchases, useAdminRefundPurchase } from '../../hooks/games/usePurchaseGame';
-
-
+import { formatDateTime } from '../../Component/FormatDate/FormatDate';
+import {getTodayString} from '../../Component/FormatDate/FormatDate';
 
 
 // 1. הגדרת המצבים השונים (מומלץ לשים מחוץ ל-return, בתוך הקומפוננטה)
@@ -47,8 +47,7 @@ const StatusBadge = ({ status }) => {
 };
 
 
-// פונקציה לקבלת תאריך היום בפורמט YYYY-MM-DD
-const getTodayString = () => new Date().toISOString().split('T')[0];
+
 // הגדרות האנימציה של המכולה והפריטים
 const containerVariants = {
     hidden: { opacity: 0, y: 15 },
@@ -350,13 +349,7 @@ export default function Purchases() {
                                                     </span>
                                                 </td>
                                                 <td className="p-4 text-slate-300">
-                                                    {new Date(purchase.createdAt).toLocaleDateString('he-IL', {
-                                                        year: 'numeric',
-                                                        month: '2-digit',
-                                                        day: '2-digit',
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })}
+                                                    <span>{formatDateTime(purchase.createdAt)}</span>
                                                 </td>
                                                 <td className="p-4 font-medium text-slate-200">
                                                     {purchase.user?.name}

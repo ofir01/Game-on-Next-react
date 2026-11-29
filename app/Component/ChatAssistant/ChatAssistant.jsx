@@ -1,8 +1,7 @@
-'use client';
-
+"use client";
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, MessageSquare, RefreshCw, AlertCircle, Bot, User, Sparkles, WandSparkles, Gamepad2, Newspaper, Trophy, Flame, } from 'lucide-react';
+import { X, Send, MessageSquare, RefreshCw, AlertCircle, Bot, User, Sparkles, WandSparkles, Gamepad2, Newspaper, Trophy, Flame } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 import { chatService } from '../../../services/client/chatService';
@@ -42,6 +41,9 @@ export default function ChatAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // הוספת רפרנס לניהול ביטול בקשות פעילות (AbortController)
+  const abortControllerRef = useRef(null);
+
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -55,9 +57,17 @@ export default function ChatAssistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
+  // פונקציית איפוס מעודכנת שמבטלת בקשות פתוחות ומנקה מצבים
   const handleResetChat = () => {
+    // אם יש בקשת AI פעילה ברקע, נבטל אותה מיד
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+
     setMessages([]);
     setInput('');
+    setIsLoading(false);
   };
 
   const handleQuickAction = (value) => {
@@ -67,6 +77,12 @@ export default function ChatAssistant() {
 
   const handleSendMessage = async () => {
     if (!input.trim() || isChatMaxedOut) return;
+
+    // ביטול בקשה קודמת אם במקרה עדיין רצה
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    abortControllerRef.current = new AbortController();
 
     const updatedMessages = [...messages, { role: 'user', content: input }];
 
@@ -78,8 +94,10 @@ export default function ChatAssistant() {
     setMessages((prev) => [...prev, { role: 'bot', content: '' }]);
 
     try {
-      // שימוש ב-fetch ישיר במקום chatService.getAnswer כדי לתמוך ב-Streaming
-      const response = await chatService.getAnswer(updatedMessages);
+      // העברת ה-signal לשירות כדי לאפשר ביטול הבקשה במידת הצורך
+      const response = await chatService.getAnswer(updatedMessages, {
+        signal: abortControllerRef.current.signal
+      });
 
       if (!response) throw new Error('No response body');
 
@@ -101,23 +119,36 @@ export default function ChatAssistant() {
           }
 
           setMessages((prev) => {
+            // אם המשתמש איפס את השיחה תוך כדי קבלת תשובה, prev יהיה ריק ונצא החוצה בבטחה
+            if (prev.length === 0) return prev;
+            
             const newMessages = [...prev];
             const lastIndex = newMessages.length - 1;
-            newMessages[lastIndex] = {
-              ...newMessages[lastIndex],
-              content: newMessages[lastIndex].content + chunkValue
-            };
+            
+            if (newMessages[lastIndex] && newMessages[lastIndex].role === 'bot') {
+              newMessages[lastIndex] = {
+                ...newMessages[lastIndex],
+                content: newMessages[lastIndex].content + chunkValue
+              };
+            }
             return newMessages;
           });
         }
       }
     } catch (error) {
+      // אם השגיאה נובעת מביטול יזום (Abort), נתעלם ממנה לחלוטין ולא נציג שגיאה במסך
+      if (error.name === 'AbortError') {
+        console.log('Chat request aborted by user.');
+        return;
+      }
+
       console.error('Chat Error:', error);
       setMessages((prev) => {
+        if (prev.length === 0) return prev;
         const newMessages = [...prev];
         const lastIndex = newMessages.length - 1;
-        // במקרה של שגיאה, אם ההודעה נשארה ריקה, נציג הודעת שגיאה
-        if (!newMessages[lastIndex].content) {
+        
+        if (newMessages[lastIndex] && !newMessages[lastIndex].content) {
           newMessages[lastIndex].content = 'אופס, משהו השתבש בחיבור. נסה שוב.';
         }
         return newMessages;
@@ -254,31 +285,27 @@ export default function ChatAssistant() {
                   key={idx}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'
-                    }`}
+                  className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div
-                    className={`flex max-w-[88%] gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'
-                      }`}
-                  >
+                  <div className={`flex max-w-[88%] gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
                     <div
-                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border ${msg.role === 'user'
-                        ? 'border-indigo-400/20 bg-indigo-500 text-white'
-                        : 'border-white/10 bg-white/5 text-indigo-300'
-                        }`}
+                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border ${
+                        msg.role === 'user'
+                          ? 'border-indigo-400/20 bg-indigo-500 text-white'
+                          : 'border-white/10 bg-white/5 text-indigo-300'
+                      }`}
                     >
                       {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
                     </div>
 
-
                     <div
-                      className={`rounded-[22px] px-4 py-3 text-sm leading-relaxed shadow-lg ${msg.role === 'user'
-                        ? 'rounded-tl-sm border border-indigo-400/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 text-white'
-                        : 'rounded-tr-sm border border-white/10 bg-slate-900/80 text-slate-200'
-                        }`}
+                      className={`rounded-[22px] px-4 py-3 text-sm leading-relaxed shadow-lg ${
+                        msg.role === 'user'
+                          ? 'rounded-tl-sm border border-indigo-400/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 text-white'
+                          : 'rounded-tr-sm border border-white/10 bg-slate-900/80 text-slate-200'
+                      }`}
                     >
                       <div className="prose prose-invert prose-sm max-w-none prose-p:leading-relaxed">
-
                         {msg.role === 'bot' && !msg.content ? (
                           <div className="flex items-center gap-1.5 py-2">
                             <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-400" />
@@ -294,7 +321,6 @@ export default function ChatAssistant() {
                 </motion.div>
               ))}
 
-              
               <div ref={messagesEndRef} />
             </div>
 

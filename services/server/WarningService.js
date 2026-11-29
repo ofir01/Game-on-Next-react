@@ -11,17 +11,39 @@ export const WarningService = {
     },
 
     // יצירת אזהרה חדשה
-    create: async ({ userId,adminId, reason }) => {
+    create: async ({ userId, adminId, reason }, transaction) => {
 
-        await db.Warning.create({
-            userId,   // המשתמש שכתב את התגובה
-            adminId,  // האדמין שמחוקק את האזהרה
-            reason    // הסיבה שהוזנה בחלון הקופץ
-        });
+        const countBanned = 3; // מספר האזהרות שמוביל לחסימה
+        let userBanned = false;
+        // 2. ספירת סך האזהרות שיש למשתמש הזה כעת
+        const warningCount = await WarningService.getWarningCount(userId);
 
+        if (warningCount <= countBanned) {
+            // 1. יצירת האזהרה במסד הנתונים
+            await db.Warning.create({
+                userId,   // המשתמש שכתב את התגובה
+                adminId,  // האדמין שמחוקק את האזהרה
+                reason    // הסיבה שהוזנה בחלון הקופץ
+            },
+                transaction ? { transaction } : undefined
+            );
 
-        return { success: true };
-
+            // 3. חסימת המשתמש אם הגיע ל-3 אזהרות 
+            if ((warningCount + 1) === countBanned) {
+                await db.User.update(
+                    { isBanned: true },
+                    {
+                        where: { id: userId },
+                        ...(transaction ? { transaction } : {}),
+                    }
+                );
+                userBanned = true;
+            }
+            return { userBanned, warningCount: warningCount + 1 };
+        }
+        return ({ massge: 'User has already reached the maximum number of warnings and is banned', alreadyMaxWarnings: true })
     },
 
 };
+
+

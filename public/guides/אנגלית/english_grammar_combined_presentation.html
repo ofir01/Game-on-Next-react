@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דקדוק אנגלית: הווה מול עבר</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f1f5f9; /* Slate 100 */
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .en-text {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .slide {
+            display: none;
+            height: calc(100vh - 120px);
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-out;
+            transform: translateY(20px);
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .orb-1 { top: -10%; right: -10%; width: 40vw; height: 40vw; background: #8b5cf6; } /* Violet 500 */
+        .orb-2 { bottom: -10%; left: -10%; width: 30vw; height: 30vw; background: #0ea5e9; } /* Sky 500 */
+
+        /* Custom Scrollbar */
+        .slide::-webkit-scrollbar { width: 8px; }
+        .slide::-webkit-scrollbar-track { background: transparent; }
+        .slide::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .slide::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Print Styles - Every slide is a page */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body { 
+                overflow: visible !important; 
+                background-color: #0f172a !important; 
+            }
+            header, footer { display: none !important; }
+            main { padding: 0 !important; display: block !important; overflow: visible !important; }
+            .bg-orb { display: none !important; }
+            .slide {
+                display: flex !important; 
+                opacity: 1 !important; 
+                transform: translateY(0) !important;
+                height: 100vh !important; 
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen relative">
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Header -->
+    <header class="h-14 px-6 flex items-center justify-between border-b border-slate-700/50 glass-panel z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <span class="text-violet-400 font-bold text-xl">🎓</span>
+            <span class="font-semibold text-slate-200 tracking-wide">מדריך דקדוק: פעלים וזמנים</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.print()" class="text-sm bg-violet-600/20 hover:bg-violet-600/40 text-violet-300 border border-violet-500/50 px-4 py-1.5 rounded-md font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-violet-900/20">
+                ייצוא ל-PDF
+            </button>
+            <div id="slide-indicator" class="text-sm font-mono bg-slate-800/80 px-3 py-1 rounded-md text-violet-400 border border-slate-700" dir="ltr">
+                1 / X
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative w-full flex justify-center items-start pt-6 px-4 z-10 overflow-hidden">
+
+        <!-- Slide 1: Intro -->
+        <section class="slide active flex-col items-center justify-center text-center w-full max-w-6xl h-full">
+            <div class="glass-panel p-16 rounded-3xl w-full relative overflow-hidden text-center border border-violet-500/20 shadow-[0_0_50px_rgba(139,92,246,0.15)]">
+                <div class="text-8xl mb-8 animate-bounce">⏳</div>
+                <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight">
+                    הווה מול <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-sky-500">עבר</span>
+                </h1>
+                <h2 class="text-3xl font-light text-slate-300 mb-8">
+                    הבנת ההבדלים בין זמני פעולה
+                </h2>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                    ההבדל העיקרי בין זוגות המילים שנלמד הוא <b>זמן הפעולה</b>:<br>
+                    הצורה הראשונה היא בזמן הווה/בסיס (פעולה בהווה, הרגל או שם פועל), <br>
+                    והצורה השנייה היא בזמן עבר (פעולה שכבר הסתיימה).
+                </p>
+            </div>
+        </section>
+
+        <!-- Slide 2: Break / Broke -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-sky-400">Break</span> vs <span class="en-text text-violet-400">Broke</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-sky-500"></div>
+                    <div class="text-5xl mb-4">💥</div>
+                    <h3 class="text-3xl font-bold text-sky-400 mb-3 en-text">Break</h3>
+                    <p class="text-slate-300 text-xl mb-4">לשבור / שובר <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-sky-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשמדברים על ההווה, על הרגל, או כשמשתמשים בשם הפועל (לשבור).</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">I <b class="text-sky-400">break</b> the chocolate into two pieces.</p>
+                        <p class="text-slate-400 text-sm mt-1">(אני שובר את השוקולד לשני חלקים)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-violet-500"></div>
+                    <div class="text-5xl mb-4">🧩</div>
+                    <h3 class="text-3xl font-bold text-violet-400 mb-3 en-text">Broke</h3>
+                    <p class="text-slate-300 text-xl mb-4">שבר / נשבר <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-violet-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשהפעולה התרחשה והסתיימה בעבר.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">Yesterday I <b class="text-violet-400">broke</b> a glass by mistake.</p>
+                        <p class="text-slate-400 text-sm mt-1">(אתמול שברתי כוס בטעות)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Hide / Hid -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-emerald-400">Hide</span> vs <span class="en-text text-teal-500">Hid</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-emerald-500/30">
+                    <div class="text-5xl mb-4">🙈</div>
+                    <h3 class="text-3xl font-bold text-emerald-400 mb-3 en-text">Hide</h3>
+                    <p class="text-slate-300 text-xl mb-4">להחביא / להתחבא / מחביא <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-emerald-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">בזמן הווה, הרגל, עתיד או ציווי.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">Cats like to <b class="text-emerald-400">hide</b> under the bed.</p>
+                        <p class="text-slate-400 text-sm mt-1">(חתולים אוהבים להתחבא מתחת למיטה)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-teal-500/30">
+                    <div class="text-5xl mb-4">🫣</div>
+                    <h3 class="text-3xl font-bold text-teal-400 mb-3 en-text">Hid</h3>
+                    <p class="text-slate-300 text-xl mb-4">החביא / התחבא <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-teal-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשפעולת המחבוא כבר קרתה בעבר.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">He <b class="text-teal-400">hid</b> behind the door ten minutes ago.</p>
+                        <p class="text-slate-400 text-sm mt-1">(הוא התחבא מאחורי הדלת לפני עשר דקות)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Choose / Chose -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-amber-400">Choose</span> vs <span class="en-text text-orange-400">Chose</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
+                    <div class="text-5xl mb-4">🤔</div>
+                    <h3 class="text-3xl font-bold text-amber-400 mb-3 en-text">Choose <span class="text-sm text-slate-400">(עם שני o)</span></h3>
+                    <p class="text-slate-300 text-xl mb-4">לבחור / בוחר <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-amber-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">בזמן הווה, עתיד או כשיש אפשרות בחירה <b>עכשיו</b>.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">You can <b class="text-amber-400">choose</b> any color you like.</p>
+                        <p class="text-slate-400 text-sm mt-1">(אתה יכול לבחור כל צבע שתרצה)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-orange-500"></div>
+                    <div class="text-5xl mb-4">✅</div>
+                    <h3 class="text-3xl font-bold text-orange-400 mb-3 en-text">Chose <span class="text-sm text-slate-400">(עם o אחת)</span></h3>
+                    <p class="text-slate-300 text-xl mb-4">בחר <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-orange-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשהבחירה כבר נעשתה בעבר.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">She <b class="text-orange-400">chose</b> the blue dress last night.</p>
+                        <p class="text-slate-400 text-sm mt-1">(היא בחרה בשמלה הכחולה אמש)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Steal / Stole -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-rose-400">Steal</span> vs <span class="en-text text-red-500">Stole</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-rose-500/30">
+                    <div class="text-5xl mb-4">🥷</div>
+                    <h3 class="text-3xl font-bold text-rose-400 mb-3 en-text">Steal</h3>
+                    <p class="text-slate-300 text-xl mb-4">לגנוב / גונב <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-rose-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">בזמן הווה, הרגל או כאמירה כללית.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">It is wrong to <b class="text-rose-400">steal</b>.</p>
+                        <p class="text-slate-400 text-sm mt-1">(זה לא נכון לגנוב)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-red-500/30">
+                    <div class="text-5xl mb-4">🏃‍♂️</div>
+                    <h3 class="text-3xl font-bold text-red-400 mb-3 en-text">Stole</h3>
+                    <p class="text-slate-300 text-xl mb-4">גנב <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-red-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשהגניבה התרחשה בעבר.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">Someone <b class="text-red-500">stole</b> my bike last week.</p>
+                        <p class="text-slate-400 text-sm mt-1">(מישהו גנב את האופניים שלי בשבוע שעבר)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Thoughts vs Think -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-6 text-center text-white">
+                האתגר הגדול: <span class="en-text text-pink-400">Thoughts</span> לעומת <span class="en-text text-fuchsia-400">Think</span>
+            </h2>
+            <p class="text-slate-300 text-center mb-8 text-lg max-w-3xl">כאן יש בלבול נפוץ בין <b>פועל</b> (לעשות משהו) לבין <b>שם עצם</b> (הדבר עצמו), וגם כפל משמעות של צורת העבר!</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full items-stretch">
+                
+                <!-- Think (Verb - Present) -->
+                <div class="glass-panel p-6 rounded-xl border-t-4 border-fuchsia-400">
+                    <div class="text-3xl mb-2">🧠</div>
+                    <h3 class="text-2xl font-bold text-fuchsia-300 mb-2 en-text">To Think</h3>
+                    <p class="text-sm text-slate-300 mb-3">הפועל: <b>לחשוב</b> (פעולה)</p>
+                    <div class="bg-slate-800/80 p-3 rounded mb-3 text-sm">
+                        <b class="text-fuchsia-200 block mb-1">מתי משתמשים?</b> 
+                        כשמישהו <b>מבצע</b> את הפעולה בראש שלו עכשיו/בכללי.
+                    </div>
+                    <div class="text-sm">
+                        <p class="en-text mb-1">I <b class="text-fuchsia-400">think</b> it's raining.</p>
+                        <p class="text-slate-400 mb-2">(אני חושב שיורד גשם)</p>
+                        
+                        <p class="en-text mb-1">She <b class="text-fuchsia-400">thinks</b> you are funny.</p>
+                        <p class="text-slate-400">(היא חושבת שאתה מצחיק)</p>
+                    </div>
+                </div>
+
+                <!-- Thoughts (Noun) -->
+                <div class="glass-panel p-6 rounded-xl border-t-4 border-pink-400 bg-pink-500/5 relative shadow-lg">
+                    <div class="absolute -top-3 -right-3 bg-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full transform rotate-12">שם עצם!</div>
+                    <div class="text-3xl mb-2">💡</div>
+                    <h3 class="text-2xl font-bold text-pink-300 mb-2 en-text">Thought(s)</h3>
+                    <p class="text-sm text-slate-300 mb-3">שם העצם: <b>מחשבה / מחשבות</b></p>
+                    <div class="bg-slate-800/80 p-3 rounded mb-3 text-sm">
+                        <b class="text-pink-200 block mb-1">מתי משתמשים?</b> 
+                        כשמדברים על "המוצר" שיש בראש. יבוא אחרי מילים כמו <span class="en-text">My, Your, Any, Some</span>.
+                    </div>
+                    <div class="text-sm">
+                        <p class="en-text mb-1">What are your <b class="text-pink-400">thoughts</b>?</p>
+                        <p class="text-slate-400 mb-2">(מהן המחשבות/דעות שלך?)</p>
+                        
+                        <p class="en-text mb-1">I had a scary <b class="text-pink-400">thought</b>.</p>
+                        <p class="text-slate-400">(הייתה לי מחשבה מפחידה)</p>
+                    </div>
+                </div>
+
+                <!-- Thought (Verb - Past) -->
+                <div class="glass-panel p-6 rounded-xl border-t-4 border-indigo-400">
+                    <div class="text-3xl mb-2">💭</div>
+                    <h3 class="text-2xl font-bold text-indigo-300 mb-2 en-text">Thought</h3>
+                    <p class="text-sm text-slate-300 mb-3">הפועל בעבר: <b>חשבתי / חשב</b></p>
+                    <div class="bg-slate-800/80 p-3 rounded mb-3 text-sm border border-indigo-500/30">
+                        <b class="text-indigo-200 block mb-1">אז איך מבדילים?</b> 
+                        לפי ההקשר! אם לפני המילה מופיע גוף (<span class="en-text">I/You/He</span>), זה כנראה פועל בעבר.
+                    </div>
+                    <div class="text-sm">
+                        <p class="en-text mb-1">I <b class="text-indigo-400">thought</b> about it.</p>
+                        <p class="text-slate-400 mb-2">(חשבתי על זה בעבר)</p>
+                        <p class="en-text mb-1">He <b class="text-indigo-400">thought</b> you left.</p>
+                        <p class="text-slate-400">(הוא חשב שעזבת)</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 7 (New): Lose / Lost -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-yellow-400">Lose</span> vs <span class="en-text text-orange-500">Lost</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-yellow-500/30">
+                    <div class="text-5xl mb-4">🤷‍♂️</div>
+                    <h3 class="text-3xl font-bold text-yellow-400 mb-3 en-text">Lose</h3>
+                    <p class="text-slate-300 text-xl mb-4">לאבד / מאבד / להפסיד <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-yellow-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">בזמן הווה, כשמדברים על הרגל, או בשם פועל (to lose).</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">I always <b class="text-yellow-400">lose</b> my keys.</p>
+                        <p class="text-slate-400 text-sm mt-1">(אני תמיד מאבד את המפתחות שלי)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-orange-500/30">
+                    <div class="text-5xl mb-4">📍</div>
+                    <h3 class="text-3xl font-bold text-orange-400 mb-3 en-text">Lost</h3>
+                    <p class="text-slate-300 text-xl mb-4">איבד / הלך לאיבוד / הפסיד <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-orange-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשמשהו כבר אבד בעבר או כשמישהו הפסיד כבר.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">I <b class="text-orange-500">lost</b> my phone yesterday.</p>
+                        <p class="text-slate-400 text-sm mt-1">(איבדתי את הטלפון שלי אתמול)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8 (New): Understand / Understood -->
+        <section class="slide flex-col items-center justify-center w-full max-w-6xl">
+            <h2 class="text-5xl font-bold mb-10 text-center text-white">
+                <span class="en-text text-cyan-400">Understand</span> vs <span class="en-text text-blue-500">Understood</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full items-stretch">
+                <!-- Present -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-cyan-500/30">
+                    <div class="text-5xl mb-4">🧐</div>
+                    <h3 class="text-3xl font-bold text-cyan-400 mb-3 en-text">Understand</h3>
+                    <p class="text-slate-300 text-xl mb-4">מבין / להבין <b>(הווה/בסיס)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-cyan-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשמבינים משהו עכשיו או באופן כללי.</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">I <b class="text-cyan-400">understand</b> the grammar rules.</p>
+                        <p class="text-slate-400 text-sm mt-1">(אני מבין את חוקי הדקדוק)</p>
+                    </div>
+                </div>
+
+                <!-- Past -->
+                <div class="glass-panel p-8 rounded-2xl flex flex-col relative overflow-hidden border border-blue-500/30">
+                    <div class="text-5xl mb-4">💡</div>
+                    <h3 class="text-3xl font-bold text-blue-400 mb-3 en-text">Understood</h3>
+                    <p class="text-slate-300 text-xl mb-4">הבין / הבנתי <b>(עבר)</b></p>
+                    <div class="bg-slate-800/50 p-4 rounded-lg mb-4">
+                        <span class="text-blue-300 font-bold block mb-1">מתי משתמשים?</span>
+                        <span class="text-slate-300">כשההבנה כבר התרחשה בעבר (למשל, הבנתי מה אמרת אתמול).</span>
+                    </div>
+                    <div class="mt-auto border-t border-slate-700 pt-4">
+                        <span class="text-slate-400 text-sm block mb-1">דוגמה:</span>
+                        <p class="text-lg en-text">She finally <b class="text-blue-500">understood</b> the joke.</p>
+                        <p class="text-slate-400 text-sm mt-1">(היא סוף סוף הבינה את הבדיחה)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9 (New): Did and Modals Rule -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="text-center mb-8">
+                <span class="text-4xl mb-3 block">🚫</span>
+                <h2 class="text-4xl font-bold text-white mb-2">פועלי עזר שומרים על הבסיס!</h2>
+                <p class="text-slate-300 text-lg">חוקי הברזל אחרי <b>Did</b> ומודאלים כמו <b>Can</b></p>
+            </div>
+            
+            <div class="flex flex-col gap-6 w-full max-w-4xl mx-auto">
+                
+                <!-- Rule 1: Did -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-red-500 shadow-lg">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-red-500/20 p-3 rounded-full shrink-0">
+                            <span class="text-red-400 font-bold text-xl en-text">Did</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2">הבעיה עם שאלות בעבר</h3>
+                            <p class="text-slate-300 text-lg leading-relaxed mb-4">
+                                אחרי פועל העזר <span class="en-text text-red-400 font-bold">Did</span> (שכבר מציין זמן עבר), הפועל הראשי <b class="text-white border-b-2 border-red-500">חייב לבוא בצורת המקור שלו (Infinitive)</b> ולא בעבר. "Did" כבר גונב את ההצגה של העבר!
+                            </p>
+                            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 relative">
+                                <span class="absolute top-2 right-2 text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded">דוגמה לניתוח</span>
+                                <p class="en-text text-lg mb-2 mt-4 text-slate-200">
+                                    I can't believe that you <b class="text-emerald-400">caught</b> the ball! 
+                                    <br>How <b class="text-red-400">did</b> you <b class="text-sky-400 border-b-2 border-sky-400">catch</b> it?
+                                </p>
+                                <div class="flex gap-4 text-sm mt-3 border-t border-slate-700 pt-3">
+                                    <span class="text-slate-400"><span class="text-emerald-400 font-bold">Caught</span>: פועל בעבר רגיל.</span>
+                                    <span class="text-slate-400"><span class="text-sky-400 font-bold">Catch</span>: צורת המקור כי יש 'did' לפני!</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rule 2: Modals (Can) -->
+                <div class="glass-panel p-6 rounded-2xl border-r-4 border-sky-500 shadow-lg">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-sky-500/20 p-3 rounded-full shrink-0">
+                            <span class="text-sky-400 font-bold text-xl en-text">Can</span>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white mb-2">פועלי עזר מודאליים</h3>
+                            <p class="text-slate-300 text-lg leading-relaxed mb-4">
+                                באנגלית, אחרי פועל עזר מודאלי כמו <span class="en-text text-sky-400 font-bold">can</span> (יכול), תמיד יבוא הפועל בצורת הבסיס שלו (<span class="en-text">Base Form / Infinitive</span>), ללא תוספות (כמו <span class="en-text">s, ed, ing</span>) וללא המילה <span class="en-text">to</span>.
+                            </p>
+                            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 flex flex-col gap-2 text-lg en-text">
+                                <p class="text-emerald-400">✅ He <b class="text-sky-400">can understand</b> the text.</p>
+                                <p class="text-red-400 opacity-60">❌ He <b class="text-sky-400">can understands</b> the text.</p>
+                                <p class="text-red-400 opacity-60">❌ He <b class="text-sky-400">can to understand</b> the text.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 10 (New): Context and Tense Comparison -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="text-center mb-8">
+                <span class="text-4xl mb-3 block">⚖️</span>
+                <h2 class="text-4xl font-bold text-white mb-2">הקשר ושינויי זמנים במשפט</h2>
+                <p class="text-slate-300 text-lg">איך להשתמש נכון בכמה זמנים באותו משפט (Teach vs Taught)</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl mx-auto items-stretch">
+                
+                <!-- Comparing Present to Past -->
+                <div class="glass-panel p-6 rounded-2xl border border-violet-500/30 flex flex-col">
+                    <h3 class="text-xl font-bold text-violet-300 mb-4 border-b border-violet-500/30 pb-2">השוואה בין הווה לעבר</h3>
+                    
+                    <div class="bg-slate-900/80 p-4 rounded-lg mb-4 text-center">
+                        <p class="en-text text-lg text-slate-200">
+                            My mother <b class="text-sky-400">teaches</b> science now,<br> 
+                            but before she <b class="text-violet-400">taught</b> math.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <p class="text-slate-300 leading-relaxed font-medium">
+                            <b class="text-white block mb-1">הסבר:</b>
+                            המשפט משווה בין ההווה לעבר. מכיוון שהחלק הראשון מדבר על ההווה (<span class="en-text text-sky-400">teaches</span>), החלק השני צריך להשתמש בזמן עבר (<span class="en-text text-violet-400">Past Simple</span>) כדי לתאר מה היא לימדה בעבר (<span class="en-text text-violet-400">taught</span>).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Present Perfect & Never -->
+                <div class="glass-panel p-6 rounded-2xl border border-amber-500/30 flex flex-col">
+                    <h3 class="text-xl font-bold text-amber-300 mb-4 border-b border-amber-500/30 pb-2">ניסיון חיים - Present Perfect</h3>
+                    
+                    <div class="bg-slate-900/80 p-4 rounded-lg mb-4 text-center">
+                        <p class="en-text text-lg text-slate-200">
+                            John usually teaches children.<br>
+                            He <b class="text-amber-400">has never taught</b> teenagers.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <p class="text-slate-300 leading-relaxed font-medium">
+                            <b class="text-white block mb-1">הסבר:</b>
+                            המילה <span class="en-text text-amber-300">never</span> מרמזת על שימוש בזמן <span class="en-text">Present Perfect</span> (הווה מושלם), המשמש לתיאור ניסיון חיים (דברים שקרו או לא קרו מעולם).<br><br>
+                            המבנה מורכב מפועל העזר (<span class="en-text text-amber-400">has</span>) ולאחריו הפועל בצורת העבר השלישית שלו (<span class="en-text">Past Participle</span>). צורת ה-V3 של <span class="en-text">teach</span> היא <span class="en-text text-amber-400">taught</span>.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Slide 11 (New): Negative vs Positive Past Simple -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="text-center mb-8">
+                <span class="text-4xl mb-3 block">➕ / ➖</span>
+                <h2 class="text-4xl font-bold text-white mb-2">חיוב מול שלילה בעבר (Past Simple)</h2>
+                <p class="text-slate-300 text-lg">איך מתנהג הפועל כשיש לנו Didn't במשפט?</p>
+            </div>
+            
+            <div class="glass-panel p-8 rounded-3xl border border-fuchsia-500/30 w-full max-w-4xl mx-auto">
+                <div class="bg-slate-900/80 p-6 rounded-2xl mb-8 border border-slate-700 text-center">
+                    <p class="en-text text-2xl text-slate-200">
+                        He <b class="text-red-400">didn't teach</b> English, he <b class="text-fuchsia-400">taught</b> Math.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="flex-1 bg-slate-800/50 p-5 rounded-xl border-t-4 border-red-500">
+                        <h4 class="text-xl font-bold text-red-300 mb-3">חלק ראשון - שלילה</h4>
+                        <p class="text-slate-300 leading-relaxed">
+                            בחלק הראשון השתמשת בעבר פשוט בשלילה (<span class="en-text text-red-400">didn't teach</span>): 
+                            <b class="text-white">אחרי פועל העזר didn't תמיד יבוא פועל בצורת הבסיס שלו</b> 
+                            (<span class="en-text text-sky-400">teach</span>).
+                        </p>
+                    </div>
+                    
+                    <div class="flex-1 bg-slate-800/50 p-5 rounded-xl border-t-4 border-fuchsia-500">
+                        <h4 class="text-xl font-bold text-fuchsia-300 mb-3">חלק שני - חיוב</h4>
+                        <p class="text-slate-300 leading-relaxed">
+                            בחלק השני השתמשת בעבר פשוט בחיוב (<span class="en-text text-fuchsia-400">taught</span>): 
+                            <b class="text-white">כאן אין פועל עזר ש"לוקח" את העבר,</b> 
+                            ולכן זוהי צורת העבר (Past Simple) של הפועל הלא-סדיר <span class="en-text">teach</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 12: Summary Table (Updated) -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-8 text-center text-white">טבלת סיכום ריכוזית 📊</h2>
+            
+            <div class="glass-panel p-4 rounded-2xl w-full overflow-x-auto border border-violet-500/30 shadow-xl" style="max-height: 65vh;">
+                <table class="w-full text-right border-collapse">
+                    <thead class="sticky top-0 z-10">
+                        <tr class="border-b border-slate-700 bg-slate-800 text-violet-300 font-bold text-lg md:text-xl shadow-md">
+                            <th class="p-5 rounded-tr-xl w-1/3">מושג / פעולה</th>
+                            <th class="p-5 w-1/3">הווה / בסיס <span class="en-text text-base font-normal text-slate-400">(Present)</span></th>
+                            <th class="p-5 rounded-tl-xl w-1/3">עבר <span class="en-text text-base font-normal text-slate-400">(Past Tense)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50 text-base md:text-lg">
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl">שבירה</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-sky-400 text-xl">Break</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-violet-400 text-xl block mb-1">Broke</span>
+                                <span class="text-slate-400 text-sm font-medium">נשבר / שבר בעבר</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl">הסתרה</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-sky-400 text-xl">Hide</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-violet-400 text-xl block mb-1">Hid</span>
+                                <span class="text-slate-400 text-sm font-medium">התחבא בעבר</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl block mb-1">בחירה</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-sky-400 text-xl block mb-1">Choose</span>
+                                <span class="text-slate-400 text-sm font-medium">בהווה כותבים עם שתי o</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-violet-400 text-xl block mb-1">Chose</span>
+                                <span class="text-slate-400 text-sm font-medium">בעבר כותבים עם o אחת</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl">גניבה</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-sky-400 text-xl">Steal</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-violet-400 text-xl block mb-1">Stole</span>
+                                <span class="text-slate-400 text-sm font-medium">גנב בעבר</span>
+                            </td>
+                        </tr>
+                        <!-- NEW ROWS: Lose and Understand -->
+                        <tr class="hover:bg-slate-800/40 transition-colors bg-yellow-500/5">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl">איבוד / הפסד</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-yellow-400 text-xl">Lose</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-orange-400 text-xl block mb-1">Lost</span>
+                                <span class="text-slate-400 text-sm font-medium">איבד / הפסיד בעבר</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors bg-cyan-500/5">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl">הבנה</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-cyan-400 text-xl">Understand</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-blue-400 text-xl block mb-1">Understood</span>
+                                <span class="text-slate-400 text-sm font-medium">הבין בעבר</span>
+                            </td>
+                        </tr>
+                        <!-- END NEW ROWS -->
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl block mb-2">חשיבה <span class="text-slate-400 text-base font-normal">(פועל)</span></span>
+                                <span class="text-fuchsia-300 text-sm font-medium bg-fuchsia-500/10 border border-fuchsia-500/20 px-2 py-1.5 rounded-md inline-block leading-tight">מופיע אחרי כינוי גוף<br><span class="en-text text-xs">(I, You, She...)</span></span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-sky-400 text-xl">Think / Thinks</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-violet-400 text-xl block mb-1">Thought</span>
+                                <span class="text-slate-400 text-sm font-medium">חשב בעבר</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-slate-800/40 transition-colors">
+                            <td class="p-5">
+                                <span class="font-bold text-white text-xl block mb-2">מחשבה <span class="text-slate-400 text-base font-normal">(שם עצם)</span></span>
+                                <span class="text-pink-300 text-sm font-medium bg-pink-500/10 border border-pink-500/20 px-2 py-1.5 rounded-md inline-block leading-tight">מופיע אחרי כינויי שייכות<br><span class="en-text text-xs">(My, Your...)</span></span>
+                            </td>
+                            <td class="p-5">
+                                <span class="en-text font-bold text-pink-400 text-xl">Thought / Thoughts</span>
+                            </td>
+                            <td class="p-5">
+                                <span class="text-slate-500 text-xl">—</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Slide 13: Golden Tip -->
+        <section class="slide flex-col items-center justify-start w-full max-w-6xl">
+            <div class="glass-panel p-8 md:p-12 rounded-3xl w-full border border-violet-500/30">
+                <div class="text-center mb-10">
+                    <div class="inline-block p-3 rounded-2xl bg-amber-500/10 text-amber-400 text-4xl mb-4 shadow-[0_0_20px_rgba(251,191,36,0.2)]">💡</div>
+                    <h2 class="text-4xl md:text-5xl font-black text-white mb-3">איך לזכור בקלות?</h2>
+                    <p class="text-sky-300 text-xl font-semibold">טיפ זהב לבחירה נכונה בזמן דיבור או כתיבה</p>
+                </div>
+
+                <div class="space-y-6 max-w-4xl mx-auto">
+                    <!-- Rule 1 -->
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-700/80 flex items-start gap-5 hover:border-sky-500/50 transition-colors">
+                        <span class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold flex items-center justify-center shrink-0 mt-1 shadow-lg shadow-sky-500/30 text-xl">1</span>
+                        <div>
+                            <p class="text-xl text-white font-bold mb-2">האם הפעולה קורית עכשיו או כהרגל?</p>
+                            <p class="text-slate-300 text-lg">
+                                השתמשו בצורת הבסיס/הווה: <span class="en-text text-sky-400 font-semibold">(Break, Hide, Choose, Steal, Think, Lose, Understand)</span>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-700/80 flex items-start gap-5 hover:border-violet-500/50 transition-colors">
+                        <span class="w-10 h-10 rounded-full bg-violet-500 text-white font-bold flex items-center justify-center shrink-0 mt-1 shadow-lg shadow-violet-500/30 text-xl">2</span>
+                        <div>
+                            <p class="text-xl text-white font-bold mb-2">האם הפעולה כבר הסתיימה בעבר?</p>
+                            <p class="text-slate-300 text-lg">
+                                השתמשו בצורת העבר: <span class="en-text text-violet-400 font-semibold">(Broke, Hid, Chose, Stole, Thought, Lost, Understood)</span>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-700/80 flex items-start gap-5 hover:border-pink-500/50 transition-colors">
+                        <span class="w-10 h-10 rounded-full bg-pink-500 text-white font-bold flex items-center justify-center shrink-0 mt-1 shadow-lg shadow-pink-500/30 text-xl">3</span>
+                        <div>
+                            <p class="text-xl text-white font-bold mb-2">האם יש לכם פועל עזר (Did/Didn't, Can)?</p>
+                            <p class="text-slate-300 text-lg">
+                                גם אם מדברים על העבר בגלל <span class="en-text">Did</span>, הפועל שבא אחריו <b>תמיד יחזור לצורת הבסיס</b> <span class="en-text text-pink-400 font-semibold">(Catch, Teach)</span>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 14: Outro -->
+        <section class="slide flex-col items-center justify-center text-center w-full max-w-6xl">
+            <div class="glass-panel p-16 rounded-3xl w-full border border-violet-500/30 bg-gradient-to-t from-slate-900 to-violet-900/20">
+                <div class="text-7xl mb-6">🏆</div>
+                <h2 class="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-sky-400">
+                    כל הכבוד!
+                </h2>
+                <p class="text-slate-300 text-xl mb-8 leading-relaxed">
+                    כעת אתם מבינים את ההבדל בין שימוש בפעלים בהווה לעבר, <br>
+                    איך להתמודד עם פועלי עזר (Did, Can), ואיך לשלב זמנים במשפטים!
+                </p>
+                <button onclick="goToSlide(0)" class="px-8 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold transition-all shadow-lg shadow-violet-600/30">
+                    חזרה להתחלה 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="h-16 px-6 border-t border-slate-700/50 glass-panel z-10 flex items-center justify-between shrink-0">
+        <button id="prev-btn" onclick="prevSlide()" class="px-5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+            👉 הקודם
+        </button>
+        
+        <div id="progress-bar-container" class="w-1/2 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800 mx-4">
+            <div id="progress-bar" class="bg-gradient-to-l from-violet-400 to-sky-500 h-full w-0 transition-all duration-300 ease-out"></div>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold transition-all shadow-lg shadow-violet-900/40">
+            הבא 👈
+        </button>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            slideIndicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.textContent = 'סיום 🏁';
+                nextBtn.classList.remove('bg-violet-600', 'hover:bg-violet-500');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.textContent = 'הבא 👈';
+                nextBtn.classList.add('bg-violet-600', 'hover:bg-violet-500');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            }
+            
+            // Scroll to top of slide when changing
+            slides[currentSlide].scrollTop = 0;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlide();
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'Space') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>

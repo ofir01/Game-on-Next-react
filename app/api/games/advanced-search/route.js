@@ -18,6 +18,7 @@ export async function GET(req) {
 
         const { games, totalItems } = await GameService.getAdvancedSearch(params);
 
+        //console.log(`Advanced Search Results:`, { games, totalItems });
         return NextResponse.json({
             games: games,
             pagination: {

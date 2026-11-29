@@ -20,7 +20,7 @@ export default function CommentForm() {
     const hasAlreadyCommented = useMemo(() => {
         if (!user || !data?.comments) return false;
 
-        // אנחנו בודקים אם יש תגובה ששייכת למשתמש וגם שהיא תגובה ראשית (בלי אבא) ושלא נמחקה
+        // בודקים אם יש תגובה ששייכת למשתמש וגם שהיא תגובה ראשית (בלי אבא) ושלא נמחקה
         return data.comments.some(comment =>
             String(comment.userId) === String(user.id) && (comment.parentId === null || !comment.parentId) && !comment.isDeleted
         );
@@ -42,7 +42,7 @@ export default function CommentForm() {
         <div className="mb-12">
             {hasAlreadyCommented ? (
                 // ==========================================
-                // עיצוב הודעת "כבר הגיבת" - מודרני ונעים
+                // עיצוב הודעת "כבר יש לך תגובה" - מודרני ונעים
                 // ==========================================
                 <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-5 flex items-start sm:items-center gap-4 text-indigo-300 animate-in fade-in slide-in-from-top-4 duration-500">
                     <div className="bg-indigo-500/20 p-2 rounded-xl">

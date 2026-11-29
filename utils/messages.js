@@ -19,7 +19,6 @@ export async function getResendClient() {
             }
         };
     }
-
     return new Resend(apiKey);
 }
 
@@ -105,19 +104,13 @@ const WARNING_TYPES = {
         body: "שמנו לב שאחד מהתכנים שהעלית לאחרונה מפר את כללי הקהילה שלנו. אנא עזור לנו לשמור על קהילת GAME ON נעימה לכולם.",
         severityColor: "#3b82f6" // כחול
     },
-    Content_Removal: {
+    Content_Removed: {
         subject: "Content Removal Notice - GAME ON",
         title: "הסרת תוכן",
         body: "התוכן שהעלית לאחרונה הוסר מכיוון שהוא מפר את תנאי השימוש שלנו. הפרות נוספות עלולות להוביל להשעיית החשבון.",
         severityColor: "#f59e0b" // כתום
     },
-    FINAL_WARNING: {
-        subject: "FINAL WARNING - Account Suspension Risk",
-        title: "אזהרה אחרונה",
-        body: "החשבון שלך סומן עקב הפרות חוזרות ונשנות. זוהי אזהרה אחרונה. כל הפרה נוספת תוביל לחסימה לצמיתות של חשבונך.",
-        severityColor: "#ef4444" // אדום
-    },
-    banned: {
+    Banned: {
         subject: "Account Banned - GAME ON",
         title: "החשבון שלך נחסם",
         body: "עקב הפרות חוזרות ונשנות של כללי הקהילה, החשבון שלך נחסם לצמיתות. אם אתה חושב שמדובר בטעות, אנא צור קשר עם התמיכה שלנו.",
@@ -143,11 +136,14 @@ const WARNING_TYPES = {
     },
 };
 
+
+
 // 1. תבנית למיילים של פעולה (ברוך הבא, איפוס סיסמה, אימות אימייל)
 function generateActionEmailHtml(content, userName) {
     const actionButton = content.actionLink ? `
-        <div style="margin-top: 35px; margin-bottom: 35px;">
+        <div dir="rtl" style="margin-top: 35px; margin-bottom: 35px; text-align: center;">
             <a href="${content.actionLink}" 
+               dir="rtl"
                style="background: ${content.themeColor}; 
                       color: white; 
                       padding: 15px 35px; 
@@ -156,6 +152,7 @@ function generateActionEmailHtml(content, userName) {
                       font-weight: bold; 
                       font-size: 18px;
                       display: inline-block;
+                      direction: rtl;
                       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">
                 ${content.buttonText}
             </a>
@@ -163,30 +160,30 @@ function generateActionEmailHtml(content, userName) {
     ` : '';
 
     return `
-    <div dir="rtl" style="font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f0f4f8; padding: 20px; text-align: center;">
-        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+    <div dir="rtl" style="direction: rtl; unicode-bidi: isolate; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background-color: #f0f4f8; padding: 20px; text-align: center;">
+        <div dir="rtl" style="direction: rtl; max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: right;">
             
-            <div style="background: ${content.headerBg}; padding: 40px 20px;">
+            <div dir="ltr" style="background: ${content.headerBg}; padding: 40px 20px; text-align: center;">
                 <h1 style="color: white; font-size: 32px; margin: 0; letter-spacing: 2px;">GAME ON</h1>
             </div>
 
-            <div style="padding: 40px 30px;">
-                <h2 style="color: #2d3748; margin-bottom: 20px;">${content.title}</h2>
-                <div style="text-align: right;">
-                    <p style="color: #2d3748; font-weight: bold; margin-bottom: 10px;">שלום ${userName || 'גיימר'},</p>
-                    <p style="color: #4a5568; line-height: 1.6; font-size: 16px;">
+            <div dir="rtl" style="direction: rtl; padding: 40px 30px; text-align: right;">
+                <h2 dir="rtl" style="direction: rtl; color: #2d3748; margin-bottom: 20px; text-align: center;">${content.title}</h2>
+                <div dir="rtl" style="direction: rtl; text-align: right;">
+                    <p dir="rtl" style="direction: rtl; color: #2d3748; font-weight: bold; margin-bottom: 10px; text-align: right;">שלום ${userName || 'גיימר'},</p>
+                    <div dir="rtl" style="direction: rtl; color: #4a5568; line-height: 1.6; font-size: 16px; text-align: right;">
                         ${content.body}
-                    </p>
+                    </div>
                 </div>
 
                 ${actionButton}
 
-                <p style="color: #a0aec0; font-size: 12px; margin-top: 20px;">
+                <p dir="rtl" style="direction: rtl; color: #a0aec0; font-size: 12px; margin-top: 20px; text-align: center;">
                     אם לא ביקשת לקבל את המייל הזה, אפשר פשוט להתעלם ממנו.
                 </p>
             </div>
 
-            <div style="background-color: #f8fafc; padding: 20px; border-top: 1px solid #edf2f7;">
+            <div dir="rtl" style="direction: rtl; background-color: #f8fafc; padding: 20px; border-top: 1px solid #edf2f7; text-align: center;">
                 <p style="color: #718096; font-size: 14px; margin: 0;">
                     © 2026 GAME ON - Build. Play. Win.
                 </p>
@@ -203,25 +200,25 @@ function generateAlertEmailHtml(content, userName) {
     <html lang="he" dir="rtl">
     <head>
         <meta charset="UTF-8">
-        <style>
-            body { font-family: 'Segoe UI', sans-serif; background-color: #020617; color: #ffffff; padding: 20px; text-align: right; }
-            .card { max-width: 500px; margin: auto; background: #0f172a; border-top: 5px solid ${content.severityColor}; border-radius: 12px; padding: 30px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
-            .header { color: ${content.severityColor}; font-size: 24px; font-weight: bold; margin-bottom: 15px; text-transform: uppercase; }
-            .body { color: #cbd5e1; line-height: 1.6; font-size: 16px; margin-bottom: 20px; }
-            .user-greeting { font-weight: bold; margin-bottom: 10px; color: #f8fafc; }
-            .footer { margin-top: 30px; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b; padding-top: 15px; text-align: center; }
-        </style>
     </head>
-    <body>
-        <div class="card">
-            <div class="header">${content.title}</div>
-            <div class="body">
-                <div class="user-greeting">שלום ${userName || 'משתמש'},</div>
-                ${content.body}
-            </div>
-            <div class="footer">
-                GAME ON Security Team <br>
-                זוהי הודעה אוטומטית, אנא אל תשיב למייל זה.
+    <body dir="rtl" style="margin: 0; padding: 0; direction: rtl; text-align: right; background-color: #f0f4f8; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;">
+        <div dir="rtl" style="direction: rtl; background-color: #ffffff; padding: 24px 16px;">
+            <div dir="rtl" style="direction: rtl; text-align: right; max-width: 500px; margin: 0 auto; background-color: #0f172a; border-top: 5px solid ${content.severityColor}; border-radius: 12px; padding: 30px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);">
+                <div dir="rtl" style="direction: rtl; text-align: right; color: ${content.severityColor}; font-size: 24px; font-weight: bold; margin-bottom: 15px;">
+                    ${content.title}
+                </div>
+                <div dir="rtl" style="direction: rtl; text-align: right; color: #cbd5e1; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
+                    <div dir="rtl" style="direction: rtl; text-align: right; font-weight: bold; margin-bottom: 10px; color: #f8fafc;">
+                        שלום ${userName || 'משתמש'},
+                    </div>
+                    <div dir="rtl" style="direction: rtl; text-align: right;">
+                        ${content.body}
+                    </div>
+                </div>
+                <div dir="rtl" style="direction: rtl; margin-top: 30px; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b; padding-top: 15px; text-align: center;">
+                    GAME ON Security Team <br>
+                    זוהי הודעה אוטומטית, אנא אל תשיב למייל זה.
+                </div>
             </div>
         </div>
     </body>

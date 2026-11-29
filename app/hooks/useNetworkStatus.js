@@ -1,28 +1,31 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
 
 export function useNetworkStatus() {
   const [status, setStatus] = useState({
-    online: true,
+    online: typeof navigator !== 'undefined' ? navigator.onLine : true,
     downlink: 0,   // מהירות הורדה משוערת (Mb/s)
     rtt: 0,        // פינג (Ping) במילי-שניות
     saveData: false,
-    type: 'wifi'   // סוג חיבור (wifi, 4g, etc.)
+    type: 'unknown' // עדיף להתחיל ב-unknown כדי למנוע הצגת מידע שגוי בטעינה הראשונית
   });
 
   useEffect(() => {
+    // הגנה נוספת לוודא שאנחנו בצד הלקוח
+    if (typeof window === 'undefined') return;
+
     const handleStatusChange = () => {
-      // API מודרני לבדיקת חיבור (נתמך בכרום/אדג')
+      // ב-JS רגיל אין צורך ב-as any, פשוט ניגשים למאפיינים
       const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       
       if (connection) {
         setStatus({
           online: navigator.onLine,
-          downlink: connection.downlink, // מהירות
-          rtt: connection.rtt,           // פינג משוער
-          saveData: connection.saveData,
-          type: connection.effectiveType
+          downlink: connection.downlink || 0,
+          rtt: connection.rtt || 0,
+          saveData: !!connection.saveData,
+          type: connection.effectiveType || connection.type || 'unknown'
         });
       } else {
         // דפדפנים ישנים (פיירפוקס/ספארי) - תמיכה בסיסית
@@ -37,20 +40,23 @@ export function useNetworkStatus() {
     // בדיקה ראשונית
     handleStatusChange();
 
-    // מאזינים
+    // מאזינים לסטטוס חיבור רגיל
     window.addEventListener('online', handleStatusChange);
     window.addEventListener('offline', handleStatusChange);
     
     // האזנה לשינויים בתוך אובייקט החיבור (אם קיים)
-    if (navigator.connection) {
-      navigator.connection.addEventListener('change', handleStatusChange);
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    
+    if (connection && typeof connection.addEventListener === 'function') {
+      connection.addEventListener('change', handleStatusChange);
     }
 
     return () => {
       window.removeEventListener('online', handleStatusChange);
       window.removeEventListener('offline', handleStatusChange);
-      if (navigator.connection) {
-        navigator.connection.removeEventListener('change', handleStatusChange);
+      
+      if (connection && typeof connection.removeEventListener === 'function') {
+        connection.removeEventListener('change', handleStatusChange);
       }
     };
   }, []);

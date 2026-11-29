@@ -19,7 +19,7 @@ export async function createSession(user) {
   );
 
   // 2. הגדרת הקוקי
-  // שים לב: השימוש באותו שם ('auth_token') דורס את מזהה האורח מהמידלוואיר
+  // שימוש באותו שם ('auth_token') דורס את מזהה האורח מהמידלוואיר
   const cookieStore = await cookies();
   cookieStore.set('auth_token', token, {
     httpOnly: true,

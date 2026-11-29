@@ -62,10 +62,16 @@ module.exports = {
                 allowNull: true,
             },
 
-            // עמודה למידע נוסף שאינו דורש מיון או חיפוש אינטנסיבי
-            data: {
-                type: Sequelize.JSON,
+            difficulty: {
+                type: Sequelize.STRING,
                 allowNull: true,
+                defaultValue: null,
+            },
+
+            attempts: {
+                type: Sequelize.INTEGER,
+                allowNull: false,
+                defaultValue: 1,
             },
 
             createdAt: {
@@ -86,11 +92,15 @@ module.exports = {
         await queryInterface.addIndex('game_sessions', ['gameId']);
         await queryInterface.addIndex('game_sessions', ['status']);
 
-        // אינדקס ייעודי וחשוב לשליפה מהירה של דירוג השחקנים 
-        // מותאם לשליפת המנצחים, מהניקוד הגבוה לנמוך, והזמן מהנמוך לגבוה
-        await queryInterface.addIndex('game_sessions', ['gameId', 'result', 'score', 'durationSeconds'], {
-            name: 'game_sessions_leaderboard_index'
-        });
+        // אינדקס ייעודי וחשוב לשליפה מהירה של דירוג השחקנים
+        // מותאם לשליפת המנצחים לפי דרגת קושי, ניקוד מהגבוה לנמוך, וזמן מהנמוך לגבוה
+        await queryInterface.addIndex(
+            'game_sessions',
+            ['gameId', 'result', 'difficulty', 'score', 'durationSeconds'],
+            {
+                name: 'game_sessions_leaderboard_index',
+            }
+        );
     },
 
     async down(queryInterface, Sequelize) {

@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { authService } from '../../services/client/authService';
@@ -17,7 +16,7 @@ function VerifyEmail() {
     // ניהול מצב העמוד: 'loading' | 'success' | 'error'
     const [status, setStatus] = useState('loading');
 
-    // טריק חשוב ל-React 18: מונע קריאה כפולה לשרת ב-Strict Mode
+    // מונע קריאה כפולה לשרת ב-Strict Mode
     const hasFetched = useRef(false);
 
     useEffect(() => {
@@ -72,7 +71,7 @@ function VerifyEmail() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
                             </svg>
                         </div>
-                        <h2 className="text-xl font-semibold text-white">החשבון אומת!</h2>
+                        <h2 className="text-xl font-semibold text-white">!החשבון אומת בהצלחה</h2>
                     </div>
                 )}
 

@@ -1,5 +1,9 @@
 import { WarningService } from './WarningService';
 import { UserService } from './UserService';
+import { withTransaction } from '../../utils/runAuditedTransaction';
+import { logActivity } from '../../utils/logActivity';
+
+
 const db = require('../../db/models');
 
 export const CommentService = {
@@ -60,15 +64,14 @@ export const CommentService = {
 
     // יצירת תגובה חדשה עם בדיקות מניעת כפילות/תגובה עצמית
     create: async ({ userId, gameId, content, parentId }) => {
-
-        console.log(`Creating comment for userId: ${userId}, gameId: ${gameId}, parentId: ${parentId || 'null'}`);
-
         const user = await UserService.getUserById(userId);
         if (!user) return { error: 'USER_NOT_FOUND' };
 
+        //אם זה תגובת אב, נבדוק שהיא לא קיימת
         if (!parentId) {
             const existing = await db.Comment.findOne({ where: { gameId, userId, parentId: null, isDeleted: false } });
             if (existing) return { error: 'ALREADY_POSTED' };
+            //אם זה תגובת בן, נבדוק שזה לא אותו המשתמש שמגיב לעצמו
         } else {
             const parent = await db.Comment.findByPk(parentId);
             if (parent && String(parent.userId) === String(userId)) return { error: 'SELF_REPLY' };
@@ -90,49 +93,91 @@ export const CommentService = {
         return { comment };
     },
 
-    // מחיקה (לוגית)
-    delete: async (commentId, userId, warningReason,sendWarning) => {
-        const comment = await db.Comment.findByPk(commentId);
-        if (!comment) return { error: 'NOT_FOUND' };
+    // מחיקת תגובה
+    delete: async (commentId, adminId, warningReason, sendWarning, req) => {
+        //טרנזקציה
+        const data = await withTransaction(async (t) => {
+            const comment = await db.Comment.findByPk(commentId, { transaction: t });
+            if (!comment) return { error: 'NOT_FOUND' };
+            const user = await UserService.getUserById(adminId);
+            const isOwner = String(comment.userId) === String(adminId);
+            const isAdmin = user?.role === 'ADMIN';
 
-        const user = await UserService.getUserById(userId);
-        const isOwner = String(comment.userId) === String(userId);
-        const isAdmin = user?.role === 'ADMIN';
+            if (!isOwner && !isAdmin) return { error: 'FORBIDDEN' };
 
-        if (!isOwner && !isAdmin) return { error: 'FORBIDDEN' };
+            comment.isDeleted = true;
+            await comment.save({ transaction: t });
 
-        comment.isDeleted = true;
-        await comment.save();
+            let userBanned = false;
+            let warningCount = 0;
+            let authorEmail = null;
+            let warningResult = null;
+            let alreadyMaxWarnings = null;
+            // אם מדובר באדמין שמספק סיבה, ניצור אזהרה למשתמש
+            if (isAdmin && sendWarning === 'true' && !isOwner) {
+                // שליפת כותב התגובה כדי לקחת את האימייל שלו!
+                const commentAuthor = await UserService.getUserById(comment.userId);
+                if (commentAuthor) {
+                    authorEmail = commentAuthor?.email;
+                }
+                //ספירה,ויצירת אזהרה בטבלה
+                warningResult = await WarningService.create({ userId: comment.userId, adminId, reason: warningReason }, t);
+                warningCount = warningResult.warningCount;
+                userBanned = warningResult.userBanned;
+                alreadyMaxWarnings = warningResult.alreadyMaxWarnings;
 
-        let userBanned = false;
-        let warningCount = 0;
-        let authorEmail = null;
+                if (warningResult?.error) {
+                    const err = new Error(warningResult.error);
+                    err.status = 404;
+                    throw err;
+                }
 
-        // אם מדובר באדמין שמספק סיבה, ניצור אזהרה למשתמש
-        if (isAdmin && sendWarning === 'true' && !isOwner) {
-            console.log(`Admin ${userId} is deleting comment ${commentId} with sendWarning reason: ${sendWarning}`);
-            // שליפת כותב התגובה כדי לקחת את האימייל שלו!
-            const commentAuthor = await UserService.getUserById(comment.userId);
-            if (commentAuthor) {
-                authorEmail = commentAuthor.email;
+                //תיעוד במערכת
+                await logActivity({
+                    req,
+                    action: 'CREATE',
+                    targetType: 'warning',
+                    targetId: authorEmail,
+                    transaction: t,
+                });
+
+                //שליחת אזהרה לאימייל אוטומטי
+                let type = 'Warning';
+                if (warningCount === 2) {
+                    type = "Content_Removed";
+                } else if (userBanned) {
+                    type = "Banned";
+                }
+
+                if (authorEmail && userBanned) {
+                    await UserService.sendMessages({
+                        email: authorEmail,
+                        type,
+                        customMessage: warningReason,
+                        sendToAll: false
+                    });
+                }
             }
+            return {
+                ...(warningResult || {}),
+                warningCount,
+                userBanned,
+                authorEmail,
+                alreadyMaxWarnings
+            };
+        });
 
-            await WarningService.create({ userId: comment.userId, adminId: userId, reason: warningReason });
-
-            // 2. ספירת סך האזהרות שיש למשתמש הזה כעת
-            warningCount = await WarningService.getWarningCount(comment.userId);
-
-            // 3. חסימת המשתמש אם הגיע ל-3 אזהרות ומעלה
-            if (warningCount >= 3) {
-                await db.User.update(
-                    { isBanned: true },
-                    { where: { id: comment.userId } }
-                );
-                userBanned = true;
-            }
+        if (data?.error) {
+            return { error: data.error };
         }
 
-        return { success: true, warningCount, userBanned, authorEmail };
+        return {
+            success: true,
+            warningCount: data.warningCount,
+            userBanned: data.userBanned,
+            alreadyMaxWarnings: data.alreadyMaxWarnings,
+        };
     }
 
 };
+

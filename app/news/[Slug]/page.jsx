@@ -4,9 +4,10 @@ import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Calendar, Sparkles, ArrowRight, Tag, Gamepad2, Clock, CheckCircle2, Quote, Flame } from 'lucide-react';
+import { Sparkles, ArrowRight, Tag, Gamepad2, Clock, CheckCircle2, Quote, Flame } from 'lucide-react';
 import { useSingleNews } from '../../hooks/News/useNews';
 import Breadcrumbs from '../../Component/Breadcrumbs/Breadcrumbs';
+import FormatDate from '../../Component/FormatDate/FormatDate';
 
 
 export default function NewsArticle() {
@@ -50,12 +51,7 @@ export default function NewsArticle() {
         );
     }
 
-    // פירמוט תאריך אמיתי מה-DB
-    const formattedDate = new Date(article.createdAt || Date.now()).toLocaleDateString('he-IL', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
+
 
     // סגנונות קטגוריה דינמיים מה-DB
     const getCategoryStyles = (category) => {
@@ -144,8 +140,7 @@ export default function NewsArticle() {
                                 )}
 
                                 <div className="flex items-center gap-1.5 text-zinc-400 mr-auto">
-                                    <Calendar size={14} />
-                                    <span>{formattedDate}</span>
+                                    <FormatDate releaseDate={article.createdAt} />
                                 </div>
                             </div>
 

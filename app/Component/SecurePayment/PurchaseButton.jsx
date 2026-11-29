@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingCart, X, Play } from 'lucide-react'; // הוספתי אייקון Play
+import { ShoppingCart, X, Play } from 'lucide-react'; 
 import SecurePayment from './SecurePayment.jsx';
 import { useGetPaymentStatus } from '../../hooks/games/usePurchaseGame.js'; 
 

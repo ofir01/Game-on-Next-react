@@ -102,7 +102,6 @@ export default function Home() {
   // כל נתוני הבית מגיעים דרך hook אחד כדי שהעמוד לא יכיר את כתובת ה-API ישירות.
   const { data, isError, isLoading } = useHomeData();
   const { data: NewsData, isError: NewsisError, isLoading: NewsisLoading } = useNews();
-
   return (
     <main
       className="min-h-screen w-full max-w-[100vw] overflow-hidden bg-[#0a0d12] text-white"

@@ -22,7 +22,7 @@ export default function GoogleLogin() {
       setError(false);
       try {
         // שולח את ה-accessToken לשרת לקבלת הציונים
-        const res = await fetch('/api/classroom', {
+        const res = await fetch('/api/other/classroom', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
