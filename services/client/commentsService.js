@@ -10,9 +10,7 @@ export const commentsService = {
         }
         return api.get(url);
     },
-    create: (Slug, commentData) => api.post(`/api/games/${Slug}/comments`, commentData),
-    postReply: (Slug, data) => api.post(`/api/games/${Slug}/comments`, data),
+    create: (Slug, data) => api.post(`/api/games/${Slug}/comments`, data),
     edit: (Slug, data) => api.put(`/api/games/${Slug}/comments`, data),
-    delete: (Slug, { commentId, warningReason, sendWarning }) => 
-        api.delete(`/api/games/${Slug}/comments?id=${commentId}&warningReason=${warningReason}&sendWarning=${sendWarning}`),
+    delete: (Slug, { commentId, warningReason, sendWarning }) => api.delete(`/api/games/${Slug}/comments?id=${commentId}&warningReason=${warningReason}&sendWarning=${sendWarning}`),
 };

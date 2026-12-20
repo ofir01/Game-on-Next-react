@@ -1,0 +1,736 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="3785" viewBox="0 0 2500 3785" role="img" aria-labelledby="title desc">
+<title id="title">GAME-ON Page, Hook, API and Database Map</title>
+<desc id="desc">Repository-grounded flow map showing each GAME-ON page or component, its hooks and client service, the API route, server service, and database or external provider.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#222"/></marker><style>text{font-family:Arial,"Segoe UI",sans-serif}.title{font-size:38px;font-weight:700;fill:#25345a}.subtitle{font-size:17px;fill:#606b81}.laneTitle{font-size:15px;font-weight:700;fill:#28344c}.laneSub{font-size:12px;fill:#68748a}.nodeTitle{font-size:14px;font-weight:700}.nodeSub{font-size:12px}.group{font-size:13px;font-weight:700;letter-spacing:1px;fill:#59657a}.edgeLabel{font-size:10px;fill:#515969}</style></defs>
+<rect width="100%" height="100%" fill="#f1e7ff"/>
+<text x="70" y="64" class="title">GAME-ON · Page-to-Database Flow</text>
+<text x="72" y="94" class="subtitle">Concrete request paths traced from the current repository · Each row follows one flow left to right</text>
+<rect x="70" y="116" width="2360" height="76" rx="12" fill="#ffffff" stroke="#ded7eb"/>
+
+<rect x="92" y="139" width="17" height="17" rx="4" fill="#3273c8"/><text x="117" y="153" font-size="13" fill="#334155">Pages</text>
+<rect x="272" y="139" width="17" height="17" rx="4" fill="#6554d9"/><text x="297" y="153" font-size="13" fill="#334155">Hooks</text>
+<rect x="452" y="139" width="17" height="17" rx="4" fill="#d99219"/><text x="477" y="153" font-size="13" fill="#334155">Client services</text>
+<rect x="632" y="139" width="17" height="17" rx="4" fill="#db7443"/><text x="657" y="153" font-size="13" fill="#334155">API routes</text>
+<rect x="812" y="139" width="17" height="17" rx="4" fill="#d64a65"/><text x="837" y="153" font-size="13" fill="#334155">Server services</text>
+<rect x="992" y="139" width="17" height="17" rx="4" fill="#2da76a"/><text x="1017" y="153" font-size="13" fill="#334155">DB / external</text>
+<text x="1290" y="153" font-size="13" fill="#59657a">Straight connectors = call path · “Direct” indicates no project hook/service wrapper</text>
+<rect x="110" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="278.0" y="224" text-anchor="middle" class="laneTitle">PAGES &amp; COMPONENTS</text>
+<text x="278.0" y="242" text-anchor="middle" class="laneSub">app/</text>
+<rect x="500" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="668.0" y="224" text-anchor="middle" class="laneTitle">HOOKS / CLIENT LOGIC</text>
+<text x="668.0" y="242" text-anchor="middle" class="laneSub">app/hooks/ · Context</text>
+<rect x="890" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="1058.0" y="224" text-anchor="middle" class="laneTitle">CLIENT SERVICES</text>
+<text x="1058.0" y="242" text-anchor="middle" class="laneSub">services/client/ · lib/api-client</text>
+<rect x="1280" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="1448.0" y="224" text-anchor="middle" class="laneTitle">API ROUTES</text>
+<text x="1448.0" y="242" text-anchor="middle" class="laneSub">app/api/route.js</text>
+<rect x="1670" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="1838.0" y="224" text-anchor="middle" class="laneTitle">SERVER SERVICES</text>
+<text x="1838.0" y="242" text-anchor="middle" class="laneSub">services/server/</text>
+<rect x="2060" y="204" width="336" height="49" rx="9" fill="#ffffff" stroke="#d6d1df"/>
+<text x="2228.0" y="224" text-anchor="middle" class="laneTitle">DATABASE / EXTERNAL</text>
+<text x="2228.0" y="242" text-anchor="middle" class="laneSub">db/models/ · providers</text>
+<text x="72" y="228" class="group">GAME DISCOVERY</text>
+<rect x="68" y="235" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="243" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="265" class="nodeTitle" fill="#173b70">Home · app/page.jsx → app/home/page.jsx</text>
+<rect x="500" y="243" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="265" class="nodeTitle" fill="#39318a">useHomeData · useGame.js</text>
+<rect x="890" y="243" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="265" class="nodeTitle" fill="#78500e">gameService · gameService.js</text>
+<rect x="1280" y="243" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="265" class="nodeTitle" fill="#854126">GET /api/games/home</text>
+<rect x="1670" y="243" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="265" class="nodeTitle" fill="#812b3c">GameService</text>
+<rect x="2060" y="243" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="265" class="nodeTitle" fill="#1b6941">Games · Categories · ratings</text>
+<path d="M448 278H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 278H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 278H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 278H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 278H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="326" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="334" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="356" class="nodeTitle" fill="#173b70">Home · news section</text>
+<rect x="500" y="334" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="356" class="nodeTitle" fill="#39318a">useNews · hooks/News/useNews.js</text>
+<rect x="890" y="334" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="356" class="nodeTitle" fill="#78500e">newsService · newsService.js</text>
+<rect x="1280" y="334" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="356" class="nodeTitle" fill="#854126">POST /api/news</text>
+<rect x="1670" y="334" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="356" class="nodeTitle" fill="#812b3c">NewsService</text>
+<rect x="2060" y="334" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="356" class="nodeTitle" fill="#1b6941">News</text>
+<path d="M448 369H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 369H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 369H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 369H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 369H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="417" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="425" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="447" class="nodeTitle" fill="#173b70">Shared Navbar · SearchBar.jsx</text>
+<rect x="500" y="425" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="447" class="nodeTitle" fill="#39318a">useGameSearch · useGame.js</text>
+<rect x="890" y="425" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="447" class="nodeTitle" fill="#78500e">gameService.getGameById</text>
+<rect x="1280" y="425" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="447" class="nodeTitle" fill="#854126">GET /api/search</text>
+<rect x="1670" y="425" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="447" class="nodeTitle" fill="#812b3c">GameService</text>
+<rect x="2060" y="425" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="447" class="nodeTitle" fill="#1b6941">Games</text>
+<path d="M448 460H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 460H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 460H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 460H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 460H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="508" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="516" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="538" class="nodeTitle" fill="#173b70">Search · app/Search/page.jsx</text>
+<rect x="500" y="516" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="538" class="nodeTitle" fill="#39318a">useCategories ·</text>
+<text x="511" y="557" class="nodeSub" fill="#39318a">useAdvancedGameSearch</text>
+<rect x="890" y="516" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="538" class="nodeTitle" fill="#78500e">CategoriesService + gameService</text>
+<rect x="1280" y="516" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="538" class="nodeTitle" fill="#854126">GET /api/categories</text>
+<text x="1291" y="557" class="nodeSub" fill="#854126">GET /api/games/advanced-search</text>
+<rect x="1670" y="516" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="538" class="nodeTitle" fill="#812b3c">CategoryService + GameService</text>
+<rect x="2060" y="516" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="538" class="nodeTitle" fill="#1b6941">Category · Games</text>
+<path d="M448 551H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 551H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 551H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 551H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 551H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="592" class="group">GAME DETAILS &amp; PLAY</text>
+<rect x="68" y="599" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="607" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="629" class="nodeTitle" fill="#173b70">Game detail · app/games/[Slug]/page.jsx</text>
+<rect x="500" y="607" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="629" class="nodeTitle" fill="#39318a">useGameSlug · useGame.js</text>
+<rect x="890" y="607" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="629" class="nodeTitle" fill="#78500e">gameService.getGameSlug</text>
+<rect x="1280" y="607" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="629" class="nodeTitle" fill="#854126">GET /api/games/[Slug]</text>
+<rect x="1670" y="607" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="629" class="nodeTitle" fill="#812b3c">GameService</text>
+<rect x="2060" y="607" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="629" class="nodeTitle" fill="#1b6941">Games · GameImages · Categories</text>
+<path d="M448 642H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 642H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 642H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 642H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 642H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="690" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="698" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="720" class="nodeTitle" fill="#173b70">Game detail · winners section</text>
+<rect x="500" y="698" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="720" class="nodeTitle" fill="#39318a">useGameTopWinners ·</text>
+<text x="511" y="739" class="nodeSub" fill="#39318a">useGameSession.js</text>
+<rect x="890" y="698" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="720" class="nodeTitle" fill="#78500e">gameSessionService</text>
+<rect x="1280" y="698" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="720" class="nodeTitle" fill="#854126">GET /api/game-session</text>
+<rect x="1670" y="698" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="720" class="nodeTitle" fill="#812b3c">gameSessionService</text>
+<rect x="2060" y="698" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="720" class="nodeTitle" fill="#1b6941">GamePlayStats · User</text>
+<path d="M448 733H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 733H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 733H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 733H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 733H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="781" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="789" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="811" class="nodeTitle" fill="#173b70">Game detail → GameComments component</text>
+<rect x="500" y="789" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="811" class="nodeTitle" fill="#39318a">useGameComments · useGameComments.js</text>
+<rect x="890" y="789" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="811" class="nodeTitle" fill="#78500e">commentsService</text>
+<rect x="1280" y="789" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="811" class="nodeTitle" fill="#854126">/api/games/[Slug]/comments</text>
+<rect x="1670" y="789" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="811" class="nodeTitle" fill="#812b3c">GameService + CommentService</text>
+<rect x="2060" y="789" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="811" class="nodeTitle" fill="#1b6941">Comment · Games · User</text>
+<path d="M448 824H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 824H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 824H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 824H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 824H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="872" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="880" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="902" class="nodeTitle" fill="#173b70">Game detail → rating components</text>
+<rect x="500" y="880" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="902" class="nodeTitle" fill="#39318a">useUserRating · useUserRating.js</text>
+<rect x="890" y="880" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="902" class="nodeTitle" fill="#78500e">UserRatingService</text>
+<rect x="1280" y="880" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="902" class="nodeTitle" fill="#854126">/api/games/[Slug]/rating</text>
+<rect x="1670" y="880" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="902" class="nodeTitle" fill="#812b3c">RatingService</text>
+<rect x="2060" y="880" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="902" class="nodeTitle" fill="#1b6941">User · Games / rating data</text>
+<path d="M448 915H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 915H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 915H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 915H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 915H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="963" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="971" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="993" class="nodeTitle" fill="#173b70">Game detail → Wishlist component</text>
+<rect x="500" y="971" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="993" class="nodeTitle" fill="#39318a">useWishlist · useWishlist.js</text>
+<rect x="890" y="971" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="993" class="nodeTitle" fill="#78500e">wishlistService</text>
+<rect x="1280" y="971" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="993" class="nodeTitle" fill="#854126">GET/POST /api/user/wishlist</text>
+<rect x="1670" y="971" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="993" class="nodeTitle" fill="#812b3c">UserWishlistService</text>
+<rect x="2060" y="971" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="993" class="nodeTitle" fill="#1b6941">Wishlist · Games</text>
+<path d="M448 1006H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1006H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1006H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1006H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1006H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1054" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1062" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1084" class="nodeTitle" fill="#173b70">Game detail → PurchaseButton</text>
+<rect x="500" y="1062" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1084" class="nodeTitle" fill="#39318a">useGetPaymentStatus ·</text>
+<text x="511" y="1103" class="nodeSub" fill="#39318a">usePurchaseGame.js</text>
+<rect x="890" y="1062" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1084" class="nodeTitle" fill="#78500e">PurchaseGame</text>
+<rect x="1280" y="1062" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1084" class="nodeTitle" fill="#854126">GET /api/payments/process</text>
+<rect x="1670" y="1062" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1084" class="nodeTitle" fill="#812b3c">PurchaseService</text>
+<rect x="2060" y="1062" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1084" class="nodeTitle" fill="#1b6941">Purchases · Games · User</text>
+<path d="M448 1097H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1097H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1097H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1097H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1097H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1145" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1153" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1175" class="nodeTitle" fill="#173b70">Game detail → SecurePayment</text>
+<rect x="500" y="1153" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1175" class="nodeTitle" fill="#39318a">usePurchaseGame · usePurchaseGame.js</text>
+<rect x="890" y="1153" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1175" class="nodeTitle" fill="#78500e">PurchaseGame</text>
+<rect x="1280" y="1153" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1175" class="nodeTitle" fill="#854126">POST /api/payments/process</text>
+<rect x="1670" y="1153" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1175" class="nodeTitle" fill="#812b3c">PurchaseService</text>
+<rect x="2060" y="1153" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1175" class="nodeTitle" fill="#1b6941">Purchases · Games · User</text>
+<path d="M448 1188H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1188H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1188H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1188H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1188H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1236" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1244" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1266" class="nodeTitle" fill="#173b70">PicturePuzzle · slidingPuzzle pages</text>
+<rect x="500" y="1244" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1266" class="nodeTitle" fill="#39318a">useGameSession · public/Games/</text>
+<rect x="890" y="1244" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1266" class="nodeTitle" fill="#78500e">gameSessionEvents →</text>
+<text x="901" y="1285" class="nodeSub" fill="#78500e">gameSessionService</text>
+<rect x="1280" y="1244" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1266" class="nodeTitle" fill="#854126">POST/PUT /api/game-session</text>
+<rect x="1670" y="1244" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1266" class="nodeTitle" fill="#812b3c">gameSessionService</text>
+<rect x="2060" y="1244" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1266" class="nodeTitle" fill="#1b6941">GameSession · GamePlayStats</text>
+<path d="M448 1279H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1279H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1279H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1279H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1279H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="1320" class="group">NEWS &amp; ACCOUNTS</text>
+<rect x="68" y="1327" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1335" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1357" class="nodeTitle" fill="#173b70">News list · app/news/page.jsx</text>
+<rect x="500" y="1335" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1357" class="nodeTitle" fill="#39318a">useNews · hooks/News/useNews.js</text>
+<rect x="890" y="1335" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1357" class="nodeTitle" fill="#78500e">newsService</text>
+<rect x="1280" y="1335" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1357" class="nodeTitle" fill="#854126">POST /api/news</text>
+<rect x="1670" y="1335" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1357" class="nodeTitle" fill="#812b3c">NewsService</text>
+<rect x="2060" y="1335" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1357" class="nodeTitle" fill="#1b6941">News</text>
+<path d="M448 1370H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1370H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1370H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1370H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1370H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1418" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1426" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1448" class="nodeTitle" fill="#173b70">News article · app/news/[Slug]/page.jsx</text>
+<rect x="500" y="1426" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1448" class="nodeTitle" fill="#39318a">useSingleNews ·</text>
+<text x="511" y="1467" class="nodeSub" fill="#39318a">hooks/News/useNews.js</text>
+<rect x="890" y="1426" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1448" class="nodeTitle" fill="#78500e">newsService.getBySlug</text>
+<rect x="1280" y="1426" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1448" class="nodeTitle" fill="#854126">GET /api/news/[Slug]</text>
+<rect x="1670" y="1426" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1448" class="nodeTitle" fill="#812b3c">NewsService</text>
+<rect x="2060" y="1426" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1448" class="nodeTitle" fill="#1b6941">News</text>
+<path d="M448 1461H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1461H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1461H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1461H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1461H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1509" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1517" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1539" class="nodeTitle" fill="#173b70">Login · app/login/page.jsx</text>
+<rect x="500" y="1517" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1539" class="nodeTitle" fill="#39318a">Direct call · useAuth updates</text>
+<text x="511" y="1558" class="nodeSub" fill="#39318a">context</text>
+<rect x="890" y="1517" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1539" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="1517" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1539" class="nodeTitle" fill="#854126">POST /api/auth/login</text>
+<text x="1291" y="1558" class="nodeSub" fill="#854126">POST /api/auth/register · POST</text>
+<text x="1291" y="1570" class="nodeSub" fill="#854126">/api/auth/googleLogin</text>
+<rect x="1670" y="1517" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1539" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="1517" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1539" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 1552H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1552H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1552H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1552H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1552H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1600" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1608" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1630" class="nodeTitle" fill="#173b70">Forgot password · app/forgot-password/</text>
+<rect x="500" y="1608" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1630" class="nodeTitle" fill="#39318a">Direct call · authService</text>
+<rect x="890" y="1608" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1630" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="1608" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1630" class="nodeTitle" fill="#854126">POST /api/auth/forgot-password</text>
+<rect x="1670" y="1608" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1630" class="nodeTitle" fill="#812b3c">AuthService · email utility</text>
+<rect x="2060" y="1608" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1630" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 1643H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1643H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1643H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1643H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1643H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1691" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1699" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1721" class="nodeTitle" fill="#173b70">Reset password · app/reset-password/</text>
+<rect x="500" y="1699" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1721" class="nodeTitle" fill="#39318a">Direct call · authService</text>
+<rect x="890" y="1699" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1721" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="1699" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1721" class="nodeTitle" fill="#854126">POST /api/auth/reset-password</text>
+<rect x="1670" y="1699" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1721" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="1699" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1721" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 1734H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1734H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1734H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1734H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1734H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1782" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1790" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1812" class="nodeTitle" fill="#173b70">Verify email · app/verify-email/</text>
+<rect x="500" y="1790" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1812" class="nodeTitle" fill="#39318a">useAuth + direct authService</text>
+<rect x="890" y="1790" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1812" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="1790" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1812" class="nodeTitle" fill="#854126">POST /api/auth/verify-email</text>
+<rect x="1670" y="1790" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1812" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="1790" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1812" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 1825H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1825H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1825H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1825H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1825H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="1873" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1881" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1903" class="nodeTitle" fill="#173b70">Navbar → VerificationBanner component</text>
+<rect x="500" y="1881" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1903" class="nodeTitle" fill="#39318a">useVerificationBanner · useAuth</text>
+<rect x="890" y="1881" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1903" class="nodeTitle" fill="#78500e">authService via AuthContext</text>
+<rect x="1280" y="1881" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1903" class="nodeTitle" fill="#854126">POST /api/auth/resend-verification</text>
+<rect x="1670" y="1881" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1903" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="1881" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1903" class="nodeTitle" fill="#1b6941">User · email provider</text>
+<path d="M448 1916H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 1916H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 1916H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 1916H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 1916H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="1957" class="group">PLAYER DASHBOARD</text>
+<rect x="68" y="1964" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="1972" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="1994" class="nodeTitle" fill="#173b70">AuthContext · global profile state</text>
+<rect x="500" y="1972" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="1994" class="nodeTitle" fill="#39318a">useUserProfile ·</text>
+<text x="511" y="2013" class="nodeSub" fill="#39318a">hooks/user/useUserProfile.js</text>
+<rect x="890" y="1972" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="1994" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="1972" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="1994" class="nodeTitle" fill="#854126">GET /api/auth/profile</text>
+<rect x="1670" y="1972" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="1994" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="1972" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="1994" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 2007H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2007H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2007H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2007H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2007H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2055" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2063" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2085" class="nodeTitle" fill="#173b70">Profile · app/dashboard/profile/page.jsx</text>
+<rect x="500" y="2063" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2085" class="nodeTitle" fill="#39318a">useAuth context + direct update</text>
+<rect x="890" y="2063" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2085" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="2063" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2085" class="nodeTitle" fill="#854126">PUT /api/auth/profile</text>
+<rect x="1670" y="2063" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2085" class="nodeTitle" fill="#812b3c">AuthService</text>
+<rect x="2060" y="2063" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2085" class="nodeTitle" fill="#1b6941">User</text>
+<path d="M448 2098H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2098H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2098H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2098H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2098H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2146" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2154" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2176" class="nodeTitle" fill="#173b70">Favorites · dashboard/favorites-list/</text>
+<rect x="500" y="2154" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2176" class="nodeTitle" fill="#39318a">useFavoriteGames · useLibrary.js</text>
+<text x="511" y="2195" class="nodeSub" fill="#39318a">useGamesPagination</text>
+<rect x="890" y="2154" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2176" class="nodeTitle" fill="#78500e">libraryService</text>
+<rect x="1280" y="2154" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2176" class="nodeTitle" fill="#854126">GET /api/user/library</text>
+<rect x="1670" y="2154" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2176" class="nodeTitle" fill="#812b3c">UserLibraryService</text>
+<rect x="2060" y="2154" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2176" class="nodeTitle" fill="#1b6941">UserGame · Games</text>
+<path d="M448 2189H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2189H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2189H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2189H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2189H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2237" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2245" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2267" class="nodeTitle" fill="#173b70">Wishlist · dashboard/wishlist-gallery/</text>
+<rect x="500" y="2245" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2267" class="nodeTitle" fill="#39318a">useWishlistGames · useWishlist.js</text>
+<text x="511" y="2286" class="nodeSub" fill="#39318a">useGamesPagination</text>
+<rect x="890" y="2245" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2267" class="nodeTitle" fill="#78500e">wishlistService</text>
+<rect x="1280" y="2245" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2267" class="nodeTitle" fill="#854126">GET /api/user/wishlist</text>
+<rect x="1670" y="2245" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2267" class="nodeTitle" fill="#812b3c">UserWishlistService</text>
+<rect x="2060" y="2245" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2267" class="nodeTitle" fill="#1b6941">Wishlist · Games</text>
+<path d="M448 2280H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2280H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2280H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2280H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2280H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2328" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2336" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2358" class="nodeTitle" fill="#173b70">Purchased games · purchased-games-list/</text>
+<rect x="500" y="2336" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2358" class="nodeTitle" fill="#39318a">usePurchasedGames ·</text>
+<text x="511" y="2377" class="nodeSub" fill="#39318a">usePurchaseGame.js</text>
+<rect x="890" y="2336" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2358" class="nodeTitle" fill="#78500e">PurchaseGame</text>
+<rect x="1280" y="2336" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2358" class="nodeTitle" fill="#854126">GET /api/user/process</text>
+<rect x="1670" y="2336" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2358" class="nodeTitle" fill="#812b3c">PurchaseService</text>
+<rect x="2060" y="2336" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2358" class="nodeTitle" fill="#1b6941">Purchases · Games</text>
+<path d="M448 2371H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2371H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2371H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2371H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2371H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="2412" class="group">ADMIN DASHBOARD</text>
+<rect x="68" y="2419" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2427" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2449" class="nodeTitle" fill="#173b70">Dashboard · /dashboard (navigation</text>
+<text x="121" y="2468" class="nodeSub" fill="#173b70">shell)</text>
+<rect x="500" y="2427" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2449" class="nodeTitle" fill="#39318a">useAuth · access checks</text>
+<rect x="890" y="2427" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2449" class="nodeTitle" fill="#78500e">—</text>
+<rect x="1280" y="2427" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2449" class="nodeTitle" fill="#854126">—</text>
+<rect x="1670" y="2427" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2449" class="nodeTitle" fill="#812b3c">—</text>
+<rect x="2060" y="2427" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2449" class="nodeTitle" fill="#1b6941">—</text>
+<path d="M448 2462H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2510" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2518" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2540" class="nodeTitle" fill="#173b70">Categories ·</text>
+<text x="121" y="2559" class="nodeSub" fill="#173b70">dashboard/categories-manager/</text>
+<rect x="500" y="2518" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2540" class="nodeTitle" fill="#39318a">useCategories · useCategoriesActions</text>
+<rect x="890" y="2518" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2540" class="nodeTitle" fill="#78500e">CategoriesService</text>
+<rect x="1280" y="2518" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2540" class="nodeTitle" fill="#854126">GET /api/categories</text>
+<text x="1291" y="2559" class="nodeSub" fill="#854126">POST/PUT/DELETE /api/admin/categories</text>
+<rect x="1670" y="2518" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2540" class="nodeTitle" fill="#812b3c">CategoryService</text>
+<rect x="2060" y="2518" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2540" class="nodeTitle" fill="#1b6941">Category</text>
+<path d="M448 2553H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2553H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2553H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2553H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2553H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2601" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2609" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2631" class="nodeTitle" fill="#173b70">Add/edit games · dashboard/add-game/</text>
+<rect x="500" y="2609" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2631" class="nodeTitle" fill="#39318a">useCategories · useGameActions</text>
+<rect x="890" y="2609" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2631" class="nodeTitle" fill="#78500e">CategoriesService + gameService</text>
+<rect x="1280" y="2609" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2631" class="nodeTitle" fill="#854126">GET /api/categories</text>
+<text x="1291" y="2650" class="nodeSub" fill="#854126">POST/PUT /api/admin/games</text>
+<rect x="1670" y="2609" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2631" class="nodeTitle" fill="#812b3c">CategoryService + GameService</text>
+<rect x="2060" y="2609" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2631" class="nodeTitle" fill="#1b6941">Games · GameCategories</text>
+<path d="M448 2644H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2644H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2644H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2644H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2644H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2692" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2700" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2722" class="nodeTitle" fill="#173b70">News manager · dashboard/news-manager/</text>
+<rect x="500" y="2700" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2722" class="nodeTitle" fill="#39318a">useNews · mutations</text>
+<rect x="890" y="2700" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2722" class="nodeTitle" fill="#78500e">newsService</text>
+<rect x="1280" y="2700" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2722" class="nodeTitle" fill="#854126">POST /api/admin/news</text>
+<text x="1291" y="2741" class="nodeSub" fill="#854126">PUT/DELETE /api/admin/news/[id]</text>
+<rect x="1670" y="2700" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2722" class="nodeTitle" fill="#812b3c">NewsService</text>
+<rect x="2060" y="2700" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2722" class="nodeTitle" fill="#1b6941">News</text>
+<path d="M448 2735H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2735H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2735H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2735H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2735H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2783" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2791" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2813" class="nodeTitle" fill="#173b70">Purchases · dashboard/purchases/</text>
+<rect x="500" y="2791" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2813" class="nodeTitle" fill="#39318a">useAdminPurchases ·</text>
+<text x="511" y="2832" class="nodeSub" fill="#39318a">useAdminRefundPurchase</text>
+<rect x="890" y="2791" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2813" class="nodeTitle" fill="#78500e">PurchaseGame</text>
+<rect x="1280" y="2791" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2813" class="nodeTitle" fill="#854126">GET /api/admin/purchases</text>
+<text x="1291" y="2832" class="nodeSub" fill="#854126">DELETE /api/admin/purchases/[purchaseId]</text>
+<rect x="1670" y="2791" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2813" class="nodeTitle" fill="#812b3c">PurchaseService</text>
+<rect x="2060" y="2791" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2813" class="nodeTitle" fill="#1b6941">Purchases · User · Games</text>
+<path d="M448 2826H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2826H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2826H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2826H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2826H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2874" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2882" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2904" class="nodeTitle" fill="#173b70">Access control ·</text>
+<text x="121" y="2923" class="nodeSub" fill="#173b70">dashboard/access-control/</text>
+<rect x="500" y="2882" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2904" class="nodeTitle" fill="#39318a">Direct call · authService</text>
+<rect x="890" y="2882" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2904" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="2882" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2904" class="nodeTitle" fill="#854126">GET/POST /api/admin/users</text>
+<text x="1291" y="2923" class="nodeSub" fill="#854126">PUT/DELETE /api/admin/users/[email]</text>
+<rect x="1670" y="2882" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2904" class="nodeTitle" fill="#812b3c">UserService</text>
+<rect x="2060" y="2882" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2904" class="nodeTitle" fill="#1b6941">User · ActivityLog</text>
+<path d="M448 2917H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 2917H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 2917H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 2917H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 2917H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="2965" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="2973" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="2995" class="nodeTitle" fill="#173b70">Users · dashboard/users/</text>
+<rect x="500" y="2973" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="2995" class="nodeTitle" fill="#39318a">Direct call · authService</text>
+<rect x="890" y="2973" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="2995" class="nodeTitle" fill="#78500e">authService</text>
+<rect x="1280" y="2973" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="2995" class="nodeTitle" fill="#854126">POST /api/admin/users</text>
+<text x="1291" y="3014" class="nodeSub" fill="#854126">DELETE /api/admin/users/[email]</text>
+<rect x="1670" y="2973" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="2995" class="nodeTitle" fill="#812b3c">UserService</text>
+<rect x="2060" y="2973" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="2995" class="nodeTitle" fill="#1b6941">User · ActivityLog</text>
+<path d="M448 3008H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 3008H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 3008H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 3008H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 3008H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="3049" class="group">OTHER PAGES &amp; SERVICES</text>
+<rect x="68" y="3056" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3064" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3086" class="nodeTitle" fill="#173b70">Contact · app/contact/page.jsx</text>
+<rect x="500" y="3064" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3086" class="nodeTitle" fill="#39318a">Direct call · contactMessageService</text>
+<rect x="890" y="3064" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3086" class="nodeTitle" fill="#78500e">contactMessageService</text>
+<rect x="1280" y="3064" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3086" class="nodeTitle" fill="#854126">POST /api/contact</text>
+<rect x="1670" y="3064" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3086" class="nodeTitle" fill="#812b3c">contactService · UserService</text>
+<rect x="2060" y="3064" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3086" class="nodeTitle" fill="#1b6941">ContactMessage · User</text>
+<path d="M448 3099H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 3099H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 3099H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 3099H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 3099H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3147" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3155" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3177" class="nodeTitle" fill="#173b70">ChatAssistant · shared in</text>
+<text x="121" y="3196" class="nodeSub" fill="#173b70">app/layout.jsx</text>
+<rect x="500" y="3155" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3177" class="nodeTitle" fill="#39318a">Component state · no custom hook</text>
+<rect x="890" y="3155" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3177" class="nodeTitle" fill="#78500e">chatService</text>
+<rect x="1280" y="3155" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3177" class="nodeTitle" fill="#854126">POST /api/chat</text>
+<rect x="1670" y="3155" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3177" class="nodeTitle" fill="#812b3c">UserService · GameService · NewsService</text>
+<rect x="2060" y="3155" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3177" class="nodeTitle" fill="#1b6941">User · Games · News + Generative AI</text>
+<path d="M448 3190H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 3190H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 3190H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 3190H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 3190H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3238" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3246" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3268" class="nodeTitle" fill="#173b70">Classroom · app/other/Classroom/</text>
+<rect x="500" y="3246" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3268" class="nodeTitle" fill="#39318a">GoogleLogin component · direct fetch</text>
+<rect x="890" y="3246" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3268" class="nodeTitle" fill="#78500e">Direct fetch</text>
+<rect x="1280" y="3246" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3268" class="nodeTitle" fill="#854126">POST /api/other/classroom</text>
+<rect x="1670" y="3246" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3268" class="nodeTitle" fill="#812b3c">Route handler → Google APIs</text>
+<rect x="2060" y="3246" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3268" class="nodeTitle" fill="#1b6941">External classroom data</text>
+<path d="M448 3281H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 3281H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 3281H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 3281H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 3281H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3329" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3337" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3359" class="nodeTitle" fill="#173b70">Weather · app/other/WeatherApp/</text>
+<rect x="500" y="3337" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3359" class="nodeTitle" fill="#39318a">Component state · direct fetch</text>
+<rect x="890" y="3337" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3359" class="nodeTitle" fill="#78500e">Direct fetch</text>
+<rect x="1280" y="3337" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3359" class="nodeTitle" fill="#854126">External weather / location APIs</text>
+<rect x="1670" y="3337" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3359" class="nodeTitle" fill="#812b3c">— (browser → providers)</text>
+<rect x="2060" y="3337" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3359" class="nodeTitle" fill="#1b6941">External weather data</text>
+<path d="M448 3372H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M838 3372H884" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1228 3372H1274" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1618 3372H1664" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M2008 3372H2054" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3420" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3428" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3450" class="nodeTitle" fill="#173b70">About · Guides · static/local page</text>
+<text x="121" y="3469" class="nodeSub" fill="#173b70">content</text>
+<rect x="500" y="3428" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3450" class="nodeTitle" fill="#39318a">No data hook</text>
+<rect x="890" y="3428" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3450" class="nodeTitle" fill="#78500e">—</text>
+<rect x="1280" y="3428" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3450" class="nodeTitle" fill="#854126">—</text>
+<rect x="1670" y="3428" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3450" class="nodeTitle" fill="#812b3c">—</text>
+<rect x="2060" y="3428" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3450" class="nodeTitle" fill="#1b6941">—</text>
+<path d="M448 3463H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3511" width="2364" height="87" rx="7" fill="#ffffff" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3519" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3541" class="nodeTitle" fill="#173b70">Not found · app/not-found.jsx</text>
+<rect x="500" y="3519" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3541" class="nodeTitle" fill="#39318a">No data hook</text>
+<rect x="890" y="3519" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3541" class="nodeTitle" fill="#78500e">—</text>
+<rect x="1280" y="3519" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3541" class="nodeTitle" fill="#854126">—</text>
+<rect x="1670" y="3519" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3541" class="nodeTitle" fill="#812b3c">—</text>
+<rect x="2060" y="3519" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3541" class="nodeTitle" fill="#1b6941">—</text>
+<path d="M448 3554H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="68" y="3602" width="2364" height="87" rx="7" fill="#f8f5fc" stroke="#e1dbe9" stroke-width=".7"/>
+<rect x="110" y="3610" width="336" height="77" rx="9" fill="#dbeafe" stroke="#3273c8" stroke-width="1.3"/>
+<text x="121" y="3632" class="nodeTitle" fill="#173b70">NetworkWidget · currently not mounted</text>
+<rect x="500" y="3610" width="336" height="77" rx="9" fill="#e7e3ff" stroke="#6554d9" stroke-width="1.3"/>
+<text x="511" y="3632" class="nodeTitle" fill="#39318a">useNetworkStatus · browser status</text>
+<rect x="890" y="3610" width="336" height="77" rx="9" fill="#fff0cc" stroke="#d99219" stroke-width="1.3"/>
+<text x="901" y="3632" class="nodeTitle" fill="#78500e">—</text>
+<rect x="1280" y="3610" width="336" height="77" rx="9" fill="#ffe3d6" stroke="#db7443" stroke-width="1.3"/>
+<text x="1291" y="3632" class="nodeTitle" fill="#854126">—</text>
+<rect x="1670" y="3610" width="336" height="77" rx="9" fill="#ffe0e5" stroke="#d64a65" stroke-width="1.3"/>
+<text x="1681" y="3632" class="nodeTitle" fill="#812b3c">—</text>
+<rect x="2060" y="3610" width="336" height="77" rx="9" fill="#dcf6e7" stroke="#2da76a" stroke-width="1.3"/>
+<text x="2071" y="3632" class="nodeTitle" fill="#1b6941">—</text>
+<path d="M448 3645H494" fill="none" stroke="#252525" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="72" y="3730" font-size="13" fill="#58657b">Source folders: app/ · app/hooks/ · services/client/ · app/api/ · services/server/ · db/models/</text>
+<text x="2428" y="3730" text-anchor="end" font-size="13" fill="#58657b">Optional / external-only paths are marked explicitly</text>
+</svg>

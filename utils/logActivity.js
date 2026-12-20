@@ -1,20 +1,20 @@
 const db = require('../db/models');
 import { getUserId } from './verification.js';
 
-// פונקציה לרישום פעילות משתמש
 export const logActivity = async ({ req, action, targetType, targetId, transaction }) => {
     try {
-        // חילוץ ה-IP של המשתמש מהבקשה
-        let ip = req.headers.get('x-forwarded-for') || req.ip || "unknown";
+        let ip = req.headers.get('x-forwarded-for') || req.ip || 'unknown';
         if (ip.includes(',')) {
             ip = ip.split(',')[0].trim();
         }
 
-
         const userId = await getUserId(req);
         if (!userId) {
-            return `[AuditLog] Action ${action} performed by unauthenticated user/guest.`;
+            const err = new Error('User not authenticated. Cannot log activity.');
+            err.status = 401;
+            throw err;
         }
+
         await db.ActivityLog.create(
             {
                 userId,
@@ -26,9 +26,10 @@ export const logActivity = async ({ req, action, targetType, targetId, transacti
             transaction ? { transaction } : undefined
         );
 
-        return null; // הכל תקין
+        return { success: true };
     } catch (error) {
-        // מחזיר שגיאה כדי שהטרנזקציה (אם קיימת) תדע לבצע rollback
-        return "Critical: Failed to write audit log: " + error.message;
+        const err = new Error(`Failed to log activity: ${error.message}`);
+        err.status = error.status || 500;
+        throw err;
     }
 };

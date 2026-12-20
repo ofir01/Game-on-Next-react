@@ -2,6 +2,7 @@ import { WarningService } from './WarningService';
 import { UserService } from './UserService';
 import { withTransaction } from '../../utils/runAuditedTransaction';
 import { logActivity } from '../../utils/logActivity';
+import { createError } from './createError';
 
 
 const db = require('../../db/models');
@@ -65,7 +66,7 @@ export const CommentService = {
     // יצירת תגובה חדשה עם בדיקות מניעת כפילות/תגובה עצמית
     create: async ({ userId, gameId, content, parentId }) => {
         const user = await UserService.getUserById(userId);
-        if (!user) return { error: 'USER_NOT_FOUND' };
+        if (!user) return { error: 'USER NOT FOUND' };
 
         //אם זה תגובת אב, נבדוק שהיא לא קיימת
         if (!parentId) {
@@ -95,89 +96,103 @@ export const CommentService = {
 
     // מחיקת תגובה
     delete: async (commentId, adminId, warningReason, sendWarning, req) => {
-        //טרנזקציה
-        const data = await withTransaction(async (t) => {
-            const comment = await db.Comment.findByPk(commentId, { transaction: t });
-            if (!comment) return { error: 'NOT_FOUND' };
-            const user = await UserService.getUserById(adminId);
-            const isOwner = String(comment.userId) === String(adminId);
-            const isAdmin = user?.role === 'ADMIN';
-
-            if (!isOwner && !isAdmin) return { error: 'FORBIDDEN' };
-
-            comment.isDeleted = true;
-            await comment.save({ transaction: t });
-
-            let userBanned = false;
-            let warningCount = 0;
-            let authorEmail = null;
-            let warningResult = null;
-            let alreadyMaxWarnings = null;
-            // אם מדובר באדמין שמספק סיבה, ניצור אזהרה למשתמש
-            if (isAdmin && sendWarning === 'true' && !isOwner) {
-                // שליפת כותב התגובה כדי לקחת את האימייל שלו!
-                const commentAuthor = await UserService.getUserById(comment.userId);
-                if (commentAuthor) {
-                    authorEmail = commentAuthor?.email;
-                }
-                //ספירה,ויצירת אזהרה בטבלה
-                warningResult = await WarningService.create({ userId: comment.userId, adminId, reason: warningReason }, t);
-                warningCount = warningResult.warningCount;
-                userBanned = warningResult.userBanned;
-                alreadyMaxWarnings = warningResult.alreadyMaxWarnings;
-
-                if (warningResult?.error) {
-                    const err = new Error(warningResult.error);
-                    err.status = 404;
-                    throw err;
-                }
-
-                //תיעוד במערכת
-                await logActivity({
-                    req,
-                    action: 'CREATE',
-                    targetType: 'warning',
-                    targetId: authorEmail,
-                    transaction: t,
-                });
-
-                //שליחת אזהרה לאימייל אוטומטי
-                let type = 'Warning';
-                if (warningCount === 2) {
-                    type = "Content_Removed";
-                } else if (userBanned) {
-                    type = "Banned";
-                }
-
-                if (authorEmail && userBanned) {
-                    await UserService.sendMessages({
-                        email: authorEmail,
-                        type,
-                        customMessage: warningReason,
-                        sendToAll: false
-                    });
-                }
-            }
-            return {
-                ...(warningResult || {}),
-                warningCount,
-                userBanned,
-                authorEmail,
-                alreadyMaxWarnings
-            };
-        });
-
-        if (data?.error) {
-            return { error: data.error };
+    const data = await withTransaction(async (t) => {
+        const comment = await db.Comment.findByPk(commentId, { transaction: t });
+        if (!comment) {
+            createError('comment NOT FOUND', 404);
         }
 
+        const user = await UserService.getUserById(adminId);
+        const isOwner = String(comment.userId) === String(adminId);
+        const isAdmin = user?.role === 'ADMIN';
+
+        if (!isOwner && !isAdmin) {
+            createError('FORBIDDEN', 400);
+        }
+
+        comment.isDeleted = true;
+        await comment.save({ transaction: t });
+
+        let userBanned = false;
+        let warningCount = 0;
+        let authorEmail = null;
+        let alreadyMaxWarnings = null;
+
+        // אם מדובר באדמין שמוסיף אזהרה לתגובה שאינה שלו
+        if (isAdmin && String(sendWarning) === 'true' && !isOwner) {
+            const commentAuthor = await UserService.getUserById(comment.userId);
+            authorEmail = commentAuthor?.email || null;
+
+            const warningResult = await WarningService.create(
+                { userId: comment.userId, adminId, reason: warningReason },
+                t
+            );
+
+            if (warningResult?.error) {
+                createError(warningResult.error, 404);
+            }
+
+            warningCount = warningResult?.warningCount ?? 0;
+            userBanned = Boolean(warningResult?.userBanned);
+            alreadyMaxWarnings = warningResult?.alreadyMaxWarnings ?? null;
+
+            await logActivity({
+                req,
+                action: 'CREATE',
+                targetType: 'warning',
+                targetId: authorEmail || String(comment.userId),
+                transaction: t,
+            });
+
+            let type = 'Warning';
+            if (userBanned) {
+                type = 'Banned';
+            } else if (warningCount === 2) {
+                type = 'Content_Removed';
+            }
+
+            // שליחת מייל בחסימה (או שנה ל: if (authorEmail && (userBanned || warningCount > 0)))
+            if (authorEmail && userBanned) {
+                await UserService.sendMessages({
+                    email: authorEmail,
+                    type,
+                    customMessage: warningReason,
+                    sendToAll: false,
+                });
+            }
+
+            return {
+                warningCount,
+                userBanned,
+                alreadyMaxWarnings,
+            };
+        }
+
+        if (isAdmin && String(sendWarning) === 'false') {
+            await logActivity({
+                req,
+                action: 'DELETE',
+                targetType: 'comment',
+                targetId: commentId,
+                transaction: t,
+            });
+        }
+
+        // מחזירים ערכי ברירת מחדל גם כשאין אזהרה, כדי ש-data תמיד יהיה אובייקט
         return {
-            success: true,
-            warningCount: data.warningCount,
-            userBanned: data.userBanned,
-            alreadyMaxWarnings: data.alreadyMaxWarnings,
+            warningCount: 0,
+            userBanned: false,
+            alreadyMaxWarnings: false,
         };
-    }
+    });
+
+    return {
+        success: true,
+        warningCount: data.warningCount,
+        userBanned: data.userBanned,
+        alreadyMaxWarnings: data.alreadyMaxWarnings,
+    };
+},
 
 };
 

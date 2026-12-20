@@ -15,18 +15,18 @@ export const useUserRating = (Slug) => {
         staleTime: 0,
     });
 
+    // מוטציה לעדכון דירוג המשתמש
     const mutation = useMutation({
         mutationFn: (rating) => UserRatingService.updateRating(Slug, rating),
         onSuccess: (newData) => {
             // 1. עדכון ידני של ה-Cache עם המבנה המדויק שהשרת מחזיר
-            queryClient.setQueryData(['userRating', Slug], newData); 
-            // 2. אופציונלי: ריענון כל השאילתות שקשורות לנתוני המשחק הזה
-            queryClient.invalidateQueries(['comments', Slug]); 
+            queryClient.setQueryData(['userRating', Slug], newData);
+            //  queryClient.invalidateQueries(['comments', Slug]);
+
         },
     });
 
     return {
-        // מחזירים את האובייקט המלא - הקומפוננטה כבר יודעת לפרק אותו
         userRating: ratingQuery.data,
         isLoading: ratingQuery.isLoading,
         rateGame: mutation.mutate,

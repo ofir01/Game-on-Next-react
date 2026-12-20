@@ -7,12 +7,12 @@ module.exports = (sequelize, DataTypes) => {
         },
         userId: {
             type: DataTypes.INTEGER,
-            allowNull: false,
+            allowNull: true,
             references: { model: 'Users', key: 'id' } // קשר לטבלת משתמשים
         },
         gameId: {
-            type:DataTypes.INTEGER,
-            allowNull: false,
+            type: DataTypes.INTEGER,
+            allowNull: true, // אם משחק נמחק , נשמור תיעוד שלו
             references: { model: 'Games', key: 'id' } // קשר לטבלת משחקים
         },
         pricePaid: {
@@ -22,7 +22,8 @@ module.exports = (sequelize, DataTypes) => {
         },
         transactionId: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
+            unique: true,
             comment: 'מזהה העסקה שהתקבל מחברת הסליקה'
         },
         status: {
@@ -35,8 +36,7 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DATE,
         }
     }, {
-       // tableName: 'purchases',
-        timestamps: true, 
+        timestamps: true,
     });
 
     Purchase.associate = (models) => {

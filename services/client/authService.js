@@ -45,7 +45,7 @@ export const authService = {
     getUsersRole: () => api.get('/api/admin/users'),
 
     // מחיקת משתמש לפי אימייל
-    deleteUser: (userEmail) => api.delete(`/api/admin/users/${userEmail}`),
+    // deleteUser: (userEmail) => api.delete(`/api/admin/users/${userEmail}`),
 
     // עדכון תפקיד של משתמש 
     updateUserRole: (email, role = null) => api.put(`/api/admin/users/${email}`, { role }),

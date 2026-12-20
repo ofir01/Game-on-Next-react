@@ -18,7 +18,6 @@ export async function GET(req) {
 
         const { games, totalItems } = await GameService.getAdvancedSearch(params);
 
-        //console.log(`Advanced Search Results:`, { games, totalItems });
         return NextResponse.json({
             games: games,
             pagination: {
@@ -30,11 +29,7 @@ export async function GET(req) {
         });
 
     } catch (error) {
-        console.error("Advanced Search API Error:", error);
-        return NextResponse.json({
-            error: "Failed to perform advanced search",
-            details: error.message
-        }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

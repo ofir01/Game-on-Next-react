@@ -1,22 +1,26 @@
 import { NextResponse } from 'next/server';
 import { CategoryService } from '../../../../services/server/CategoryService';
+import { withTransaction } from '../../../../utils/runAuditedTransaction';
+
 
 
 // POST - הוספה
 export async function POST(req) {
     try {
         const body = await req.json();
-
-        const category = await CategoryService.add(body.name);
-        //הקטגוריה כבר קיימת
-        if (!category) {
-            return NextResponse.json({ message: "The category already exists" }, { status: 409 });
-        }
-
-        return NextResponse.json(category, { status: 200 });
+        const data = await withTransaction(async (transaction) => {
+            return await CategoryService.create(body.name, transaction);
+        },
+            (res) => ({
+                req,
+                action: 'UPDATE',
+                targetType: 'category',
+                targetId: res.id,
+            })
+        );
+        return NextResponse.json({ message: "Category added successfully", data }, { status: 201 });
     } catch (error) {
-        console.error('Failed to add Category:', error);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

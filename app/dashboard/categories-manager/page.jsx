@@ -4,83 +4,104 @@ import { useState } from 'react';
 import Category from '../../Component/Category/Category';
 import { CheckCircle2 } from 'lucide-react';
 import { useCategories, useCategoriesActions } from "../../hooks/games/useCategories";
+import { CreateButton, UpdateButton, DeleteButton } from '../../Component/ActionButton/ActionButton';
 
 export default function CategoriesManager() {
-    const { data: categories = [], isLoading, isError, error } = useCategories();//מערך של קטגוריות
-    const { createCategory, deleteCategory, updateCategory } = useCategoriesActions();//API לביצוע שינויים
+    const { data: categories = [], isLoading, isError, error } = useCategories(); // מערך של קטגוריות
+    const { createCategory, deleteCategory, updateCategory } = useCategoriesActions(); // API לביצוע שינויים
 
-    const [selectedCategory, setSelectedCategory] = useState(null);//בחירת קטגוריה
-    const [newCategory, setNewCategory] = useState('');//בתיבה של השם בשביל יצירת קטגוריה חדשה
-    const [editValue, setEditValue] = useState('');//בתיבה של השם בשביל עריכה או מחיקה
+    const [selectedCategory, setSelectedCategory] = useState(null); // בחירת קטגוריה
+    const [newCategory, setNewCategory] = useState(''); // תיבת שם ליצירת קטגוריה חדשה
+    const [editValue, setEditValue] = useState(''); // תיבת שם לעריכה
 
-
-    //מוסיף ומוריד בחירה מתוך משתנה יחיד
+    // מוסיף ומוריד בחירה מתוך משתנה יחיד
     const handleToggle = (id) => {
+        updateCategory.reset();
+        deleteCategory.reset();
+
         setSelectedCategory((prev) => {
             if (prev === id) {
                 setEditValue('');
                 return null; // מאפשר ביטול בחירה
             }
-            const cat = categories.find(c => c.id === id);//בשביל להוציא את השם שנבחר
+            const cat = categories.find(c => c.id === id);
             if (cat) setEditValue(cat.name);
 
             return id;
         });
     };
 
-    // CREATE
-    const handleCreate = async () => {
-        const name = newCategory.trim();
-        if (!name) return;
-
-        // בדיקת כפילויות אצל הלקוח 
-        if (chckExists(name)) {
-            return;
-        }
-
-        await createCategory.mutateAsync(name);//שליחה לשרת
-        setNewCategory('');
-    };
-
-    // בדיקת כפילויות אצל הלקוח 
-    function chckExists(name) {
-        const exists = categories.some(c => c.name.toLowerCase().trim() === name.toLowerCase().trim());
+    // בדיקת כפילויות אצל הלקוח (מתעלם מהקטגוריה הנבחרת בעת עריכה)
+    function checkExists(name, ignoreId = null) {
+        const exists = categories.some(
+            c => c.id !== ignoreId && c.name.toLowerCase().trim() === name.toLowerCase().trim()
+        );
         if (exists) {
             alert('Category already exists');
         }
         return exists;
     }
 
-    // UPDATE 
+    // CREATE
+    const handleCreate = async () => {
+        const name = newCategory.trim();
+        if (!name || checkExists(name)) return;
+
+        try {
+            await createCategory.mutateAsync(name); // שליחה לשרת
+            setNewCategory('');
+            setTimeout(() => createCategory.reset(), 1500);
+        } catch (err) {
+            // השגיאה מטופלת ב-api-client וב-status של המוטציה
+        }
+    };
+
+    // UPDATE
     const handleUpdate = async () => {
         const name = editValue.trim();
-        //אם לא קיים או השורה ריקה
-        if (!selectedCategory || !name) return;
+        if (!selectedCategory || !name || checkExists(name, selectedCategory)) return;
 
+        try {
+            await updateCategory.mutateAsync({
+                id: selectedCategory,
+                name
+            });
 
-        // בדיקת כפילויות אצל הלקוח 
-        if (chckExists(name)) {
-            return;
+            setTimeout(() => {
+                setSelectedCategory(null);
+                setEditValue('');
+                updateCategory.reset();
+            }, 1200);
+        } catch (err) {
+            // משאיר את הפאנל פתוח כדי להציג את מצב השגיאה בכפתור
         }
-
-        await updateCategory.mutateAsync({
-            id: selectedCategory,
-            name
-        });
-
-        setSelectedCategory(null);
-        setEditValue('');
     };
 
     // DELETE
     const handleDelete = async () => {
         if (!selectedCategory) return;
 
-        await deleteCategory.mutateAsync(selectedCategory);
+        try {
+            await deleteCategory.mutateAsync(selectedCategory);
 
-        setSelectedCategory(null);
-        setEditValue('');
+            setTimeout(() => {
+                setSelectedCategory(null);
+                setEditValue('');
+                deleteCategory.reset();
+            }, 1200);
+        } catch (err) {
+            // משאיר את הפאנל פתוח כדי להציג את מצב השגיאה בכפתור
+        }
     };
+
+    const isBusy =
+        createCategory.status === 'pending' ||
+        updateCategory.status === 'pending' ||
+        deleteCategory.status === 'pending';
+
+    const isEditValid = Boolean(selectedCategory) && Boolean(editValue.trim()) && !isBusy;
+    const isDeleteValid = Boolean(selectedCategory) && !isBusy;
+    const isCreateValid = Boolean(newCategory.trim()) && !isBusy;
 
     return (
         <div className="min-h-screen bg-[#050816] text-white p-6 flex justify-center">
@@ -114,7 +135,7 @@ export default function CategoriesManager() {
                 {/* BODY */}
                 <div className="p-8 space-y-8">
 
-                    {/* EDIT */}
+                    {/* EDIT & DELETE */}
                     {selectedCategory && (
                         <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-6 space-y-4">
                             <h2 className="text-lg font-semibold text-cyan-300">
@@ -123,24 +144,25 @@ export default function CategoriesManager() {
 
                             <input
                                 value={editValue}
-                                onChange={(e) => setEditValue(e.target.value)}
+                                onChange={(e) => {
+                                    setEditValue(e.target.value);
+                                    if (updateCategory.isError) updateCategory.reset();
+                                }}
                                 className="w-full px-4 py-3 rounded-xl bg-[#0b1225] border border-white/10 focus:border-cyan-400 outline-none"
                             />
 
                             <div className="flex gap-3">
-                                <button
+                                <UpdateButton
                                     onClick={handleUpdate}
-                                    className="flex-1 py-2 rounded-xl bg-cyan-500/20 text-cyan-300"
-                                >
-                                    Update
-                                </button>
+                                    status={updateCategory.status}
+                                    isValid={isEditValid}
+                                />
 
-                                <button
+                                <DeleteButton
                                     onClick={handleDelete}
-                                    className="flex-1 py-2 rounded-xl bg-red-500/10 text-red-300"
-                                >
-                                    Delete
-                                </button>
+                                    status={deleteCategory.status}
+                                    isValid={isDeleteValid}
+                                />
                             </div>
                         </div>
                     )}
@@ -152,20 +174,24 @@ export default function CategoriesManager() {
                                 Create Category
                             </h2>
 
-                            <div className="flex gap-3">
+                            <div className="flex gap-3 items-center">
                                 <input
                                     value={newCategory}
-                                    onChange={(e) => setNewCategory(e.target.value)}
+                                    onChange={(e) => {
+                                        setNewCategory(e.target.value);
+                                        if (createCategory.isError) createCategory.reset();
+                                    }}
                                     className="flex-1 px-4 py-3 rounded-xl bg-[#0b1225] border border-white/10"
                                     placeholder="New category..."
                                 />
 
-                                <button
-                                    onClick={handleCreate}
-                                    className="px-6 rounded-xl bg-purple-500/20 text-purple-300"
-                                >
-                                    Create
-                                </button>
+                                <div className="w-48 shrink-0">
+                                    <CreateButton
+                                        onClick={handleCreate}
+                                        status={createCategory.status}
+                                        isValid={isCreateValid}
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}

@@ -1,12 +1,12 @@
 "use client";
-import { Play, Heart, Eye, Clock, Lock } from 'lucide-react';
+import { Play, Heart, Eye, Clock, Lock, MessageSquare } from 'lucide-react';
 import DataHandler from '../../Component/DataHandler/DataHandler.jsx';
 import { useGameSlug } from "../../hooks/games/useGame.js";
 import { useParams } from 'next/navigation';
 import Description from './Description';
-import GameScreenshots from '../../Component/Screenshots/GameScreenshots';
+import GameImagesGallery from '../../Component/gameImagesGallery/GameImagesGallery.jsx';
 import Tabs from '../../Component/Tabs/Tabs';
-import Card from '../../Component/game/Card/Card.jsx';
+import SimilarGamesSection from './SimilarGamesSection.jsx';
 import Breadcrumbs from '../../Component/Breadcrumbs/Breadcrumbs';
 import GameComments from '../../Component/Comment/GameComments';
 import { useAuth } from '../../Context/AuthContext';
@@ -17,6 +17,9 @@ import FuturisticGameResultsTable from './FuturisticGameResultsTable';
 import { useGameTopWinners } from '../../hooks/games/useGameSession.js';
 import { useGetPaymentStatus } from '../../hooks/games/usePurchaseGame.js';
 import PurchaseButton from '../../Component/SecurePayment/PurchaseButton.jsx';
+import EditingGame from '../../Component/game/Card/EditingGame.jsx';
+import DeleteGame from '../../Component/game/Card/DeleteGame.jsx';
+import { useGameActions } from '../../hooks/games/useGame';
 
 import Link from 'next/link';
 
@@ -33,18 +36,20 @@ const storeGameSessionIdentity = (gameId) => {
 
 
 export default function GameDetailsPage() {
+    const { updateGame } = useGameActions();
+
     const params = useParams();
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const { data: gamesData, isLoading: isGamesLoading, isError: isErrorHome } = useGameSlug(params.Slug);
     const { data: topWinners = [], isLoading: isTopWinnersLoading, isError: isTopWinnersError } = useGameTopWinners({ gameId: gamesData?.id });
 
 
-    
+
 
     // הגדרת הטאבים
     const myTabs = {
         "Description": <Description description={gamesData?.description} />,
-        "Screenshots": <GameScreenshots screenshots={gamesData?.screenshots} />,
+        "Screenshots": <GameImagesGallery imagesGallery={gamesData?.imagesGallery} />,
         "Top Winners": (
             <FuturisticGameResultsTable
                 data={topWinners}
@@ -176,6 +181,14 @@ export default function GameDetailsPage() {
                                     />
                                 )}
 
+                                {isAdmin && (
+                                    <div className="flex flex-row items-center gap-1.5">
+                                       <EditingGame game={gamesData} mode="edit" Mutation={updateGame} />
+                                         <DeleteGame game={gamesData} />
+                                    </div>
+                                )}
+
+
                                 {/* הודעה למשתמשים לא מחוברים */}
                                 {!isLoggedIn && (
                                     <span className="flex items-center gap-2 text-xs text-gray-500 font-medium italic">
@@ -230,15 +243,14 @@ export default function GameDetailsPage() {
                                 משחקים דומים
                             </h3>
 
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                {gamesData?.similarGames?.map(sg => (
-                                    <Card
-                                        key={sg.id}
-                                        game={sg}
-                                        variant="compact"
-                                    />
-                                ))}
-                            </div>
+                            <SimilarGamesSection similarGames={gamesData?.similarGames} />
+
+                        </div>
+
+                        <div className="mb-8 border-b border-gray-800 pb-4">
+                            <h3 className="text-3xl font-black text-white flex items-center gap-3">
+                                <MessageSquare className="text-indigo-500" /> Community Voice
+                            </h3>
                         </div>
 
                         {!isGamesLoading && <GameComments />}

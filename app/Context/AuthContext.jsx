@@ -5,6 +5,7 @@ import { useUserProfile } from '../hooks/user/useUserProfile';
 import { authService } from '../../services/client/authService';
 import { toast } from 'sonner';
 
+//זיכרון גלובלי
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -20,6 +21,7 @@ export const AuthProvider = ({ children }) => {
     return result.data;
   }, [queryClient, refetch]);
 
+  //שומר פונקציה בזיכרון
   const login = useCallback(async () => {
     await refreshUser();
   }, [refreshUser]);
@@ -49,6 +51,7 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user]);
 
+  //שומר תוצאה בזיכרון
   const value = useMemo(() => ({
     user,
     loading: isLoading,
@@ -63,19 +66,11 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
-    /*
-    //בפעם הראשונה גורם לכל האתר להמתין עד שיאושר אם המשתמש הוא אדמין או לא, לפני הצגת הדף
-    <AuthContext.Provider value={value}>
-      {isLoading ? (
-        <div className="flex items-center justify-center h-screen bg-slate-950">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-purple-500"></div>
-        </div>
-      ) : children}
-    </AuthContext.Provider>
-    */
+
   );
 };
 
+//שולף וקורא את המידע מתוך ה-Context שנוצר
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within an AuthProvider");

@@ -8,7 +8,7 @@ import { parsePagination } from '../../../../utils/parsePagination';
  */
 export async function GET(req) {
     const userId = await getUserId(req);
-    if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     try {
         // ניתוח פרמטרי דף (Pagination) מתוך הבקשה
@@ -25,8 +25,7 @@ export async function GET(req) {
         return NextResponse.json(wishlistMap, { status: 200 });
 
     } catch (error) {
-        console.error("[WISHLIST_GET_ERROR]", error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -36,11 +35,9 @@ export async function GET(req) {
  */
 export async function POST(req) {
     const userId = await getUserId(req);
-    if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     try {
-
         const body = await req.json();
         const { gameId } = body;
 
@@ -51,11 +48,10 @@ export async function POST(req) {
         // הפעלה של פונקציית ה-Toggle מהשירות
         const result = await UserWishlistService.toggle(userId, gameId);
 
-        return NextResponse.json(result);
+        return NextResponse.json(result, { status: 200 });
 
     } catch (error) {
-        console.error("[WISHLIST_POST_ERROR]", error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

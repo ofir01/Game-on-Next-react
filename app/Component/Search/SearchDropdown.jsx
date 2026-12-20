@@ -178,7 +178,7 @@ export default function SearchDropdown({ data, isLoading, isVisible, onItemClick
                                     return (
                                         <Link
                                             key={cat.id}
-                                            href={`/Search?categories=${cat.name.toLowerCase()}`}
+                                            href={`/Search?categories=${cat.name}`}
                                             onClick={() => onItemClick?.()}
                                             className={`group relative flex items-center justify-between p-4 h-[65px] rounded-xl bg-gradient-to-br border shadow-inner transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] ${style.bg}`}
                                         >

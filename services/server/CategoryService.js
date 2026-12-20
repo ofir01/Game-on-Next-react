@@ -1,5 +1,7 @@
 const db = require('../../db/models');
 
+import { createError } from './createError.js'
+
 export const CategoryService = {
     // GET_ALL + SEARCH 
     getAll: async (query) => {
@@ -15,26 +17,31 @@ export const CategoryService = {
     },
 
     // CREATE
-    add: async (name) => {
+    create: async (name, transaction) => {
         const normalized = name.trim().toLowerCase();
 
+        //בדיקה אם כבר קיים אצל מישהו אחר שם כזה
         const existing = await db.Category.findOne({
             where: db.Sequelize.where(
                 db.Sequelize.fn('LOWER', db.Sequelize.col('name')),
                 normalized
             ),
+            transaction
         });
-        if (existing) { return false; }
+        if (existing) { createError('The category already exists', 409); }
 
-        await db.Category.create({ name: name.trim() });
-        return true;
+        const data = await db.Category.create(
+            { name: name.trim() },
+            { transaction }
+        );
+        return data;
     },
 
     // UPDATE
-    update: async (id, name) => {
+    update: async (id, name, transaction) => {
         const normalized = name.trim().toLowerCase();
 
-        // בדיקה אם שם כבר קיים אצל מישהו אחר
+        // בדיקה אם שם כבר קיים אצל מישהו אחר, ומחריגים את השם עצמו לפי ה ID
         const existing = await db.Category.findOne({
             where: db.Sequelize.and(
                 db.Sequelize.where(
@@ -44,26 +51,33 @@ export const CategoryService = {
                 {
                     id: { [db.Sequelize.Op.ne]: id }
                 }
-            )
-        });
+            ),
+            transaction
+        },);
 
-        if (existing) {
-            return false;
-        }
+        if (existing) { createError('The category already exists', 409); }
 
         const [updatedRows] = await db.Category.update(
             { name: name.trim() },
-            { where: { id } }
+            {
+                where: { id },
+                transaction
+            },
         );
+
+        if (updatedRows === 0) { createError('Failed to update category', 404); }
 
         return updatedRows > 0;//האם עודכן בהצלחה
     },
 
     // DELETE
-    delete: async (id) => {
+    delete: async (id, transaction) => {
         const deletedCount = await db.Category.destroy({
             where: { id },
+            transaction
         });
+
+        if (deletedCount === 0) { createError('Category not found', 404); }
 
         return deletedCount > 0;
     },

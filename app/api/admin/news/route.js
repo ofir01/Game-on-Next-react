@@ -1,38 +1,33 @@
 import { NextResponse } from 'next/server';
-import { logActivity } from '../../../../utils/logActivity';
 import { NewsService } from '../../../../services/server/NewsService';
+import { withTransaction } from '../../../../utils/runAuditedTransaction';
 
-// שירות ניוז - כולל יצירה, עדכון ומחיקה
+// יצירת חדשות
 export async function POST(req) {
     try {
         const body = await req.json();
 
-        // ולידציה - בדיקה שכל שדות החובה קיימים בבקשה
         if (!body.title) {
-            return NextResponse.json({ message: "Missing title" }, { status: 400 });
+            return NextResponse.json({ error: "Missing title" }, { status: 400 });
         }
 
-        // ביצוע היצירה דרך השירות
-        const newNews = await NewsService.create(body);
-
-        // רישום הפעולה במערכת הלוגים
-        const log = await logActivity({
-            req,
-            action: 'CREATE',
-            targetType: 'News',
-            targetId: newNews.id
-        });
-
-        if (log) {
-            return NextResponse.json({ message: log }, { status: 400 });
-        }
+        const data = await withTransaction(async (transaction) => {
+            return await NewsService.create(body, transaction);
+        },
+            (res) => ({
+                req,
+                action: 'CREATE',
+                targetType: 'News',
+                targetId: res?.id,
+            })
+        );
 
         return NextResponse.json(
-            { message: "News created successfully", news: newNews },
+            { message: "News created successfully", news: data },
             { status: 201 }
         );
 
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

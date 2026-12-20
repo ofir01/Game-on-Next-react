@@ -1,3 +1,4 @@
+//כדי לא לדרוס משתנים של המשחקים עצמם
 (function () {
     if (typeof window === 'undefined') return;
     const ENDPOINT = '/api/game-session';
@@ -124,6 +125,7 @@
 
         // במקרה שהשחקן סוגר את הטאב או בורח באמצע - שולחים דיווח נטישה בטוח ברקע
         const abandon = () => {
+
             if (!safeGameId || !sessionId || closing) return;
             closing = true;
 
@@ -144,13 +146,27 @@
         };
 
         // תופס כשהמשתמש עובר לטאב אחר או סוגר את הדפדפן ומפעיל נטישה אוטומטית
-        const handleVisibilityChange = () => {
-            if (document.visibilityState === 'hidden' && sessionId && !closing) {
+        /* const handleVisibilityChange = () => {
+             if (document.visibilityState === 'hidden' && sessionId && !closing) {
+                 abandon();
+             }
+         };
+ 
+         window.addEventListener('visibilitychange', handleVisibilityChange);*/
+
+        //תופס רק כאשר משתמש משנה דף באותו התאב
+        const handlePageHide = (event) => {
+            // נשלח רק כשהעמוד באמת עוזב/נסגר, ולא סתם בהחלפת לשונית ברקע
+            if (sessionId && !closing) {
                 abandon();
             }
         };
 
-        window.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('pagehide', handlePageHide);
+
+        // לסגירת תאב
+        //offline - להתנתקות מהרשת
+        //Timeout - יש להוסיף בשרת לסשן פתוח
 
         const tracker = {
             start,

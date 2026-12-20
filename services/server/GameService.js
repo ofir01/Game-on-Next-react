@@ -3,77 +3,184 @@ const db = require('../../db/models');
 import { Op, Sequelize } from 'sequelize';
 import { formatGameCard } from '../../utils/formatGameCard';
 import { getFavoriteCountLiteral, getAvgRatingLiteral, getCommonInclude, getHardQuery } from './gameQueries';
+import { createError } from './createError.js'
 
-
-/**
- * מחזיר אובייקט נקי ובסיסי לשאילתות רזות (למשל חיפוש מהיר או קרוסלה)
- */
-const getBaseQuery = () => ({
-    attributes: ['id', 'title', 'imageUrl', 'price'],
-    order: [['updatedAt', 'DESC']],
-    distinct: true
-});
-
-
+//  עדכון משחק כולל קטגוריות - מחולק לשני שלבים: עדכון בסיסי ואז עדכון הקטגוריות והגלריה
+const normalizeDate = (val) => {
+    if (!val) return null;
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? String(val) : d.toISOString().slice(0, 10);
+};
 
 //הוספה/עדכון/מחיקה - של משחק
 export const GameService = {
     // יצירת משחק חדש כולל חיבור לקטגוריות - כל התהליך בתוך טרנזקציה
-    create: async (gameData, categoryIds) => {
-        // מריצים את כל התהליך בתוך טרנזקציה
-        return await db.sequelize.transaction(async (t) => {
+    create: async (gameData, selectedCategories, imagesGallery, transaction) => {
 
-            // 1. יצירת המשחק
-            const newGame = await db.Games.create(gameData, { transaction: t });
+        // 1. יצירת המשחק
+        const newGame = await db.Games.create(gameData, { transaction });
 
-            // 2. חיבור הקטגוריות (טבלת מעבר)
-            if (categoryIds && categoryIds.length > 0) {
-                await newGame.setCategories(categoryIds, { transaction: t });
-            }
-
-            return newGame;
-        });
-    },
-
-    // עדכון משחק כולל קטגוריות - מחולק לשני שלבים: עדכון בסיסי ואז עדכון הקטגוריות
-    update: async (id, body) => {
-        const { selectedCategoryIds, updatedAt, categories, ...gameData } = body;
-
-        // 1. עדכון בסיסי
-        const [updatedRows] = await db.Games.update(gameData, {
-            where: { id: id }
-        });
-
-        if (updatedRows === 0) return { error: "GAME_NOT_FOUND" };
-
-        // 2. עדכון קטגוריות
-        const game = await db.Games.findByPk(id);
-        if (selectedCategoryIds && Array.isArray(selectedCategoryIds)) {
-            await game.setCategories(selectedCategoryIds);
+        // 2. חיבור הקטגוריות (טבלת מעבר)
+        if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
+            await newGame.setCategories(selectedCategories, { transaction });
         }
 
-        return { success: true };
+        // 3. הוספת תמונות חדשות לטבלת game_images
+        if (Array.isArray(imagesGallery) && imagesGallery.length > 0) {
+            const imageRows = imagesGallery.map(url => ({
+                gameId: newGame.id,
+                url
+            }));
+
+            // שימוש ב-bulkCreate עם אפשרות ignoreDuplicates כדי למנוע שגיאות במידה ויש תמונות כפולות
+            await db.GameImages.bulkCreate(imageRows, {
+                transaction,
+                ignoreDuplicates: true
+            });
+        }
+        return newGame;
     },
-    // מחיקת משחק - פשוט מבצע מחיקה לפי ID
-    delete: async (id) => {
+
+    update: async (id, body, transaction) => {
+        const { id: _ignoreId, categoryIds, imagesGallery, ...gameData } = body;
+
+        const nextCategoryIds = categoryIds ?? selectedCategoryIds ?? selectedCategories;
+
+        const rawGame = await GameService.getGameWithRelationsById(id, transaction);
+        const plainGame = rawGame?.get?.({ plain: true }) || rawGame;
+
+        if (!plainGame) { createError('GAME NOT FOUND', 404); }
+
+        // 1. בדיקת שינוי בשדות המשחק
+        const fieldChanged = Object.entries(gameData).some(([key, newValue]) => {
+            if (newValue === undefined) return false;
+            const oldValue = plainGame[key];
+
+            if ((oldValue === null || oldValue === '') && (newValue === null || newValue === '')) {
+                return false;
+            }
+
+            if (key === 'price') {
+                return Number(oldValue ?? 0) !== Number(newValue);
+            }
+
+            if (key === 'releaseDate') {
+                return normalizeDate(oldValue) !== normalizeDate(newValue);
+            }
+
+            return oldValue !== newValue;
+        });
+
+        // 2. בדיקת שינוי בקטגוריות
+        let categoryChanged = false;
+        if (Array.isArray(nextCategoryIds)) {
+            const currentSet = new Set((plainGame.categories || []).map((c) => Number(c.id)));
+            const nextSet = new Set(nextCategoryIds.map(Number));
+
+            categoryChanged =
+                currentSet.size !== nextSet.size ||
+                [...nextSet].some((cid) => !currentSet.has(cid));
+        }
+
+        // 3. בדיקת שינוי בתמונות הגלריה (הוספה, הסרה או שינוי סדר/פריטים)
+        let imagesChanged = false;
+        if (Array.isArray(imagesGallery)) {
+            const currentUrls = (plainGame.images || []).map((img) => img.url).sort();
+            const nextUrls = [...imagesGallery].sort();
+
+            imagesChanged =
+                currentUrls.length !== nextUrls.length ||
+                currentUrls.some((val, i) => val !== nextUrls[i]);
+        }
+
+        const hasChanges = fieldChanged || categoryChanged || imagesChanged;
+
+        // אין שינויים בכלל -> זריקת שגיאה (מבטל טרנזקציה ולא רושם לוג)
+        if (!hasChanges) {
+            const err = new Error('No changes detected');
+            err.status = 400;
+            throw err;
+        }
+
+        // 4. שמירת שדות המשחק
+        if (fieldChanged && Object.keys(gameData).length > 0) {
+            const [updatedRows] = await db.Games.update(gameData, {
+                where: { id },
+                transaction,
+            });
+
+            if (updatedRows === 0) { createError('GAME NOT FOUND', 404); }
+        }
+
+        // 5. שמירת קטגוריות
+        if (categoryChanged && Array.isArray(nextCategoryIds)) {
+            const updatedGame = await GameService.getGameById(id, transaction);
+            await updatedGame.setCategories(nextCategoryIds, transaction);
+        }
+
+        // 6. שמירת גלריית התמונות (החלפה מלאה בתוך הטרנזקציה: הוספה / הסרה / שינוי)
+        if (imagesChanged && Array.isArray(imagesGallery)) {
+            await db.GameImages.destroy({
+                where: { gameId: id },
+                transaction,
+            });
+
+            if (imagesGallery.length > 0) {
+                const rowsToInsert = imagesGallery.map((url) => ({
+                    gameId: id,
+                    url,
+                }));
+
+                await db.GameImages.bulkCreate(rowsToInsert, transaction);
+            }
+        }
+
+        return true;
+    },
+
+    // מחיקת משחק לפי ID
+    delete: async (id, transaction) => {
         const deletedCount = await db.Games.destroy({
-            where: { id: id }
+            where: { id },
+            transaction,
         });
 
         // מחזירים true אם נמחק, false אם לא נמצא
+        if (deletedCount === 0) { createError('GAME NOT FOUND', 404); }
         return deletedCount > 0;
     },
 
-    // שליפת ID של משחק לפי Slug (כותרת) - שימושי ליצירת קישורים או בדיקות
+    // שליפת של משחק לפי ID 
     getGameById: async (id) => {
         const game = await db.Games.findByPk(id);
         return game || null;
     },
 
-    // שליפת Slug של משחק לפי ID - שימושי ליצירת קישורים או בדיקות
+    // שליפת  של משחק לפי Slug 
     getGameSlug: async (slug) => {
         const game = await db.Games.findOne({ where: { title: slug } });
-        return game ? game.id : null;
+        return game || null;
+    },
+
+    // שליפת משחק כולל קטגוריות ותמונות לפי ID - שימושי לעמוד פרטי המשחק
+    getGameWithRelationsById: async (id) => {
+        const game = await db.Games.findByPk(id, {
+            include: [
+                {
+                    model: db.Category,
+                    as: 'categories',
+                    attributes: ['id', 'name'],
+                    through: { attributes: [] }
+                },
+                {
+                    model: db.GameImages,
+                    as: 'images',
+                    attributes: ['gameId', 'url']
+                }
+            ],
+        });
+
+        return game || null;
     },
 
 
@@ -114,7 +221,7 @@ export const GameService = {
 
         return {
             ...gameData,
-            screenshots: game.images?.map(i => i.url) || [],
+            imagesGallery: game.images?.map(i => i.url) || [],
             likeCount: parseInt(game.get('favoriteCount') || 0)
         };
     },
@@ -151,7 +258,9 @@ export const GameService = {
     // חיפוש מהיר - מחזיר משחקים שמתחילים באותיות שהוקלדו (לשימוש ב-autocomplete)
     searchGames: async (searchTerm, limit = 4) => {
         const games = await db.Games.findAll({
-            ...getBaseQuery(),
+            attributes: ['id', 'title', 'imageUrl', 'price'],
+            order: [['updatedAt', 'DESC']],
+            distinct: true,
             where: Sequelize.where(
                 Sequelize.fn('LOWER', Sequelize.col('title')),
                 { [Op.startsWith]: searchTerm.toLowerCase() }
@@ -162,6 +271,7 @@ export const GameService = {
     },
     //חיפוש מהיר - חיפוש קטגוריות שמתחילות באותיות שהוקלדו (לשימוש ב-autocomplete)
     searchCategories: async (searchTerm, limit = 3) => {
+        //מספק מתודות ופונקציות עזר כדי לבנות שאילתות, פונקציות, והפניות לעמודות בצורה מסודרת
         const { Op, Sequelize } = require('sequelize');
 
         return await db.Category.findAll({
@@ -179,7 +289,7 @@ export const GameService = {
             attributes: [
                 'id',
                 'name',
-                [db.sequelize.fn('COUNT', db.sequelize.col(`games.id`)), "gamescount"]
+                [db.sequelize.fn('COUNT', db.sequelize.col(`games.id`)), "gamesCount"]
             ],
             group: ['Category.id', 'Category.name'],
             subQuery: false,
@@ -205,6 +315,7 @@ export const GameService = {
         }
 
         // לוגיקה של מחיר סופי
+        //שאילתא על תנאי WHEN,THEN,ELSE
         const effectivePriceQuery = `
             CASE 
                 WHEN "discountPercentage" > 0 AND ("discountUntil" IS NULL OR "discountUntil" > NOW()) 
@@ -213,6 +324,7 @@ export const GameService = {
             END
         `;
 
+        //literal- הכנסת הערך ללא ניקוי
         if (minPrice || maxPrice) {
             const priceConditions = [];
             if (minPrice) {
@@ -261,8 +373,7 @@ export const GameService = {
             order: order,
             limit: limit,
             offset: offset,
-            // השילוב הקריטי:
-            subQuery: true
+            subQuery: true// עטיפת תת שאילתא
         });
 
 
@@ -290,6 +401,7 @@ export const GameService = {
         return games.map(formatGameCard);
     },
 
+    // המשחקים עם הציונים הגבוהים ביותר
     getTopRatedGames: async (limit, offset = 0) => {
         const games = await db.Games.findAll({
             ...getHardQuery(),
@@ -300,6 +412,7 @@ export const GameService = {
         return games.map(formatGameCard);
     },
 
+    // המשחקים החדשים ביותר
     getHomeStats: async () => {
         const [gamesCount, usersCount, categoriesCount, upcomingCount] = await Promise.all([
             db.Games.count(),
@@ -344,6 +457,7 @@ export const GameService = {
         });
     },
 
+    // המשחקים שצפויים לצאת בקרוב (COMING SOON או תאריך עתידי)
     getUpcomingGames: async (limit = 4, offset = 0) => {
         const games = await db.Games.findAll({
             ...getHardQuery(),

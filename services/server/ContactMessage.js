@@ -12,12 +12,11 @@ export const contactService = {
                 message: formData.message,
                 userIp: technicalData.userIp,
                 userAgent: technicalData.userAgent,
-                userId: technicalData.userId, // ה-ID שקיבלנו מהבדיקה בשרת
+                userId: technicalData.userId,
                 status: 'NEW'
             });
         } catch (error) {
-            console.error("Database Save Error:", error);
-            throw new Error("שגיאה בשמירת הנתונים במסד הנתונים");
+            throw new Error(error.message);
         }
     }
 };

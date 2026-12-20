@@ -143,8 +143,8 @@ export default function Home() {
       {/* סקציה של קהילה */}
       <CommunitySection />
 
-      {/* סקציה של כותרת תחתונה */}
-      <HomeBottomSection />
+      {/* סקציה של כותרת תחתונה  <HomeBottomSection />*/}
+     
 
     </main>
   );

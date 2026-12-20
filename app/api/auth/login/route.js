@@ -11,17 +11,16 @@ export async function POST(req) {
 
     // --- אימות קלט (ולידציה) ---
     const emailError = validateInput({ email });
-    if (emailError) return NextResponse.json({ message: emailError }, { status: 400 });
+    if (emailError) return NextResponse.json({ error: emailError }, { status: 400 });
 
     const passError = validateInput({ password });
-    if (passError) return NextResponse.json({ message: passError }, { status: 400 });
+    if (passError) return NextResponse.json({ error: passError }, { status: 400 });
 
     // --- קריאה ל-Service ---
     const result = await AuthService.login(email, password);
-
     // --- טיפול בשגיאות מה-Service ---
     if (result.error) {
-      return NextResponse.json({ message: result.error }, { status: 404 });
+      return NextResponse.json({ error: result.error }, { status: 404 });
     }
 
     // --- הצלחה ---
@@ -31,7 +30,6 @@ export async function POST(req) {
     );
 
   } catch (error) {
-    console.error("LOGIN API ERROR:", error);
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: error.status || 500 });
   }
 }

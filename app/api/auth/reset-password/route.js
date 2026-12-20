@@ -10,17 +10,11 @@ export async function POST(req) {
 
         // 1. וולידציה של הנתונים שהתקבלו
         if (!token) {
-            return NextResponse.json({
-                error: 'TOKEN_REQUIRED',
-                message: 'חסר מזהה איפוס (טוקן)'
-            }, { status: 400 });
+            return NextResponse.json({ error: 'TOKEN_REQUIRED - Reset identifier (token) missing', }, { status: 400 });
         }
 
         if (!newPassword || newPassword.length < 6) {
-            return NextResponse.json({
-                error: 'INVALID_PASSWORD',
-                message: 'הסיסמה חייבת להכיל לפחות 6 תווים'
-            }, { status: 400 });
+            return NextResponse.json({ error: 'INVALID PASSWORD - The password must contain at least 6 characters.', }, { status: 400 });
         }
 
         // 2. קריאה לשירות שיצרנו
@@ -28,24 +22,17 @@ export async function POST(req) {
 
         // 3. טיפול בשגיאות מהשירות
         if (result.error) {
-            return NextResponse.json({
-                error: result.error,
-                message: result.error
-            }, { status: 400 });
+            return NextResponse.json({ error: result.error, }, { status: 400 });
         }
-    
+
 
         // 4. החזרת תשובה חיובית
         return NextResponse.json({
             success: true,
-            message: 'הסיסמה שונתה בהצלחה! כעת תוכל להתחבר עם הסיסמה החדשה.'
+            message: 'The password has been changed successfully! You can now log in with the new password.'
         }, { status: 200 });
 
     } catch (error) {
-        console.error('Reset Password API Error:', error);
-        return NextResponse.json({
-            error: 'SERVER_ERROR',
-            message: 'שגיאת שרת פנימית'
-        }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

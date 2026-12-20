@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אנימציית טעינה: סנכרון מערכת</title>
+    <!-- טעינת Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- טעינת פונט Heebo -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* הגדרות RTL וגופן גלובליות */
+        body {
+            font-family: 'Heebo', sans-serif;
+            direction: rtl;
+            text-align: right;
+            background-color: #0f172a; /* רקע כחול כהה (Slate Dark) */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+        }
+
+        /* 1. אנימציה לציון המרחף (תנועה מהירה, פתיחה וסגירה מהירה) */
+        @keyframes grade-data-burst {
+            0% { 
+                transform: translateY(20px) scale(0.6) perspective(100px) rotateX(20deg); 
+                opacity: 0; 
+                text-shadow: 0 0 5px #38bdf8;
+            }
+            10% {
+                 opacity: 1;
+                 transform: translateY(0px) scale(1) perspective(100px) rotateX(0deg);
+                 text-shadow: 0 0 10px #38bdf8; /* אפקט ניאון חזק */
+                 animation-timing-function: ease-out;
+            }
+            40% {
+                opacity: 1;
+                transform: translateY(-40px) scale(0.9) perspective(100px) rotateX(-5deg);
+            }
+            100% { 
+                transform: translateY(-100px) scale(0.4) perspective(100px) rotateX(-10deg); 
+                opacity: 0; 
+                filter: blur(4px);
+            }
+        }
+        
+        /* 2. אנימציה של קו סריקה נע על המסמך */
+        @keyframes scan-line {
+            0% { transform: translateY(0); opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { transform: translateY(calc(100% - 2px)); opacity: 0.5; }
+        }
+
+        /* 3. אנימציה של פעימת המסמך */
+        @keyframes document-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 0 2px rgba(99, 102, 241, 0.8); }
+            50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 0 4px rgba(59, 130, 246, 1); }
+        }
+
+        .document-card {
+            /* רקע כרטיס שקוף/כהה */
+            background-color: #1e293b;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            animation: document-glow 4s ease-in-out infinite alternate;
+        }
+
+        .scan-line {
+            animation: scan-line 2s linear infinite;
+        }
+
+        .grade-item-1 {
+            animation: grade-data-burst 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite 0s;
+        }
+        .grade-item-2 {
+            animation: grade-data-burst 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite 1s;
+        }
+        .grade-item-3 {
+            animation: grade-data-burst 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite 2s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- רכיב אנימציית הטעינה המשודרגת: סנכרון מערכת -->
+    <div class="p-12 document-card rounded-3xl text-center border-t-8 border-cyan-400 max-w-sm w-full relative overflow-hidden text-white">
+        
+        <!-- כלי דימוי הציון המרכזי (מסמך דיגיטלי) -->
+        <div class="relative mx-auto mb-10" style="width: 120px; height: 140px;">
+            <!-- המסמך עצמו -->
+            <svg class="absolute inset-0 rounded-xl" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- הגוף הראשי -->
+                <rect x="20" y="5" width="80" height="120" rx="10" fill="#0f172a" stroke="#3b82f6" strokeWidth="2.5"/>
+                <!-- קווים בפנים -->
+                <path d="M 35 30 H 85" stroke="#10b981" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M 35 45 H 70" stroke="#10b981" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M 35 60 H 85" stroke="#10b981" strokeWidth="3" strokeLinecap="round"/>
+                <path d="M 35 75 H 65" stroke="#10b981" strokeWidth="2" strokeLinecap="round"/>
+                
+                <!-- סימן V ירוק מודגש בפינה -->
+                <circle cx="85" cy="20" r="10" fill="#10b981"/>
+                <path d="M80 20 L84 24 L92 16" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+
+                <!-- קו סריקה - ממוקם בתוך המסמך -->
+                <rect x="25" y="10" width="70" height="4" fill="#67e8f9" class="scan-line" style="transform-origin: top;"/>
+            </svg>
+        </div>
+
+        <!-- הציונים המרחפים (חבילות הנתונים) - ניאון כחול -->
+        <div class="absolute inset-0 pointer-events-none">
+            <!-- ציון 1 (אינדיגו מודגש) -->
+            <span class="absolute top-3/4 left-1/4 text-5xl font-black text-blue-400 opacity-0 grade-item-1" style="transform-origin: bottom;">A+</span>
+            <!-- ציון 2 (ירוק חיוני) -->
+            <span class="absolute top-4/5 right-1/4 text-4xl font-extrabold text-cyan-400 opacity-0 grade-item-2" style="transform-origin: bottom;">98</span>
+            <!-- ציון 3 (סגול-כחול) -->
+            <span class="absolute top-2/3 right-1/2 text-3xl font-bold text-indigo-400 opacity-0 grade-item-3" style="transform-origin: bottom;">100</span>
+        </div>
+        
+        <!-- טקסט סטטוס -->
+        <p class="text-2xl font-bold text-white mt-4">
+            מאמת נתונים דיגיטליים...
+        </p>
+        <p class="text-gray-400 mt-2">
+            מטפל בזרם המידע מ-Google API
+        </p>
+    </div>
+
+</body>
+</html>

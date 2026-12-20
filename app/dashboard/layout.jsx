@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Library, PlusCircle, LayoutDashboard, Settings, Newspaper, ShieldCheck, MessageSquare, Heart, FolderKanban } from 'lucide-react';
+import { Library, PlusCircle, LayoutDashboard, Settings, Newspaper, ShieldCheck, MessageSquare, Heart, FolderKanban, ShoppingBag, Gamepad2 } from 'lucide-react';
 
-import { useAuth } from '../Context/AuthContext'; 
+import { useAuth } from '../Context/AuthContext';
 
 export default function DashboardLayout({ children }) {
     const { user, isAdmin } = useAuth();
@@ -21,12 +21,15 @@ export default function DashboardLayout({ children }) {
 
     // יוצג רק למנהל
     const adminTabs = [
-        { path: '/dashboard/purchases', icon: <PlusCircle size={18} />, label: 'Purchases' },
-        { path: '/dashboard/add-game', icon: <PlusCircle size={18} />, label: 'Add Game' },
+        { path: '/dashboard/purchases', icon: <ShoppingBag size={18} />, label: 'Purchases' },
+        { path: '/dashboard/add-game', icon: <Gamepad2 size={18} />, label: 'Add Game' },
         { path: '/dashboard/categories-manager', icon: <FolderKanban size={18} />, label: 'Categories Manager' },
-        { path: '/dashboard/users', icon: <MessageSquare size={18} />, label: 'Users Control' },
+        { path: '/dashboard/users', icon: <MessageSquare size={18} />, label: 'Users message' },
+        { path: '/dashboard/Warning', icon: <MessageSquare size={18} />, label: 'Users Warning' },
         { path: '/dashboard/news-manager', icon: <Newspaper size={18} />, label: 'News Manager' },
         { path: '/dashboard/access-control', icon: <ShieldCheck size={18} />, label: 'Access Control' },
+
+        
     ];
 
     // רשימת נתיבים שדורשים הרשאת מנהל (כדי לחסום משתמש רגיל שמנסה להיכנס דרך ה-URL)
@@ -49,12 +52,17 @@ export default function DashboardLayout({ children }) {
                     <aside className="w-full md:w-64 bg-white/5 backdrop-blur-2xl border-r border-white/10 shadow-2xl shadow-black/40 p-6 flex flex-col gap-10">
                         {/* Header */}
                         <div className="flex items-center gap-3 px-2">
-                            <div className="bg-purple-600 p-2 rounded-xl shadow-lg shadow-purple-500/20">
-                                <LayoutDashboard size={20} />
+                            <div className={`${isAdmin ? 'bg-amber-500/20 border border-amber-400/40 shadow-amber-500/20' : 'bg-purple-600 shadow-purple-500/20'} p-2 rounded-xl shadow-lg`}>
+                                <LayoutDashboard size={20} className={isAdmin ? 'text-amber-300' : 'text-white'} />
                             </div>
-                            <span className={`font-bold text-xl ${isAdmin ? 'text-amber-400' : 'text-white'}`}>
+                            <motion.span
+                                initial={isAdmin ? { color: '#ffffff' } : false}
+                                animate={isAdmin ? { color: '#fbbf24' } : false}
+                                transition={isAdmin ? { duration: 1.4, ease: 'easeOut' } : undefined}
+                                className={`font-bold text-xl ${!isAdmin ? 'text-white' : ''}`}
+                            >
                                 {user?.role || 'User'}
-                            </span>
+                            </motion.span>
                         </div>
 
                         {/* NAV */}
@@ -64,7 +72,7 @@ export default function DashboardLayout({ children }) {
                             ))}
 
                             {isAdmin && adminTabs.map(tab => (
-                                <TabLink key={tab.path} {...tab} currentPath={pathname} />
+                                <TabLink key={tab.path} {...tab} currentPath={pathname} isAdminTab />
                             ))}
                         </nav>
 
@@ -105,7 +113,7 @@ export default function DashboardLayout({ children }) {
 
 /* ---------------- TAB LINK COMPONENT ---------------- */
 // עכשיו משתמש ב-Link במקום button
-function TabLink({ path, icon, label, currentPath }) {
+function TabLink({ path, icon, label, currentPath, isAdminTab = false }) {
     const isActive = currentPath === path || currentPath.startsWith(`${path}/`);
 
     return (
@@ -115,21 +123,41 @@ function TabLink({ path, icon, label, currentPath }) {
                 relative flex items-center gap-3 px-4 py-3 rounded-xl
                 transition-all duration-300
                 hover:scale-[1.02] hover:bg-white/5
-                ${isActive ? 'text-white' : 'text-slate-400'}
+                ${isAdminTab
+                    ? isActive
+                        ? 'text-amber-200'
+                        : 'text-amber-300/75 hover:text-amber-200'
+                    : isActive
+                        ? 'text-white'
+                        : 'text-slate-400'}
             `}
         >
             {/* glow background */}
             {isActive && (
-                <span className="absolute inset-0 rounded-xl bg-purple-500/10 blur-sm" />
+                <span className={`absolute inset-0 rounded-xl ${isAdminTab ? 'bg-amber-400/15' : 'bg-purple-500/10'} blur-sm`} />
             )}
 
             {/* left glow bar */}
             {isActive && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-purple-500 rounded-full shadow-[0_0_12px_#a855f7]" />
+                <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 ${isAdminTab ? 'bg-amber-400 rounded-full shadow-[0_0_12px_#fbbf24]' : 'bg-purple-500 rounded-full shadow-[0_0_12px_#a855f7]'}`} />
             )}
 
-            <span className="relative z-10">{icon}</span>
-            <span className="relative z-10">{label}</span>
+            <motion.span
+                initial={isAdminTab ? { color: '#ffffff' } : false}
+                animate={isAdminTab ? { color: isActive ? '#fde68a' : '#fcd34d' } : false}
+                transition={isAdminTab ? { duration: 1.4, ease: 'easeOut' } : undefined}
+                className="relative z-10"
+            >
+                {icon}
+            </motion.span>
+            <motion.span
+                initial={isAdminTab ? { color: '#ffffff' } : false}
+                animate={isAdminTab ? { color: isActive ? '#fef3c7' : '#fcd34d' } : false}
+                transition={isAdminTab ? { duration: 1.4, ease: 'easeOut' } : undefined}
+                className="relative z-10"
+            >
+                {label}
+            </motion.span>
         </Link>
     );
 }

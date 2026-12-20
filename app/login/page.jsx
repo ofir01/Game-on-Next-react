@@ -56,7 +56,6 @@ function FlipCardContent() {
                 
                 // עדכון המשתמש ב-Context לפי מה שהשרת שלנו החזיר
                 updateGlobalUser(res.user);
-                toast.success("התחברת עם גוגל בהצלחה!");
                
                 // נפעיל את האנימציה המתאימה לפי הצד של הכרטיסייה
                 if (isFlipped) {
@@ -68,12 +67,11 @@ function FlipCardContent() {
                 setShowFrontForm(false);
                 setShowBackForm(false);
             } catch (err) {
-                toast.error("שגיאה בהתחברות מול השרת");
+
             } finally {
                 setIsLoading(false);
             }
         },
-        onError: () => toast.error('שגיאה בתקשורת עם גוגל'),
     });
 
     // הרשמה רגילה
@@ -82,12 +80,11 @@ function FlipCardContent() {
         setIsLoading(true);
         try {
             const res = await authService.register({ name, email, password });
-            toast.success("נרשמת בהצלחה! בדוק את המייל לאימות");
             setIsSignupSuccess(true);
             setShowFrontForm(false);
             updateGlobalUser(res.user);
         } catch (err) {
-            // ה-api-client כבר מקפיץ toast
+
         } finally {
             setIsLoading(false);
         }
@@ -102,7 +99,6 @@ function FlipCardContent() {
                 email: loginIdentifier,
                 password: loginPassword
             });
-            toast.success("התחברת בהצלחה!");
             setIsLoginSuccess(true);
             setShowBackForm(false);
             updateGlobalUser(res.user);

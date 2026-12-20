@@ -17,6 +17,7 @@ export const gameService = {
         return api.get(`/api/games/advanced-search?${params.toString()}`);
     },
 
+    //שליפת המשחקים בחלונית החיפוש הקטנה כולל הקטוגריות שמתחילות באותה האות
     getGameById: (searchQuery) => api.get(`/api/search?q=${encodeURIComponent(searchQuery)}`),
 
     // שליפת פרטי משחק לפי סלאג (כולל פירוק הסלאג ל-ID)

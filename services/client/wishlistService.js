@@ -15,8 +15,7 @@ export const wishlistService = {
      * @param {string} gameId - מזהה המשחק.
      * השרת יזהה אם המשחק כבר קיים ויבצע את הפעולה ההפוכה.
      */
-    toggleWishlist: (gameId) =>
-        api.post(`/api/user/wishlist`, { gameId }),
+    toggleWishlist: (gameId) => api.post(`/api/user/wishlist`, { gameId }),
 
     /**
      * פונקציית עזר למשיכת המשחקים המלאים (עבור ה-Infinite Query ב-Hook).

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הרשמה / התחברות - Flip Card</title>
+    <link rel="stylesheet" href="flip-card-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="card-container">
+        <div class="card-inner" id="card-inner">
+            <div class="card-front">
+                <img class="card-image" src="./src/imges/Gemini_Generated_Image_g9gs7rg9gs7rg9gs.png" alt="תמונת הרשמה">
+                <div class="containerflipCard">
+                    <button class="open-form-btn" onclick="toggleForm(this)">הצטרף עכשיו!</button>
+                    <p> כבר יש לך חשבון?
+                        <span class="flip-link" onclick="flipCard()">התחבר כאן</span>
+                    </p>
+                </div>
+
+                <div class="form-content from-front">
+                    <form class="form-overlay">
+                        <input type="text" placeholder="name" required>
+                        <input type="email" placeholder="email" required>
+                        <input type="password" placeholder="password" required>
+                        <button type="submit" class="btn-submit">start your jornir</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card-back">
+                <img class="card-image" src="./src/imges/Gemini_Generated_Image_qb05vwqb05vwqb05.png"
+                    alt="תמונת התחברות">
+                <div class="containerflipCard">
+                    <button class="open-form-btn" onclick="toggleForm(this)">ברוך הבא!</button>
+                    <p> עדיין אין לך חשבון?
+                        <span class="flip-link" onclick="flipCard()">התחבר כאן</span>
+                    </p>
+                </div>
+
+
+
+                <div class="form-content">
+                    <form class="form-overlay">
+                        <input type="text" placeholder="name or email" required>
+                        <input type="password" placeholder="password" required>
+                        <button type="submit" class="btn-submit">start your jornir</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+
+    <script>
+        function flipCard() {
+            document.getElementById("card-inner").classList.toggle("is-flipped");
+        }
+
+        function toggleForm(btn) {
+            const card = btn.closest(".card-front, .card-back");
+            const form = card.querySelector(".form-overlay");
+            form.classList.toggle("show");
+            btn.remove();
+
+        }
+    </script>
+</body>
+
+</html>

@@ -11,13 +11,14 @@ export async function GET(req) {
         const UpcomingLimit = 4;
         // מיפוי פשוט בין שם הסקשן לבין השאילתה שמביאה אותו מה-DB
         const serviceMap = {
-            trending: () => GameService.getTrendingGames(TrendingLimit),
-            topRated: () => GameService.getTopRatedGames(TopRatedLimit),
+            trending: () => GameService.getTrendingGames(TrendingLimit),//הפופולארים
+            topRated: () => GameService.getTopRatedGames(TopRatedLimit),//המדורגים גבוה
             stats: () => GameService.getHomeStats(), // סטטיסטיקות כלליות של הפלטפורמה
             categories: () => GameService.getCategoryHighlights(CategoryLimit),// מביא קטגוריות עם משחקים מובילים בכל קטגוריה
             upcoming: () => GameService.getUpcomingGames(UpcomingLimit),// משחקים שצפויים לצאת בקרוב, עם תאריך השקה קרוב
         };
 
+        //מריץ את כולם בו זמנית
         const response = Object.fromEntries(
             await Promise.all(
                 Object.entries(serviceMap).map(async ([key, fn]) => {
@@ -30,8 +31,7 @@ export async function GET(req) {
         return NextResponse.json(response);
 
     } catch (error) {
-        console.error('Dynamic Home API Error:', error);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

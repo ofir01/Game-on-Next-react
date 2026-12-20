@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, User, MessageSquare, Send, CheckCircle2, ShieldAlert, Terminal, Crosshair } from 'lucide-react';
-import { contactMessageService } from '../../services/client/ContactMessage';
-import ActionButton from '../Component/ActionButton/ActionButton';
+import { Mail, User, MessageSquare, ShieldAlert, Terminal, Crosshair } from 'lucide-react';
+import { contactMessageService } from '../../services/client/ContactMessageService';
+import {CreateButton} from '../Component/ActionButton/ActionButton';
 
 
 export default function ContactUsForm() {
@@ -210,7 +210,7 @@ export default function ContactUsForm() {
                         </div>
 
                         {/* כפתור שליחה */}
-                        <ActionButton
+                        <CreateButton
                             type="submit"
                             status={status}
                             isValid={isFormValid}

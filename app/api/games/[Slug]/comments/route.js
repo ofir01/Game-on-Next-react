@@ -11,15 +11,15 @@ export async function GET(req, { params }) {
     try {
         const { Slug } = await params;
         const { searchParams } = new URL(req.url);
-        const gameId = await GameService.getGameSlug(Slug);
+        const game = await GameService.getGameSlug(Slug);
 
-        if (!gameId) return NextResponse.json({ error: "Game not found" }, { status: 404 });
+        if (!game) return NextResponse.json({ error: "Game not found" }, { status: 404 });
 
         const page = parseInt(searchParams.get('page')) || 1;
         const ratingFilter = searchParams.get('rating');
         const limit = 5;
 
-        const { rows, count, stats } = await CommentService.getCommentsByGame(gameId, { page, limit, ratingFilter });
+        const { rows, count, stats } = await CommentService.getCommentsByGame(game.id, { page, limit, ratingFilter });
 
         return NextResponse.json({
             comments: rows,
@@ -27,7 +27,7 @@ export async function GET(req, { params }) {
             pagination: { total: count, totalPages: Math.ceil(count / limit), currentPage: page }
         });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -37,21 +37,21 @@ export async function POST(req, { params }) {
         const { Slug } = await params;
         const body = await req.json();
         const userId = await getUserId(req);
-        const gameId = await GameService.getGameSlug(Slug);
+        const game = await GameService.getGameSlug(Slug);
 
         if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        if (!gameId) return NextResponse.json({ error: "Game not found" }, { status: 404 });
+        if (!game) return NextResponse.json({ error: "Game not found" }, { status: 404 });
 
         const result = await CommentService.create({
             userId,
-            gameId,
+            gameId: game.id,
             content: body.content,
             parentId: body.parentId
         });
 
         if (result.error) return NextResponse.json({ error: result.error }, { status: 400 });
 
-        return NextResponse.json(result.comment, { status: 201 });
+        return NextResponse.json({ message: "Comment created successfully", comment: result.comment }, { status: 201 });
     } catch (error) {
         //console.error("Validation details:", error.errors ? error.errors.map(e => e.message) : error.message);
         return NextResponse.json({ error: error.errors ? error.errors[0].message : error.message }, { status: 500 });
@@ -71,9 +71,9 @@ export async function PUT(req, { params }) {
 
         if (result.error) return NextResponse.json({ error: result.error }, { status: 404 });
 
-        return NextResponse.json(result.comment);
+        return NextResponse.json({ message: "Comment updated successfully", comment: result.comment }, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -94,12 +94,12 @@ export async function DELETE(req) {
 
         return NextResponse.json({
             message: "Comment deleted successfully",
-            warningCount: result.warningCount ,
+            warningCount: result.warningCount,
             userBanned: result.userBanned ?? false,
             alreadyMaxWarnings: result.alreadyMaxWarnings ?? false,
         }, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

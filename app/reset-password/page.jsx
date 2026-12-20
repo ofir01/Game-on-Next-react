@@ -30,7 +30,6 @@ function ResetPasswordForm() {
         setIsLoading(true);
         try {
             await authService.resetPassword(token, password);
-            toast.success('הסיסמה שונתה בהצלחה!');
             router.push('/login');
         } catch (error) {
             // טיפול בשגיאה כבר נעשה ב-client

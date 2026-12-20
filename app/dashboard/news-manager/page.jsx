@@ -1,18 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  Newspaper,
-  Send,
-  Loader2,
-  Sparkles,
-  Image as ImageIcon,
-  Info,
-  Eye,
-  CheckCircle2
-} from 'lucide-react';
+import { Newspaper, Send, Loader2, Sparkles, Image as ImageIcon, Info, Eye, CheckCircle2 } from 'lucide-react';
 import { useNews } from '../../hooks/News/useNews';
-import {getNewsCategories} from '../../hooks/News/useNews'
+import { getNewsCategories } from '../../hooks/News/useNews';
 
 export default function CreateNews() {
   const [formData, setFormData] = useState({
@@ -26,13 +17,13 @@ export default function CreateNews() {
   const [showSuccess, setShowSuccess] = useState(false);
 
   //    פונקציית ההוספה מההוק
-  const { addNews } = useNews();
+  const { createNews } = useNews();
 
   const handleAddSubmit = (e) => {
     e.preventDefault();
     if (!formData.title || !formData.excerpt) return;
 
-    addNews.mutate(formData, {
+    createNews.mutateAsync(formData, {
       onSuccess: () => {
         // הצגת אנימציית הצלחה
         setShowSuccess(true);
@@ -194,15 +185,15 @@ export default function CreateNews() {
               <div className="pt-6">
                 <button
                   type="submit"
-                  disabled={addNews?.isPending}
+                  disabled={createNews?.isPending}
                   className="w-full bg-gradient-to-r from-lime-400 to-lime-500 hover:from-lime-300 hover:to-lime-400 text-[#090b10] text-lg font-black py-4 rounded-xl flex items-center justify-center gap-3 transition-all disabled:opacity-70 shadow-[0_0_30px_rgba(163,230,53,0.3)] hover:shadow-[0_0_40px_rgba(163,230,53,0.5)] hover:scale-[1.01] active:scale-[0.99]"
                 >
-                  {addNews?.isPending ? (
+                  {createNews?.isPending ? (
                     <Loader2 size={24} className="animate-spin" />
                   ) : (
                     <Send size={24} />
                   )}
-                  {addNews?.isPending ? "מעלה נתונים לשרת..." : "פרסם ידיעה עכשיו"}
+                  {createNews?.isPending ? "מעלה נתונים לשרת..." : "פרסם ידיעה עכשיו"}
                 </button>
               </div>
             </form>

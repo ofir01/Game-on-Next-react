@@ -3,9 +3,9 @@
 import React, { useState, useMemo } from 'react';
 import { Send, AlertCircle, Loader2, MessageSquareQuote } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { useSubmitComment } from '../../hooks/games/useGameComments';
 import { useGameComments } from '../../hooks/games/useGameComments';
 import { useAuth } from '../../Context/AuthContext';
+
 
 export default function CommentForm() {
     const [content, setContent] = useState("");
@@ -13,8 +13,7 @@ export default function CommentForm() {
     const params = useParams();
 
     // שליפת התגובות לבדיקת "כבר הגיב"
-    const { data } = useGameComments(params.Slug);
-    const { mutate: submitComment, isPending } = useSubmitComment(params.Slug);
+    const { data,createComment,isPending } = useGameComments(params.Slug);
 
     // בדיקה האם המשתמש כבר מופיע ברשימת התגובות הראשיות
     const hasAlreadyCommented = useMemo(() => {
@@ -31,7 +30,7 @@ export default function CommentForm() {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!content.trim() || hasAlreadyCommented) return;
-        submitComment(content);
+        createComment({ content: content.trim() });
         setContent("");
     };
 

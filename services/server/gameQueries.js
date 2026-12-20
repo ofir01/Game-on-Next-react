@@ -54,7 +54,13 @@ export const getCommonInclude = () => [
         model: db.GamePlayStats,
         as: 'stats',
         attributes: ['playCount']
-    }
+    },
+    {
+        model: db.GameImages,
+        as: 'images',
+        attributes: ['url'],
+        required: false,
+    },
 ];
 
 

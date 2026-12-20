@@ -17,8 +17,8 @@ const navItems = [
 export default function Navbar() {
     const pathname = usePathname();
     // 1. הוספנו כאן את ה-loading מהקונטקסט
-    const { user, loading, logout, isAdmin } = useAuth(); 
-    
+    const { user, loading, logout, isAdmin } = useAuth();
+
     // ניהול מצב התפריט הנפתח
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const menuRef = useRef(null);
@@ -35,7 +35,7 @@ export default function Navbar() {
         if (isProfileMenuOpen) {
             document.addEventListener('mousedown', handleClickOutside);
         }
-        
+
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
@@ -92,7 +92,7 @@ export default function Navbar() {
                         <div className="hidden md:block min-w-[280px] xl:min-w-[350px]">
                             <SearchBar />
                         </div>
-                        
+
                         <div className="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
 
                         <div className="flex items-center gap-4">
@@ -120,9 +120,9 @@ export default function Navbar() {
 
                                     {/* מעטפת לתמונת הפרופיל והתפריט הנפתח */}
                                     <div className="relative" ref={menuRef}>
-                                        
+
                                         {/* תמונת פרופיל / אווטאר - משמשת ככפתור הפעלה */}
-                                        <div 
+                                        <div
                                             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                                             className="relative group cursor-pointer active:scale-95 transition-transform"
                                         >
@@ -144,17 +144,16 @@ export default function Navbar() {
                                         </div>
 
                                         {/* תפריט נפתח (Dropdown) עם אנימציה */}
-                                        <div 
-                                            className={`absolute right-0 mt-3 w-56 rounded-2xl bg-[#131823]/95 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300 origin-top-right ${
-                                                isProfileMenuOpen 
-                                                    ? 'opacity-100 scale-100 translate-y-0 visible' 
+                                        <div
+                                            className={`absolute right-0 mt-3 w-56 rounded-2xl bg-[#131823]/95 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300 origin-top-right ${isProfileMenuOpen
+                                                    ? 'opacity-100 scale-100 translate-y-0 visible'
                                                     : 'opacity-0 scale-95 -translate-y-2 invisible'
-                                            }`}
+                                                }`}
                                         >
                                             <div className="p-2 flex flex-col gap-1">
                                                 {/* קישור לפרופיל / הגדרות */}
-                                                <Link 
-                                                    href="/dashboard/profile" 
+                                                <Link
+                                                    href="/dashboard/profile"
                                                     onClick={() => setIsProfileMenuOpen(false)}
                                                     className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition-colors group"
                                                 >
@@ -179,7 +178,7 @@ export default function Navbar() {
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
                             ) : (
                                 // המשתמש לא מחובר - מציגים כפתור התחברות

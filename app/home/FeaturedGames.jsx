@@ -1,5 +1,5 @@
 import { SectionHeader, EmptySection, Reveal } from "./page.jsx";
-import { Star, Users, Gamepad2, Play, ShoppingBag } from "lucide-react";
+import { Star, Users, Gamepad2, Play } from "lucide-react";
 import Link from "next/link";
 
 export default function FeaturedGames({ featuredGames, isLoading }) {
@@ -67,13 +67,7 @@ export default function FeaturedGames({ featuredGames, isLoading }) {
                                 <Play className="h-4 w-4 fill-black" />
                                 Play
                             </Link>
-                            <Link
-                                href="#top-rated-games"
-                                className="relative z-30 inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-black/45 px-4 text-sm font-black text-white transition hover:border-cyan-300 hover:text-cyan-100 focus:outline-none focus:ring-4 focus:ring-cyan-300/30 active:scale-[0.98]"
-                            >
-                                <ShoppingBag className="h-4 w-4" />
-                                Store
-                            </Link>
+                          
                         </div>
                     </div>
                 </article>

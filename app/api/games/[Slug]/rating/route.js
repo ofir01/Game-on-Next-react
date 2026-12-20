@@ -13,9 +13,9 @@ export async function GET(req, { params }) {
         if (result.error) {return NextResponse.json({ error: result.error }, { status: 404 });}
 
         // מחזירים 200 (OK) עבור שליפה מוצלחת
-        return NextResponse.json(result.data, { status: 200 });
+        return NextResponse.json(result, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -35,8 +35,8 @@ export async function POST(req, { params }) {
         if (result.error) {return NextResponse.json({ error: result.error }, { status: 404 });}
 
         // מחזירים 201 (Created) כי נוצר/עודכן משאב
-        return NextResponse.json(result.data, { status: 201 });
+        return NextResponse.json(result, { status: 201 });
     } catch (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

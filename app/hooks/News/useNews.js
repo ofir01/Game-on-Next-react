@@ -2,6 +2,21 @@
 import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { newsService } from '../../../services/client/newsService';
 
+
+
+//שליפת כתבה בודדת
+export const useSingleNews = (Slug) => {
+  return useQuery({
+    queryKey: ['news', 'single', Slug],
+    queryFn: async () => {
+      const response = await newsService.getBySlug(Slug);
+      return response;
+    },
+    enabled: !!Slug, // ירוץ רק אם יש slug
+  });
+};
+
+//שליפה לחיפוש
 export const useNews = (limit = 5, searchTerm = "") => {
   const queryClient = useQueryClient();
 
@@ -10,13 +25,12 @@ export const useNews = (limit = 5, searchTerm = "") => {
 
     queryFn: async ({ pageParam = 1 }) => {
       const response = await newsService.get({ page: pageParam, limit });
-      // וודא שה-newsService מחזיר את response.data או את האובייקט עצמו
       return response;
     },
 
     initialPageParam: 1,
 
-    // --- התיקון כאן: חילוץ מתוך אובייקט ה-pagination החדש ---
+    // ---חילוץ מתוך אובייקט ה-pagination ---
     getNextPageParam: (lastPage) => {
       // בודק אם יש עוד עמודים לפי הנתונים מהשרת
       const { currentPage, totalPages } = lastPage.pagination;
@@ -37,11 +51,10 @@ export const useNews = (limit = 5, searchTerm = "") => {
   });
 
   // מוטציות (הוספה, מחיקה, עדכון) - נשארות אותו דבר
-  const addMutation = useMutation({
+  const createNewsMutation = useMutation({
     mutationFn: (newNews) => newsService.create(newNews),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['news'] });
-      // toast.success("הידיעה נוספה בהצלחה");
     },
   });
 
@@ -62,7 +75,7 @@ export const useNews = (limit = 5, searchTerm = "") => {
   return {
     ...infiniteQuery,
     allNews: infiniteQuery.data || [],
-    addNews: addMutation,
+    createNews: createNewsMutation,
     updateNews: updateMutation,
     deleteNews: deleteMutation
   };
@@ -71,17 +84,6 @@ export const useNews = (limit = 5, searchTerm = "") => {
 
 
 
-//שליפת כתבה בודדת
-export const useSingleNews = (Slug) => {
-  return useQuery({
-    queryKey: ['news', 'single', Slug],
-    queryFn: async () => {
-      const response = await newsService.getBySlug(Slug);
-      return response;
-    },
-    enabled: !!Slug, // ירוץ רק אם יש slug
-  });
-};
 
 
 

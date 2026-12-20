@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { validateInput } from "../../../../utils/verification.js";
 import { AuthService } from '../../../../services/server/AuthService.js';
-import {getUserId} from '../../../../utils/verification.js';
+import { getUserId } from '../../../../utils/verification.js';
 
 
 // אימות טוקן ה-JWT
@@ -30,7 +30,7 @@ export async function GET() {
             return NextResponse.json({ user: null }, { status: 200 });
         }
 
-        
+
         const getProfileResult = await AuthService.getProfile(decoded.id);
 
         // אם המשתמש לא נמצא ב-DB, ננקה את העוגייה
@@ -45,8 +45,7 @@ export async function GET() {
         return NextResponse.json({ user: getProfileResult }, { status: 200 });
 
     } catch (error) {
-        console.error("Profile fetch error:", error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -59,7 +58,7 @@ export async function PUT(req) {
     try {
         const userId = await getUserId(req);
         if (!userId) {
-            return NextResponse.json({ message: "לא מורשה - יש להתחבר למערכת" }, { status: 401 });
+            return NextResponse.json({ error: "Not authorized – please log in to the system." }, { status: 401 });
         }
 
         const body = await req.json();
@@ -68,26 +67,25 @@ export async function PUT(req) {
         // ולידציית קלט בסיסית לפני פנייה ל-Service
         if (email) {
             const emailError = validateInput({ email });
-            if (emailError) return NextResponse.json({ message: emailError }, { status: 400 });
+            if (emailError) return NextResponse.json({ error: emailError }, { status: 400 });
         }
         if (newPassword) {
             const passError = validateInput({ password: newPassword });
-            if (passError) return NextResponse.json({ message: passError }, { status: 400 });
+            if (passError) return NextResponse.json({ error: passError }, { status: 400 });
         }
 
         const result = await AuthService.update(userId, body);
 
         // ניהול שגיאות לוגיות
-        if (result.error) return NextResponse.json({ message: result.error }, { status: 404 });
+        if (result.error) return NextResponse.json({ error: result.error }, { status: 404 });
 
         const statusMessage = result.emailChanged
-            ? "הפרופיל עודכן בהצלחה. שלחנו קישור אימות לאימייל החדש."
-            : "הפרופיל עודכן בהצלחה!";
+            ? "Profile updated successfully. We sent a verification link to the new email address."
+            : "Profile updated successfully!";
 
         return NextResponse.json({ message: statusMessage, user: result.userData }, { status: 200 });
 
     } catch (error) {
-        console.error("Update Profile Error:", error.message);
-        return NextResponse.json({ error: "שגיאת שרת פנימית" }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

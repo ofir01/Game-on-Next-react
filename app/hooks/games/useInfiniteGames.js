@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery,keepPreviousData } from '@tanstack/react-query';
 import { useAuth } from '../../Context/AuthContext';
 
 // =========================================
@@ -20,6 +20,6 @@ export const useInfiniteGames = (queryKeyPrefix, fetchFunction, page) => {
         enabled: !!user, 
         //  שומרת את הנתונים הישנים בזמן שהעמוד החדש נטען 
         // (מונע "קפיצות" של המסך והעלמות של הגריד בזמן מעבר עמוד)
-        keepPreviousData: true, 
+        placeholderData: keepPreviousData,
     });
 };

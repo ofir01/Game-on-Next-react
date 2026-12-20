@@ -52,17 +52,15 @@ export default function ProfileSettingsPage() {
 
     // 3. תחילת תהליך השליחה
     setIsLoading(true);
-    const toastId = toast.loading('מעדכן פרטים...');
 
     try {
       const res = await authService.updateUser(formData);
       // עדכון הסטייט המקומי עם הנתונים החדשים
       login(res.user);
-      toast.info(res.message, { id: toastId });
       // איפוס שדות רגישים בלבד
       setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '' }));
     } catch (error) {
-      toast.error(error.message || 'אירעה שגיאה בעת שמירת הנתונים.', { id: toastId });
+
     } finally { // יתבצע תמיד - גם בהצלחה וגם בשגיאה
       setIsLoading(false);
     }

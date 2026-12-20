@@ -34,9 +34,7 @@ export async function GET(req) {
         return NextResponse.json(result, { status: 200 });
 
     } catch (error) {
-        // מומלץ תמיד להדפיס את השגיאה לקונסול כדי שתוכל לדבג בקלות
-        console.error('Error in searchAndGetStats API:', error);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 

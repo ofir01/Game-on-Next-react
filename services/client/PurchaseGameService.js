@@ -1,10 +1,10 @@
 import { api } from '../../lib/api-client';
 
 export const PurchaseGame = {
-    // ביצוע רכישת משחק
-    create: (data) => api.post(`/api/payments/process`, data),
+    // יצירת PaymentIntent עבור רכישת משחק
+    create: (data) => api.post(`/api/payments/create-intent`, data),
     // שליפת סטטוס תשלום עבור משחק מסוים למשתמש
-    get: (gameId) => api.get(`/api/payments/process?gameId=${gameId}`),
+    get: (gameId) => api.get(`/api/payments/webhook?gameId=${gameId}`),
     // שליפת רשימת המשחקים שהמשתמש רכש (הספרייה) עם תמיכה בעמודים
     getUserPurchasedGames: (page = 1) => api.get(`/api/user/process?page=${page}`),
 

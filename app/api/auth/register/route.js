@@ -6,39 +6,32 @@ import { AuthService } from "../../../../services/server/AuthService.js";
 export async function POST(req) {
     try {
         const body = await req.json();
-        const { name, email, password} = body;
+        const { name, email, password } = body;
 
         // ולידציה בסיסית של הקלט
         if (email) {
             const emailError = validateInput({ email });
-            if (emailError) return NextResponse.json({ message: emailError }, { status: 400 });
+            if (emailError) return NextResponse.json({ error: emailError }, { status: 400 });
         }
         if (password) {
             const passError = validateInput({ password });
-            if (passError) return NextResponse.json({ message: passError }, { status: 400 });
+            if (passError) return NextResponse.json({ error: passError }, { status: 400 });
         }
         if (!name) {
-            return NextResponse.json({ message: "Name is required" }, { status: 400 });
+            return NextResponse.json({ error: "Name is required" }, { status: 400 });
         }
 
         // קריאה לשירות הרישום
-        const result = await AuthService.register({ name, email, password});
+        const result = await AuthService.register({ name, email, password });
 
         // טיפול בשגיאות לוגיות
         if (result.error) {
-            return NextResponse.json({ message: result.error }, { status: 409 });
+            return NextResponse.json({ error: result.error }, { status: 409 });
         }
 
-        return NextResponse.json(
-            { message: "User created successfully", user: result.user },
-            { status: 201 }
-        );
+        return NextResponse.json({ message: "User created successfully", user: result.user },{ status: 201 });
 
     } catch (error) {
-        console.error("REGISTER ERROR:", error);
-        return NextResponse.json(
-            { message: "Internal server error", error: error.message },
-            { status: 500 }
-        );
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

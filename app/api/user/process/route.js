@@ -11,7 +11,7 @@ export async function GET(req) {
     try {
         // 1. אימות משתמש מתוך ההדרים (Headers)
         const userId = await getUserId(req);
-        if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
 
         const { page, limit, offset } = await parsePagination(req);
@@ -21,11 +21,6 @@ export async function GET(req) {
         return NextResponse.json(games, { status: 200 });
 
     } catch (error) {
-        console.error("Error fetching game payment details:", error);
-
-        return NextResponse.json(
-            { message: error.message || 'Internal server error' },
-            { status: 500 }
-        );
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

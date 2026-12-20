@@ -31,7 +31,7 @@ export default function GamePortalScene({ featuredGames }) {
                             className="text-5xl font-black leading-[0.96] text-white md:text-7xl lg:text-8xl"
                             style={{ maxWidth: "min(42rem, calc(100dvw - 40px))" }}
                         >
-                            Game-On Arcade
+                            Game-On
                         </h1>
                     </Reveal>
                     <Reveal instant delay={0.12}>

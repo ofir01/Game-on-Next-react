@@ -4,6 +4,12 @@ import { useMemo } from "react";
 //הסיפריות שהפרוייקט משתמש בהם
 const PROJECT_LIBRARIES = [
     {
+        name: "Stripe",
+        packageName: "Stripe",
+        image: "/imges/lib/Stripe.svg",
+        detail: "Payment Providers",
+    },
+    {
         name: "Next.js",
         packageName: "next",
         image: "/imges/lib/Next.svg",
@@ -51,12 +57,12 @@ const PROJECT_LIBRARIES = [
         image: "/imges/lib/react-query.svg",
         detail: "Async state management & data fetching",
     },
-    {
+  /*  {
         name: "Socket.IO",
         packageName: "socket.io",
         image: "/imges/lib/socket-io.svg",
         detail: "Real-time WebSocket communication",
-    },
+    },*/
     {
         name: "Recharts",
         packageName: "recharts",

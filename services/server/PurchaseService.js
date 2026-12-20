@@ -1,22 +1,96 @@
 const db = require('../../db/models');
 import { Op } from 'sequelize';
 import { fetchPaginatedGames } from './gameQueries';
+import { createError } from './createError.js';
 
 export const PurchaseService = {
     // יצירת רכישה חדשה
-    create: async ({ userId, gameId, pricePaid, transactionId }) => {
-        return await db.Purchases.create({
-            userId,
-            gameId,
-            pricePaid,
-            transactionId
+    // ב-PurchaseService.create — מוגן גם על ידי UNIQUE על transactionId ב-DB
+    // PurchaseService.create
+    create: async ({ userId, gameId, pricePaid, transactionId, status }) => {
+        try {
+            const record = await db.Purchases.create({
+                userId,
+                gameId,
+                pricePaid,
+                transactionId,
+                status,
+            });
+
+            return { record, created: true };
+        } catch (err) {
+            //הגנה בשביל שני בקשות בו זמני, כאשר מוגדרת העמודה בטבלה כמיוחדת UNIQUE
+            if (err.name === 'SequelizeUniqueConstraintError') {      
+                //נשלוף
+                const existing = await db.Purchases.findOne({
+                    where: {
+                        userId, gameId, status: ['pending', 'completed'],
+                    },
+                });
+                return { record: existing, created: false };
+            }
+            throw err;
+        }
+    },
+    // שליפת רכישה לפי ID
+    getById: async (purchaseId) => {
+        return await db.Purchases.findByPk(purchaseId);
+    },
+
+    // עדכון פרטי תשלום ברשומת Pending קיימת
+    updatePendingPayment: async (purchaseId, transactionId, pricePaid) => {
+        return await db.Purchases.update(
+            {
+                transactionId,
+                pricePaid
+            },
+            {
+                where: {
+                    id: purchaseId,
+                    status: 'pending'
+                }
+            }
+        );
+    },
+
+    // השלמת רכישה קיימת
+    completePurchase: async (purchaseId, transactionId, pricePaid) => {
+        return await db.Purchases.update(
+            {
+                status: 'completed',
+                transactionId,
+                pricePaid
+            },
+            {
+                where: {
+                    id: purchaseId,
+                    status: 'pending'
+                }
+            }
+        );
+    },
+
+    // מחיקת הזמנה בהמתנה כאשר לא נוצר חיוב
+    deletePending: async (purchaseId) => {
+        return await db.Purchases.destroy({
+            where: {
+                id: purchaseId,
+                status: 'pending',
+            },
         });
     },
 
     // שליפת סטטוס תשלום עבור משחק מסוים למשתמש
-    get: async (userId, gameId) => {
+    getCompleted: async (userId, gameId) => {
         return await db.Purchases.findOne({
             where: { userId, gameId, status: 'completed' } // רק רכישות שהושלמו
+        });
+    },
+
+    // שליפת רכישה לפי מזהה עסקה (transactionId)
+    getByTransactionId: async (transactionId) => {
+        return await db.Purchases.findOne({
+            where: { transactionId }
         });
     },
 
@@ -37,16 +111,6 @@ export const PurchaseService = {
             },
             page, limit, offset
         });
-    },
-
-    //עדכון שבוצע החזר
-    updateRefunded: async ({ id, status }) => {
-        return await db.Purchases.update({ status }, { where: { id } })
-    },
-
-    //עדכון שהושלמה הרכישה
-    updateCompleted: async ({ id, status }) => {
-        return await db.Purchases.update({ status }, { where: { id } })
     },
 
 
@@ -93,9 +157,9 @@ export const PurchaseService = {
             }
         ];
 
-        // 2+3. הרצת השאילתות במקביל לשיפור ביצועים מקסימלי! (Promise.all)
+        // הרצת השאילתות במקביל לשיפור ביצועים מקסימלי! (Promise.all)
+        // שאילתה ראשונה: שליפת הנתונים לעמוד הנוכחי
         const [paginatedData, statsAggregation] = await Promise.all([
-            // שאילתה ראשונה: שליפת הנתונים לעמוד הנוכחי
             db.Purchases.findAndCountAll({
                 where: purchaseWhere,
                 include: includes,
@@ -103,7 +167,7 @@ export const PurchaseService = {
                 offset,
                 order: [['createdAt', 'DESC']],
                 distinct: true, // חובה ב-Sequelize כשמשתמשים ב-include כדי שה-count לא יזייף
-                
+
             }),
 
             // שאילתה שנייה: חישוב סטטיסטיקות על כל התוצאות
@@ -157,16 +221,64 @@ export const PurchaseService = {
     },
 
     // ביצוע זיכוי רכישה לפי מזהה
-    refundPurchase: async (purchaseId) => {
-        // קודם כל נעדכן את הסטטוס ל-"refunded" בטבלת הרכישות
+    refundPurchase: async (purchaseId, transaction) => {
+        const purchase = await db.Purchases.findByPk(purchaseId, {
+            transaction,
+            lock: transaction.LOCK.UPDATE //משמש להגנה כדי שלא יפעלו שני בקשות ביחד, עד שיסתיים כל הטרנזציה
+        });
+        //לא קיים
+        if (!purchase) {
+            throw createError('Purchase not found', 404);
+        }
+        //כבר קיבל החזר
+        if (purchase.status === 'refunded') {
+            createError('Purchase has already been refunded', 400);
+        }
+        //עדיין לא הסתיים הקניה
+        if (purchase.status !== 'completed') {
+            createError('Only completed purchases can be refunded', 400);
+        }
+
         const [updatedRows] = await db.Purchases.update(
             { status: 'refunded', refundedAt: new Date() },
-            { where: { id: purchaseId } }
+            {
+                where: {
+                    id: purchaseId,
+                    status: 'completed' // מתעדכן רק אם עדיין בסטטוס completed
+                },
+                transaction
+            }
         );
-        return updatedRows > 0; // מחזיר true אם הצלחנו לעדכן לפחות שורה אחת, אחרת false
-    }
+
+        if (updatedRows === 0) {
+            createError('Purchase has already been refunded', 409);
+        }
+
+        return true;
+    },
 
 
+    // שליפת רכישה שנמצאת בתהליך
+    getPending: async (userId, gameId) => {
+        return await db.Purchases.findOne({
+            where: {
+                userId,
+                gameId,
+                status: 'pending'
+            }
+        });
+    },
 
-
+    // עדכון מזהה PaymentIntent
+    updateTransactionId: async (purchaseId, transactionId) => {
+        return await db.Purchases.update(
+            { transactionId },
+            {
+                where: {
+                    id: purchaseId,
+                    status: 'pending'
+                }
+            }
+        );
+    },
 };

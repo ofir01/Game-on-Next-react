@@ -53,15 +53,14 @@ module.exports = {
       },
     });
 
-    // הוספת האינדקס הייחודי - זה מה שיפתור את בעיית הכפילויות!
+    // הוספת האינדקס הייחודי - כדי לפתור את בעיית הכפילויות
     await queryInterface.addIndex('user_games', ['userId', 'gameId'], {
       unique: true,
-      name: 'user_game_unique_index' // שם לאינדקס (אופציונלי אבל מומלץ)
+      name: 'user_game_unique_index' 
     });
   },
 
   async down(queryInterface, Sequelize) {
-    // ב-down, הסרת הטבלה כבר מסירה את האינדקסים שלה אוטומטית
     await queryInterface.dropTable('user_games');
   }
 };

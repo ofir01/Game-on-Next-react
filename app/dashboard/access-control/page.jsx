@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { authService } from '../../../services/client/authService';
 import { ShieldCheck, UserPlus, Trash2, Search, AlertTriangle, Loader2, ChevronDown, Users } from 'lucide-react';
-import { toast } from 'sonner';
 
 // רשימת התפקידים האפשריים לבחירה
 const AVAILABLE_ROLES = [
@@ -27,8 +26,7 @@ export default function AdminManagement() {
             const data = await authService.getUsersRole();
             setAdmins(Array.isArray(data) ? data : []);
         } catch (error) {
-            console.error(error);
-            toast.error('Failed to load admins list: ' + error.message);
+         
         } finally {
             setIsLoading(false);
         }
@@ -46,7 +44,7 @@ export default function AdminManagement() {
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(emailInput)) {
-            toast.error('Invalid email address');
+            alert('Invalid email address');
             return;
         }
 
@@ -60,10 +58,8 @@ export default function AdminManagement() {
 
             setEmailInput('');
             setSelectedRole(AVAILABLE_ROLES[0].id);
-            toast.success('Permissions granted successfully');
         } catch (error) {
-            console.error(error);
-            toast.error(error.message || 'Failed to update permissions');
+           
         } finally {
             setIsLoading(false);
         }
@@ -77,15 +73,11 @@ export default function AdminManagement() {
             setIsLoading(true);
             // מעדכן את התפקיד בשרת ל-'User' (או מוחק לפי המתודולוגיה בשרת)
             await authService.updateUserRole(adminToDelete.email);
-
             // משיכה מחדש של הנתונים מהשרת
             await fetchAdmins();
-
-            toast.success('Permissions removed successfully');
             setAdminToDelete(null);
         } catch (error) {
-            console.error(error);
-            toast.error('Failed to remove permissions: ' + (error.message || 'Unknown error'));
+
         } finally {
             setIsLoading(false);
         }

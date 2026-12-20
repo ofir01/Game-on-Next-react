@@ -59,7 +59,7 @@ sequelize = new Sequelize(config.database, config.username, config.password, {
 console.log('Sequelize instance created successfully');
 } catch (error) {
   console.error('FAILED to create Sequelize instance:', error);
-  throw error; // זה יציג לך את השגיאה המדויקת בטרמינל
+  throw error; 
 }
 */
 

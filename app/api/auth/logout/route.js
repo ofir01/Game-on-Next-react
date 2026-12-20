@@ -24,8 +24,8 @@ export async function POST() {
        path: '/',
      });*/
 
-    return NextResponse.json({ message: "התנתקת בהצלחה" }, { status: 200 });
+    return NextResponse.json({ message: 'You have successfully logged out.' }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ error: "שגיאה בתהליך הניתוק" }, { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: error.status || 500 });
   }
 }

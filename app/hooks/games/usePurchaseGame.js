@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient,keepPreviousData } from '@tanstack/react-query';
-import { PurchaseGame } from '../../../services/client/PurchaseGame';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { PurchaseGame } from '../../../services/client/PurchaseGameService';
 import { useInfiniteGames } from './useInfiniteGames';
 
 
@@ -11,25 +11,26 @@ import { useInfiniteGames } from './useInfiniteGames';
 export const usePurchaseGame = () => {
     const queryClient = useQueryClient();
 
-    const mutation = useMutation({
-        mutationFn: (data) => PurchaseGame.create(data),
-
-        // variables מכיל בדיוק את האובייקט שנשלח מ-purchaseGame בקומפוננטה
-        onSuccess: (response, variables) => {
-            // זה יגרום ל-React Query לרענן אוטומטית רק את הכפתור שמאזין למשחק הזה!
-            queryClient.invalidateQueries({ queryKey: ['PurchaseGame', variables.gameId] });
-            queryClient.invalidateQueries({ queryKey: ['user-PurchaseGame'] });
-        },
+    const createPaymentStripe = useMutation({
+        mutationFn: async (data) => PurchaseGame.create(data),
     });
 
-    return {
-        purchaseGame: mutation.mutate, // הפונקציה שמפעילה את הרכישה
-        isPurchasing: mutation.isPending, // מחזיר true בזמן שהבקשה נשלחת לשרת
-        isSuccess: mutation.isSuccess, // מחזיר true אם הרכישה הצליחה
-        isError: mutation.isError,
-        error: mutation.error
+    const PaymentSuccess = async (gameId) => {
+        // ברגע שהרכישה הצליחה, אנחנו אומרים ל-React Query לרענן את סטטוס הרכישה של המשחק הזה
+        await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['PurchaseGame', gameId] }),
+            queryClient.invalidateQueries({ queryKey: ['user-PurchaseGame'] }),
+        ]);
     };
-};
+   
+    return {
+        createPaymentStripe, // פונקציה שמבצעת את הבקשה לשרת לעדכון סטטוס רכישה
+        PaymentSuccess, // פונקציה שמעדכנת את הסטטוס של המשחק ברגע שהרכישה הצליחה
+    };
+}
+
+
+
 
 // =========================================
 // 2. Hook לשליפת סטטוס תשלום על משחק (האם המשתמש כבר קנה)
@@ -51,7 +52,7 @@ export const useGetPaymentStatus = (gameId, isPaid, isReleased, isAvailable, use
 // * כולל תמיכה ב-Infinite Scroll (טעינה אינסופית)
 // =========================================
 export const usePurchasedGames = (page = 1) => {
-    return useInfiniteGames('purchasedGamesData', (pageParam) =>  PurchaseGame.getUserPurchasedGames(pageParam), page);
+    return useInfiniteGames('purchasedGamesData', (pageParam) => PurchaseGame.getUserPurchasedGames(pageParam), page);
 };
 
 
@@ -74,7 +75,7 @@ export const useAdminPurchases = (filters, page) => {
         // ה-queryKey כולל את כל הפילטרים והעמוד. ברגע שאחד מהם משתנה, React Query ימשוך נתונים חדשים אוטומטית
         queryKey: ['adminPurchases', filters, page],
         queryFn: () => PurchaseGame.getAllPurchases({ ...filters, page }),
-        
+
         // שומר על הנתונים הישנים בזמן מעבר עמוד כדי למנוע הבהוב של המסך 
         //keepPreviousData: true, 
         placeholderData: keepPreviousData, // התחביר החדש למניעת הבהובים במעבר עמוד!
@@ -94,8 +95,8 @@ export const useAdminRefundPurchase = () => {
             // ברגע שהזיכוי מצליח, אנחנו אומרים ל-React Query לרענן את טבלת המנהל
             // זה יעדכן אוטומטית את הסטטוס ל"זוכה" וירענן את כרטיסיות הסטטיסטיקה למעלה!
             queryClient.invalidateQueries({ queryKey: ['adminPurchases'] });
-            
-            // כדאי גם לרענן את הרכישות של המשתמשים כדי שאם המשתמש המזוכה מחובר, המשחק יעלם לו
+
+            //   לרענן את הרכישות של המשתמשים כדי שאם המשתמש המזוכה מחובר, המשחק יעלם לו
             queryClient.invalidateQueries({ queryKey: ['user-PurchaseGame'] });
         },
     });

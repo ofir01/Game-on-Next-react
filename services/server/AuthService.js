@@ -6,28 +6,28 @@ import { sendMessage } from '../../utils/messages';
 import { getResendClient } from '../../utils/messages';
 import crypto from 'crypto';
 
-const resend = await getResendClient();
 
 export const AuthService = {
     // ==========================================
     // 1. עדכון פרופיל משתמש + התראות אבטחה
     // ==========================================
     update: async (userId, updateFields) => {
+        const resend =getResendClient();
         const { name, email, currentPassword, newPassword } = updateFields;
 
         const user = await db.User.findByPk(userId);
-        if (!user) return { error: 'NOT_FOUND' };//לא קיים
-        if (user.isBanned) return { error: 'USER_BANNED' };//המשתמש נחסם בעבר
+        if (!user) return { error: 'NOT FOUND' };//לא קיים
+        if (user.isBanned) return { error: 'USER BANNED' };//המשתמש נחסם בעבר
 
 
-        const isEmailChanged = email && email !== user.email;
-        const isPasswordChanging = newPassword && newPassword.trim() !== '';
+        const isEmailChanged = email && email !== user.email;//בדיקה אם האימייל שונה מהנוכחי
+        const isPasswordChanging = newPassword && newPassword.trim() !== '';//בדיקה אם המשתמש רוצה לשנות סיסמה
 
         // אימות סיסמה נוכחית לשינויים רגישים
         if ((isEmailChanged || isPasswordChanging) && user.password) {
-            if (!currentPassword) return { error: 'MISSING_PASSWORD' };
+            if (!currentPassword) return { error: 'MISSING PASSWORD' };
             const isPasswordValid = await bcrypt.compare(currentPassword, user.password);
-            if (!isPasswordValid) return { error: 'INVALID_PASSWORD' };
+            if (!isPasswordValid) return { error: 'INVALID PASSWORD' };
         }
 
         const updateData = {};
@@ -43,50 +43,43 @@ export const AuthService = {
                     normalizedEmail
                 )
             });
-            if (emailExists) return { error: 'EMAIL_EXISTS' };
+            if (emailExists) return { error: 'EMAIL EXISTS' };
 
             updateData.pendingEmail = email;
             updateData.emailToken = crypto.randomBytes(32).toString('hex');
             updateData.emailTokenExpires = new Date(Date.now() + 2 * 60 * 60 * 1000);
 
-            try {
-                // א. שליחת מייל אימות לכתובת החדשה (אישור השינוי)
-                // שולחים לאותו נתיב של אימות רגיל
-                const verifyLink = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${updateData.emailToken}`;
-                const confirmData = await sendMessage("Confirm_Email", {
-                    user: { ...user.toJSON(), name: name || user.name, email },
-                    link: verifyLink
-                });
-                await resend.emails.send({ ...confirmData, to: email });
+            // א. שליחת מייל אימות לכתובת החדשה (אישור השינוי)
+            // שולחים לאותו נתיב של אימות רגיל
+            const verifyLink = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${updateData.emailToken}`;
+            const confirmData = await sendMessage("Confirm Email", {
+                user: { ...user.toJSON(), name: name || user.name, email },
+                link: verifyLink
+            });
+            await resend.emails.send({ ...confirmData, to: email });
 
-                // ב. שליחת התראת אבטחה לכתובת הישנה (הנוכחית)
-                const securityData = await sendMessage("Security_Notice", {
-                    user,
-                    message: `התקבלה בקשה לשינוי כתובת האימייל בחשבונך לכתובת החדשה: ${email}. אם לא ביצעת פעולה זו, פנה לתמיכה מיד או אפס את סיסמתך.`
-                });
-                await resend.emails.send({ ...securityData, to: user.email });
-            } catch (err) {
-                console.error("Email change notifications failed:", err);
-            }
+            // ב. שליחת התראת אבטחה לכתובת הישנה (הנוכחית)
+            const securityData = await sendMessage("Security Notice", {
+                user,
+                message: `התקבלה בקשה לשינוי כתובת האימייל בחשבונך לכתובת החדשה: ${email}. אם לא ביצעת פעולה זו, פנה לתמיכה מיד או אפס את סיסמתך.`
+            });
+            await resend.emails.send({ ...securityData, to: user.email });
         }
 
         // טיפול בשינוי סיסמה
         if (isPasswordChanging) {
             updateData.password = await bcrypt.hash(newPassword, 10);
-            try {
-                const pwdNotify = await sendMessage("Security_Notice", {
-                    user,
-                    message: "הסיסמה בחשבונך עודכנה בהצלחה. אם לא ביצעת פעולה זו, אנא אפס את סיסמתך מיד."
-                });
-                await resend.emails.send({ ...pwdNotify, to: user.email });
-            } catch (err) {
-                console.error("Password change notification failed:", err);
-            }
+
+            const pwdNotify = await sendMessage("Security Notice", {
+                user,
+                message: "הסיסמה בחשבונך עודכנה בהצלחה. אם לא ביצעת פעולה זו, אנא אפס את סיסמתך מיד."
+            });
+            await resend.emails.send({ ...pwdNotify, to: user.email });
         }
 
         // ביצוע העדכון בפועל במסד הנתונים
         const [updatedRows] = await db.User.update(updateData, { where: { id: userId } });
-        if (updatedRows === 0) return { error: 'NO_CHANGES' };
+        if (updatedRows === 0) return { error: 'NO CHANGES' };
 
         // יצירת Session חדש עם הנתונים המעודכנים (המשתמש נשאר מחובר עם המייל הישן בינתיים)
         const updatedUser = await db.User.findByPk(userId);
@@ -118,9 +111,9 @@ export const AuthService = {
                 pendingEmail: null,
                 emailToken: null,
                 emailTokenExpires: null,
-                isVerified: true // ליתר ביטחון
+                isVerified: true 
             });
-            return { success: true, type: 'EMAIL_CHANGED' };
+            return { success: true, type: 'EMAIL CHANGED' };
         }
 
         // ב. אם זה לא טוקן החלפה, בדיקה אם זה טוקן של הרשמה חדשה
@@ -138,19 +131,20 @@ export const AuthService = {
                 verificationToken: null,
                 tokenExpires: null
             });
-            return { success: true, type: 'ACCOUNT_VERIFIED' };
+            return { success: true, type: 'ACCOUNT VERIFIED' };
         }
 
         // ג. אם לא מצאנו את הטוקן באף אחת מהעמודות, או שפג תוקפו
-        return { error: 'INVALID_TOKEN' };
+        return { error: 'INVALID TOKEN' };
     },
 
     // ==========================================
     // 3. רישום משתמש חדש
     // ==========================================
     register: async ({ name, email, password }) => {
+        const resend =getResendClient();
         const existingUser = await db.User.findOne({ where: { email } });
-        if (existingUser) return { error: 'EMAIL_EXISTS' };
+        if (existingUser) return { error: 'EMAIL EXISTS' };
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -168,17 +162,12 @@ export const AuthService = {
         // יצירת Session למשתמש החדש
         const userData = await createSession(newUser);
 
-        try {
-            const verificationLink = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${newUser.verificationToken}`;
-            const emailData = await sendMessage("Welcome", {
-                user: newUser,
-                link: verificationLink
-            });
-            await resend.emails.send(emailData);
-        } catch (emailError) {
-            console.error("Welcome email failed to send:", emailError);
-        }
-
+        const verificationLink = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${newUser.verificationToken}`;
+        const emailData = await sendMessage("Welcome", {
+            user: newUser,
+            link: verificationLink
+        });
+        await resend.emails.send(emailData);
         return { success: true, user: userData };
     },
 
@@ -187,12 +176,12 @@ export const AuthService = {
     // ==========================================
     login: async (email, password) => {
         const user = await db.User.findOne({ where: { email } });
-        if (!user) return { error: 'USER_NOT_FOUND' };
-        if (user.isBanned) return { error: 'USER_BANNED' };
+        if (!user) return { error: 'USER NOT FOUND' };
+        if (user.isBanned) return { error: 'USER BANNED' };
 
-
+        if (!user?.password) return { error: 'USE GOOGLE LOGIN' };
         const isPasswordValid = await bcrypt.compare(password, user.password);
-        if (!isPasswordValid) return { error: 'INVALID_PASSWORD' };
+        if (!isPasswordValid) return { error: 'INVALID PASSWORD' };
 
         const userData = await createSession(user);
         return { success: true, user: userData };
@@ -202,8 +191,9 @@ export const AuthService = {
     // 5. בקשה לאיפוס סיסמה (שכחתי סיסמה)
     // ==========================================
     forgotPassword: async (email) => {
+        const resend =getResendClient();
         const user = await db.User.findOne({ where: { email } });
-        if (!user) return { error: 'USER_NOT_FOUND' };
+        if (!user) return { error: 'USER NOT FOUND' };
 
         const token = crypto.randomBytes(32).toString('hex');
         const expires = new Date(Date.now() + 60 * 60 * 1000);
@@ -215,14 +205,8 @@ export const AuthService = {
 
         const resetLink = `${process.env.NEXT_PUBLIC_BASE_URL}/reset-password?token=${token}`;
 
-        try {
-            const emailData = await sendMessage("ResetPassword", { user, link: resetLink });
-            await resend.emails.send(emailData);
-        } catch (emailError) {
-            console.error("Forgot password email failed to send:", emailError);
-            return { error: 'EMAIL_SEND_FAILED' };
-        }
-
+        const emailData = await sendMessage("ResetPassword", { user, link: resetLink });
+        await resend.emails.send(emailData);
         return { success: true };
     },
 
@@ -237,7 +221,7 @@ export const AuthService = {
             }
         });
 
-        if (!user) return { error: 'INVALID_OR_EXPIRED_TOKEN' };
+        if (!user) return { error: 'INVALID OR EXPIRED TOKEN' };
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
 
@@ -254,8 +238,9 @@ export const AuthService = {
     // 7. שליחה חוזרת של מייל אימות (הרשמה)
     // ==========================================
     resendVerification: async (email) => {
+        const resend =getResendClient();
         const user = await db.User.findOne({ where: { email, isVerified: false } });
-        if (!user) return { error: 'USER_NOT_FOUND_OR_ALREADY_VERIFIED', status: 404 };
+        if (!user) return { error: 'USER NOT FOUND OR ALREADY VERIFIED', status: 404 };
 
         const newToken = crypto.randomBytes(32).toString('hex');
         await user.update({
@@ -265,14 +250,8 @@ export const AuthService = {
 
         const link = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${newToken}`;
 
-        try {
-            const emailData = await sendMessage("Welcome", { user, link });
-            await resend.emails.send(emailData);
-        } catch (emailError) {
-            console.error("Resend verification email failed:", emailError);
-            return { error: 'EMAIL_SEND_FAILED', status: 500 };
-        }
-
+        const emailData = await sendMessage("Welcome", { user, link });
+        await resend.emails.send(emailData);
         return { success: true };
     },
 
@@ -304,7 +283,6 @@ export const AuthService = {
             });
 
         } else {
-
             // בדיקה האם המשתמש נחסם (במידה והוא כבר קיים)
             if (user.isBanned) {
                 return { error: 'USER_BANNED' };
@@ -321,8 +299,6 @@ export const AuthService = {
             await user.save();
 
         }
-
-
         // יצירת Session למשתמש המחובר
         const userData = await createSession(user);
         return { success: true, user: userData };

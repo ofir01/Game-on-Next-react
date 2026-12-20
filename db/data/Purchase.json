@@ -1,6 +1,6 @@
 [
     {
-        "userId": 21,
+        "userId": 9,
         "gameId": 20,
         "pricePaid": 19.99,
         "transactionId": "TXN_4KRNLXZPY",
@@ -18,7 +18,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 8,
         "gameId": 26,
         "pricePaid": 29.99,
         "transactionId": "TXN_6YT3TUN87",
@@ -27,7 +27,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 7,
         "gameId": 9,
         "pricePaid": 39.99,
         "transactionId": "TXN_7FGH8X2NM",
@@ -36,7 +36,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 6,
         "gameId": 10,
         "pricePaid": 49.99,
         "transactionId": "TXN_L9P2QW4ZK",
@@ -54,7 +54,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 5,
         "gameId": 12,
         "pricePaid": 24.99,
         "transactionId": "TXN_R5T9YV1PL",
@@ -63,7 +63,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 1,
         "gameId": 13,
         "pricePaid": 59.99,
         "transactionId": "TXN_W2K7JD5GH",
@@ -72,7 +72,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 2,
         "gameId": 14,
         "pricePaid": 14.99,
         "transactionId": "TXN_X8C4MQ9BN",
@@ -81,7 +81,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 3,
         "gameId": 16,
         "pricePaid": 9.99,
         "transactionId": "TXN_B6V2ZP3LK",
@@ -90,7 +90,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 4,
         "gameId": 17,
         "pricePaid": 29.99,
         "transactionId": "TXN_Q1W5ER8TY",
@@ -108,7 +108,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 11,
         "gameId": 21,
         "pricePaid": 12.50,
         "transactionId": "TXN_D4F6GH9JK",
@@ -117,7 +117,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 12,
         "gameId": 22,
         "pricePaid": 34.99,
         "transactionId": "TXN_Z9X1CV2BN",
@@ -126,7 +126,7 @@
         "status": "completed"
     },
     {
-        "userId": 21,
+        "userId": 15,
         "gameId": 23,
         "pricePaid": 49.99,
         "transactionId": "TXN_M5N3BV7CX",

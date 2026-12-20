@@ -35,7 +35,8 @@ module.exports = {
       },
       transactionId: {
         type: Sequelize.STRING,
-        allowNull: false,
+        allowNull: true,
+
       },
       createdAt: {
         allowNull: false,
@@ -58,11 +59,15 @@ module.exports = {
       }
     });
 
-    // הוספת אינדקס ייחודי כדי למנוע רכישה כפולה של אותו משחק
-   /* await queryInterface.addIndex('purchases', ['userId', 'gameId'], {
+    // הוספת אינדקס ייחודי כדי למנוע רכישה כפולה של אותו משחק, אבל מאפשר קניה חוזרת
+    await queryInterface.addIndex('purchases', ['userId', 'gameId'], {
       unique: true,
-      name: 'unique_user_game_purchase'
-    });*/
+      where: {
+        status: ['pending', 'completed']
+      },
+      name: 'unique_active_user_game_purchase'
+    });
+
   },
 
   async down(queryInterface, Sequelize) {

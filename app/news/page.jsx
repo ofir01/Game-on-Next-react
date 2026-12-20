@@ -11,19 +11,8 @@ import { getNewsCategories } from '../hooks/News/useNews';
 export default function NewsPage() {
     const router = useRouter();
     const [searchTerm, setSearchTerm] = useState('');
-    // שינוי מתגיות לקטגוריות
-    const [selectedCategory, setSelectedCategory] = useState(null);
-
-    // שליחת כמות לעמוד + ערך החיפוש החופשי אל ה-hook שלכם
-    const {
-        data: articles,
-        allNews,
-        isFetchingNextPage,
-        hasNextPage,
-        fetchNextPage,
-        isLoading,
-        isError,
-    } = useNews(6, searchTerm);
+    const [selectedCategory, setSelectedCategory] = useState(null);// שינוי מתגיות לקטגוריות
+    const { data: articles, allNews, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading, isError } = useNews(6, searchTerm);
 
     const generateArticleUrl = (id, title) => {
         if (!title) return `/news/${id}`;
@@ -109,11 +98,10 @@ export default function NewsPage() {
                             {/* כפתור הצגת כל הכתבות */}
                             <button
                                 onClick={() => setSelectedCategory(null)}
-                                className={`text-right px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                                    selectedCategory === null
+                                className={`text-right px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${selectedCategory === null
                                         ? 'bg-lime-400 text-[#090b10] border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.15)]'
                                         : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:text-white'
-                                }`}
+                                    }`}
                             >
                                 הכל ({articles.length})
                             </button>
@@ -127,11 +115,10 @@ export default function NewsPage() {
                                     <button
                                         key={cat.value}
                                         onClick={() => setSelectedCategory(cat.value)}
-                                        className={`text-right px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                                            selectedCategory === cat.value
+                                        className={`text-right px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${selectedCategory === cat.value
                                                 ? 'bg-cyan-400 text-[#090b10] border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.15)]'
                                                 : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:text-white'
-                                        }`}
+                                            }`}
                                     >
                                         {cat.label || cat.value} <span className="opacity-60 text-[10px] mr-1">({count})</span>
                                     </button>

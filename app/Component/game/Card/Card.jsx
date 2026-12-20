@@ -11,6 +11,7 @@ import DeleteGame from './DeleteGame';
 import EditingGame from './EditingGame';
 import FormatDate from '../../FormatDate/FormatDate';
 import PriceDisplay from './PriceDisplay';// קומפוננטת מחיר חכמה שמציגה את המחיר הסופי לאחר הנחה, או "FREE" אם המשחק חינמי.
+import { useGameActions } from '../../../hooks/games/useGame';
 
 
 // ============================================================================
@@ -55,6 +56,8 @@ const STATUS_CONFIG = {
 // ============================================================================
 export default function GameCard({ game, variant = 'default' }) {
   const { isAdmin, user } = useAuth();
+  const { updateGame } = useGameActions();
+
   const cardRef = useRef(null);
   const isCompact = variant === 'compact';
 
@@ -123,11 +126,11 @@ export default function GameCard({ game, variant = 'default' }) {
           </div>
         )}
 
-        {/* --- אדמין: כפתורי ניהול בעיצוב "Dashboard" --- */}
+        {/* --- אדמין: כפתורי ניהול בעיצוב --- */}
         {isAdmin && !isCompact && (
           <div className="absolute top-3 left-10 flex gap-1.5 opacity-0 group-hover/card:opacity-100 translate-y-[-10px] group-hover/card:translate-y-0 transition-all duration-300 z-30">
             <div className="p-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10">
-              <EditingGame game={game} />
+              <EditingGame game={game} mode="edit" Mutation={updateGame} />
             </div>
             <div className="p-1 bg-black/60 backdrop-blur-md rounded-lg border border-white/10">
               <DeleteGame game={game} />
@@ -135,7 +138,7 @@ export default function GameCard({ game, variant = 'default' }) {
           </div>
         )}
 
-        {/* --- משתמש: מועדפים (הקריסטל האנרגטי שלך) --- */}
+        {/* --- משתמש: מועדפים --- */}
         {!isCompact && user && (
           <div className="absolute top-0 right-0 p-3 z-30">
             <Favorite id={game.id} />
@@ -195,7 +198,7 @@ export default function GameCard({ game, variant = 'default' }) {
             <div className="h-px w-full bg-slate-800/50 mb-4" />
 
             <div className="grid grid-cols-3 gap-2">
-              
+
               {/* Rating */}
               <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-900/30 border border-slate-800/50 group-hover/card:border-slate-700 transition-colors">
                 <div className="flex items-center gap-1 mb-0.5">
@@ -234,7 +237,7 @@ export default function GameCard({ game, variant = 'default' }) {
                   Updated
                 </span>
               </div>
-              
+
             </div>
           </div>
         )}

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { MessageSquare, Loader2, AlertTriangle, Trash2, X } from 'lucide-react';
+import { Loader2, AlertTriangle, Trash2, X } from 'lucide-react';
 import { useAuth } from '../../Context/AuthContext';
 import { useGameComments } from "../../hooks/games/useGameComments";
 import { useParams } from 'next/navigation';
@@ -27,7 +27,7 @@ export default function GameComments() {
     const [warningReason, setWarningReason] = useState('');
 
     // שליפת נתונים ופונקציות מה-Hook המותאם
-    const { data, isLoading, isError, addReply, deleteComment, editComment, isAddingReply } = useGameComments(Slug, page, selectedRating);
+    const { data, isLoading, isError, createComment, deleteComment, editComment, isAddingReply } = useGameComments(Slug, page, selectedRating);
 
     const comments = data?.comments || [];
     const pagination = data?.pagination || { totalPages: 1, total: 0 };
@@ -70,7 +70,7 @@ export default function GameComments() {
 
     // הוספת תגובת משנה
     const onReplySubmit = (parentId, content) => {
-        addReply({ parentId, content });
+        createComment({ parentId, content });
         setActiveReplyId(null);
     }
 
@@ -84,14 +84,7 @@ export default function GameComments() {
 
     return (
         <section className="mt-16 max-w-5xl mx-auto px-4" dir="ltr">
-
-            {/* כותרת */}
-            <div className="mb-8 border-b border-gray-800 pb-4">
-                <h3 className="text-3xl font-black text-white flex items-center gap-3">
-                    <MessageSquare className="text-indigo-500" /> Community Voice
-                </h3>
-            </div>
-
+           
             {/* בלוק הדירוגים המשולב */}
             <RatingSummary
                 stats={stats}

@@ -20,6 +20,7 @@ module.exports = (sequelize, DataTypes) => {
     }, {
         tableName: 'warning',
         timestamps: true, // יוצר אוטומטית createdAt ו-updatedAt (תאריך מתן האזהרה)
+        paranoid: true, // הוספת עמודה של תאריך המחיקה
     });
 
     Warning.associate = (models) => {

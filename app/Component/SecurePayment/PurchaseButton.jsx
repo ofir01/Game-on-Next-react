@@ -1,68 +1,50 @@
+'use client';
 import { useState } from 'react';
-import { ShoppingCart, X, Play } from 'lucide-react'; 
-import SecurePayment from './SecurePayment.jsx';
-import { useGetPaymentStatus } from '../../hooks/games/usePurchaseGame.js'; 
+import { ShoppingCart } from 'lucide-react';
+import CheckoutModalBody  from './StripeCheckout.jsx';
+
+//=========================================
+// PurchaseButton - כפתור רכישה שמציג מודל תשלום
+//=========================================
+export default function PurchaseButton({ gamesData }) {
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);// מצב פתיחת מודל התשלום
 
 
-export default function PurchaseButton({ gamesData, user }) {
-    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIsCheckoutOpen(true)}
+        className="relative px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg uppercase tracking-wider rounded-xl transition-all hover:scale-105 flex items-center gap-3 shadow-lg shadow-emerald-500/20 cursor-pointer"
+      >
+        <ShoppingCart className="w-6 h-6" />
+        <span>רכוש עכשיו</span>
+      </button>
 
-    // מאזינים לסטטוס הרכישה בזמן אמת!
-    const { data: paymentStatus } = useGetPaymentStatus(
-        gamesData?.id, 
-        true, // isPaid
-        true, // isReleased
-        true, // isAvailable
-        user
-    );
+      {isCheckoutOpen && (
+        <div className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-black/70 backdrop-blur-sm">
+          <div className="flex min-h-full items-start justify-center p-4 pt-12 pb-8">
+            <div className="w-full max-w-lg rounded-3xl bg-[#151822] p-6 border border-white/10 shadow-2xl overflow-x-hidden">
+              <div className="flex justify-end mb-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCheckoutOpen(false)}
+                  className="text-gray-400 hover:text-white text-sm font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
 
-    const isPurchased = paymentStatus?.isPurchased || paymentStatus?.alreadyOwned;
-
-    // אם המשחק נרכש, יוצג כפתור שחק עכשיו במקום כפתור רכישה
-    if (isPurchased) {
-        return (
-            <button
-                type="button"
-                className="relative px-10 py-4 bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-black text-lg uppercase tracking-wider rounded-xl transition-all hover:scale-105 flex items-center gap-3 shadow-lg shadow-fuchsia-500/20 cursor-pointer"
-            >
-                <Play className="w-6 h-6 fill-current" />
-                <span>שחק עכשיו</span>
-            </button>
-        );
-    }
-
-    return (
-        <>
-            <button
-                type="button"
-                onClick={() => setIsCheckoutOpen(true)}
-                className="relative px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-lg uppercase tracking-wider rounded-xl transition-all hover:scale-105 flex items-center gap-3 shadow-lg shadow-emerald-500/20 cursor-pointer"
-            >
-                <ShoppingCart className="w-6 h-6" />
-                <span>רכוש עכשיו</span>
-            </button>
-
-            {/* ----------------- MODAL CHECKOUT ----------------- */}
-            {isCheckoutOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-                    <div className="relative w-full max-w-md">
-                        <button
-                            onClick={() => setIsCheckoutOpen(false)}
-                            className="absolute top-4 left-4 z-20 text-slate-400 hover:text-white bg-slate-800/80 p-1.5 rounded-full transition-colors"
-                            title="סגור"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-
-                        <SecurePayment 
-                            gameId={gamesData?.id} 
-                            gameTitle={gamesData?.title} 
-                            price={gamesData?.finalPrice} 
-                            onClose={() => setIsCheckoutOpen(false)} /* <--- התיקון החשוב כאן! */
-                        />
-                    </div>
-                </div>
-            )}
-        </>
-    );
+              <CheckoutModalBody
+                gameId={gamesData?.id}
+                gameTitle={gamesData?.title}
+                price={gamesData?.finalPrice}
+                setIsCheckoutOpen={setIsCheckoutOpen}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

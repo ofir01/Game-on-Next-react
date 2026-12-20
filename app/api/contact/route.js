@@ -28,16 +28,11 @@ export async function POST(req) {
         const customUserId = await getUserId(req); // מפתח ייחודי שמגיע מהלקוח 
 
         // 4. בדיקה בשרת: האם המשתמש קיים במסד הנתונים?
-        const user = await UserService.verifyUserExists(customUserId);
-        
+        const user = await UserService.getUserById(customUserId);
+
         if (!user) {
-            return NextResponse.json({
-                error: 'user_not_found',
-            }, { status: 401 }); // 401 = Unauthorized
+            return NextResponse.json({ error: 'user not found' }, { status: 401 });
         }
-
-        console.log("Received Contact Message:", ip, userAgent, customUserId, { fullName, email, subject, message });
-
 
         // 5. שמירת הנתונים (רק לאחר שהבדיקה עברה)
         await contactService.saveMessage(
@@ -47,11 +42,10 @@ export async function POST(req) {
 
         return NextResponse.json({
             success: true,
-            message: 'your_message_has_been_received'
+            message: 'your message has been received'
         }, { status: 201 });
 
     } catch (error) {
-        console.error("Route Error:", error);
-        return NextResponse.json({ error: 'An error occurred while processing your request' }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }

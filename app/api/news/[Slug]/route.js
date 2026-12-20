@@ -19,7 +19,6 @@ export async function GET(req, { params }) {
         return NextResponse.json(article, { status: 200 });
 
     } catch (error) {
-        console.error("[SINGLE_NEWS_FETCH_ERROR]", error);
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
 }

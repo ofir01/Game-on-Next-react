@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { authService } from '../../services/client/authService';
-import { toast } from 'sonner';
 import Link from 'next/link';
 
 export default function ForgotPasswordPage() {
@@ -17,9 +16,8 @@ export default function ForgotPasswordPage() {
         try {
             await authService.forgotPassword(email);
             setIsSubmitted(true);
-            toast.success('הוראות לאיפוס הסיסמה נשלחו למייל שלך');
         } catch (error) {
-            // ה-api-client שלך כבר מטפל ב-toast של השגיאה
+            
         } finally {
             setIsLoading(false);
         }

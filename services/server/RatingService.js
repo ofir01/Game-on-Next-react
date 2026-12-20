@@ -4,7 +4,6 @@ import { getAvgRatingLiteral, getTotalReviewsLiteral } from './gameQueries';
 
 // פונקציית עזר פרטית לפרמוט התשובה (במקום reviewToNestedComments)
 const formatRatingResponse = (userRatingObj, gameData) => {
-    console.log('Formatting rating response:', { userRatingObj, gameData }); // Debug: בדיקה של הנתונים לפני העיבוד
     return {
         userRating: userRatingObj?.rating || 0,
         stats: {
@@ -26,7 +25,7 @@ export const RatingService = {
             raw: true
         });
 
-        if (!game) return { error: 'NOT_FOUND' };
+        if (!game) return { error: 'NOT FOUND' };
 
         let userRating = { rating: 0 };
         if (userId) {
@@ -36,11 +35,7 @@ export const RatingService = {
                 raw: true
             }) || { rating: 0 };
         }
-
-        return {
-            success: true,
-            data: formatRatingResponse(userRating, game)
-        };
+        return formatRatingResponse(userRating, game);
     },
 
     // עדכון או יצירת דירוג חדש
@@ -50,7 +45,7 @@ export const RatingService = {
         const game = await db.Games.findOne({ where: { title: slug } });
         if (!game) return { error: 'NOT_FOUND' };
 
-        // ביצוע ה-Upsert
+
         const [ratingRecord] = await db.UserGame.upsert({
             userId: userId,
             gameId: game.id,
@@ -66,9 +61,6 @@ export const RatingService = {
             raw: true
         });
 
-        return {
-            success: true,
-            data: formatRatingResponse(ratingRecord, updatedGame)
-        };
+        return formatRatingResponse(ratingRecord, updatedGame);
     }
 };

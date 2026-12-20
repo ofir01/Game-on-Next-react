@@ -110,6 +110,7 @@ const touchUserGame = async (userId, gameId, sessionStatus, transaction) => {
     if (!created && userGame.status !== userGameStatus) {
         userGame.status = userGameStatus;
         await userGame.save({ transaction });
+        //console.log('touchUserGame:', { userId, gameId, sessionStatus, userGameStatus, created });
     }
 };
 
@@ -258,7 +259,6 @@ export const gameSessionService = {
         );
 
         // המרה של התוצאות למבנה שטוח ונוח להצגה בטבלת תוצאות (Leaderboard)
-        //console.log('Top winners query result:', rows);
         return rows.map((row) => ({
             email: row.email,
             score: row.score,
@@ -413,6 +413,8 @@ export const gameSessionService = {
         }
 
         return gameSessionService.abandon(userId, payload);
+
+
     },
 
 };

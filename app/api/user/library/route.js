@@ -8,7 +8,7 @@ export async function GET(req) {
     try {
         const userId = await getUserId(req);
 
-        if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
         // ניתוח פרמטרי דף (Pagination) מתוך הבקשה
         const { page, limit, offset, includeGames } = await parsePagination(req);
@@ -23,7 +23,7 @@ export async function GET(req) {
         return NextResponse.json(libraryMap, { status: 200 });
 
     } catch (error) {
-        return NextResponse.json({ message: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
@@ -31,20 +31,17 @@ export async function GET(req) {
 export async function POST(req) {
     try {
         const userId = await getUserId(req);
-        if (!userId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+        if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
         const body = await req.json();
 
         // הפעלת הלוגיקה דרך ה-Service
         const result = await UserLibraryService.update(userId, body);
 
-        return NextResponse.json({
-            message: "Success",
-            data: result
-        });
+        return NextResponse.json({ message: "Success", data: result });
 
     } catch (error) {
-        return NextResponse.json({ message: error.message }, { status: 500 });
+        return NextResponse.json({ error: error.message }, { status: error.status || 500 });
     }
 }
 
